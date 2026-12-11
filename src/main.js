@@ -8,6 +8,7 @@ import * as Magia from './sim/magia.js';
 import * as Gu from './sim/guerra.js';
 import * as Re from './sim/reinos.js';
 import * as V from './sim/vilas.js';
+import * as Cv from './sim/conversa.js';
 import { proximoObjetivo } from './sim/objetivos.js';
 import { carregarEventos, carregarFalas, carregarConteudo, carregarDicas } from './content.js';
 import { drawWorld, renderMinimap, camera, TS } from './render/draw.js';
@@ -94,6 +95,7 @@ $('btn-hamb').addEventListener('click', () => abrir('inicio'));
 $('voltar').addEventListener('click', () => abrir('inicio'));
 document.querySelectorAll('#cmd [data-o]').forEach((b) => b.addEventListener('click', () => { S.darOrdem(game, b.dataset.o); toast(`Ordem: ${S.NOME_ORDEM[game.ordem]}. ${S.DESC_ORDEM[game.ordem]}`); }));
 $('cmd-rec').addEventListener('click', () => abrir('exercito'));
+$('btn-falar').addEventListener('click', () => { const n = $('btn-falar')._npc; if (n) Cv.falar(game, n); });
 $('btn-aliar').addEventListener('click', () => { const e = V.aliar(game, $('btn-aliar').dataset.id, (g, t) => toast(t)); if (e) toast(e); });
 $('btn-vitoria-ok').addEventListener('click', () => { game.vitoria = false; game.vitoriaVista = true; });
 $('fechar').addEventListener('click', fechar);
@@ -482,6 +484,7 @@ function hud() {
   const mhtml = (mg.aprendidos.length || mg.essencia) ? `<span>${imgIcone('essencia')}${mg.essencia}</span>` + (mg.corrupcao > 0 ? `<span class="st-corr">${imgIcone('corrupcao')}${Math.round(mg.corrupcao)}</span>` : '') : '';
   const tudo = html + mhtml;
   if (tudo !== ultRec) { $('st-rec').innerHTML = tudo; ultRec = tudo; }
+  { const npc = Cv.npcPerto(game); const bf = $('btn-falar'); bf.hidden = !npc || !!colocando || !!game.carta || game.fimDeJogo; if (npc) bf._npc = npc; }
   { const vp = V.perto(game); const ba = $('btn-aliar'); ba.hidden = !vp || !!colocando; if (vp) { ba.textContent = `Aliar-se com ${vp.nome} (${V.ALIAR_CUSTO} ouro)`; ba.dataset.id = vp.id; } }
   atualizaMagias(); atualizaObjetivo(); atualizaEvento(); atualizaMini(); dicasDoDia();
   $('vitoria').hidden = !game.vitoria;

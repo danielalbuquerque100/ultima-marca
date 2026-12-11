@@ -166,3 +166,5 @@ body.construindo #cmd, body.construindo #acoes, body.construindo #magias, body.c
 body.construindo #joy-zona { pointer-events: none; }
 body.construindo #colocar { bottom: 84px; }
 #btn-aliar { position: absolute; left: 50%; transform: translateX(-50%); bottom: 70px; z-index: 3; padding: 12px 16px; font-size: 14px; background: linear-gradient(#3a6a3a, #1f3f22); }
+
+#btn-falar { position: absolute; left: 50%; transform: translateX(-50%); bottom: 118px; z-index: 3; padding: 10px 16px; font-size: 14px; background: linear-gradient(#3a4f7a, #1f2b45); }

@@ -1,0 +1,64 @@
+// Conversa com o povo: toque no botão "Conversar" perto de qualquer aldeão, morador de vila ou soldado.
+// Não é inteligência artificial: são falas escritas, escolhidas pelo que está acontecendo no seu reino.
+import { enfileira } from './missoes.js';
+import { regionAt } from './world.js';
+import { REINOS_DEF } from './reinos.js';
+
+const NOMES_H = ['Tomás', 'Bento', 'Aldo', 'Gil', 'Osmar', 'Ivo', 'Rui', 'Caio', 'Dório', 'Evaristo', 'Lauro', 'Mateus'];
+const NOMES_M = ['Helena', 'Marta', 'Inês', 'Berta', 'Olga', 'Nina', 'Clara', 'Edna', 'Lúcia', 'Rosa', 'Sofia', 'Tânia'];
+const nomeDe = (a) => ((a.tipo === 'aldeoa' ? NOMES_M : NOMES_H)[Math.abs(a.id | 0) % 12]);
+
+export function npcPerto(g, raio = 2.6) {
+  let melhor = null, bd = raio;
+  const k = g.king;
+  const cand = [...g.aldeoes, ...g.soldados, ...g.vilas.filter((v) => v.estado !== 'hostil').flatMap((v) => v.gente.map((a) => ({ ...a, _vila: v })))];
+  for (const a of cand) { const d = Math.hypot(a.x - k.x, a.y - k.y); if (d < bd) { bd = d; melhor = a; } }
+  return melhor;
+}
+
+const dirDe = (g, r) => { const dx = r.x - g.king.x, dy = r.y - g.king.y; return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'leste' : 'oeste') : (dy > 0 ? 'sul' : 'norte'); };
+
+function falas(g, a) {
+  const L = [];
+  const dia = Math.floor(g.t / 240) + 1;
+  const reg = regionAt(g.world, a.x, a.y).nome;
+  const rei = g.reinos.filter((r) => !r.derrotado);
+  const rival = rei.length ? rei[(a.id | 0) % rei.length] : null;
+  const v = a._vila;
+  if (a.tipo === 'aldeao' || a.tipo === 'aldeoa') {
+    L.push(`Dia ${dia} e ainda estamos de pé, majestade. Cada telhado novo me dá mais coragem.`);
+    if (g.estoque.comida < 20) L.push('A despensa está quase vazia. Sem fazenda funcionando, o inverno vai ser cruel.');
+    else L.push('Comida tem. Mas quem trabalha na fazenda precisa de proteção quando escurece.');
+    if (!g.constr.some((b) => b.tipo === 'quartel')) L.push('Dizem que um quartel faria bem. Soldado treinado afasta bandido.');
+    if (g.soldados.length === 0) L.push('Majestade, não temos nem um soldado. Se vierem à noite, só temos o senhor.');
+    if (!g.constr.some((b) => b.tipo === 'torre')) L.push('Uma torre perto da fazenda salvaria muita gente.');
+    L.push('Fujo para o forte quando vejo inimigo. Foi o que me ensinaram, e estou vivo por isso.');
+    if (rival) L.push(`Um viajante contou que ${rival.senhor} está juntando tropas, rumo ${dirDe(g, rival)}. Não gosto disso.`);
+    L.push('Muros ajudam. Brutamontes quebram, mas um portão bem guardado segura os bandidos comuns.');
+  }
+  if (v) {
+    L.push(`Aqui é ${v.nome}. ${v.estado === 'neutra' ? 'Ainda não escolhemos lado. Um bom aliado, com uma moeda e um aperto de mão, muda isso.' : 'Somos seus aliados, majestade. Mandamos o que podemos todo dia.'}`);
+    const ham = g.vilas.find((q) => q.estado === 'hostil');
+    if (ham) L.push(`Bandidos tomaram ${ham.nome}, rumo ${dirDe(g, ham)}. Quem libertar aquele povo ganha um amigo para sempre.`);
+    if (rival) L.push(`O ${rival.nome} cobra tributo de quem passa. Quem se alia a ele é engolido.`);
+  }
+  if (a.tipo && !['aldeao', 'aldeoa'].includes(a.tipo) && !v) {
+    L.push('Às ordens, majestade. Diga "atacar" e vou à frente.');
+    L.push('Soldo em dia, espada afiada. Não nos deixe sem ouro, ou a fila de deserção anda rápido.');
+    L.push('Prefiro lutar perto do forte e das torres. Longe dele, cada vez mais cai um dos nossos.');
+    if (rival) L.push(`Ouvi no acampamento: ${rival.senhor} tem uma guarda forte, mas ninguém é invencível com um exército bem pago.`);
+  }
+  L.push(`Estamos em ${reg}. Cuidado com bichos e bandidos fora do refúgio, ficam piores a cada dia.`);
+  L.push(`Dizem que só quem derrubar ${REINOS_DEF.length + 1} senhores abre a Névoa. Eu rezo pelo senhor, majestade.`);
+  return L;
+}
+
+export function falar(g, a) {
+  g.conversas = (g.conversas || 0) + 1;
+  const L = falas(g, a);
+  const nome = a.nome || nomeDe(a);
+  const papel = a._vila ? `Morador de ${a._vila.nome}` : (a.tipo === 'aldeao' || a.tipo === 'aldeoa') ? (a.tipo === 'aldeoa' ? 'Aldeã do seu reino' : 'Aldeão do seu reino') : 'Soldado do seu reino';
+  const i = ((a.id | 0) * 7 + g.conversas) % L.length;
+  enfileira(g, { titulo: `${nome} (${papel})`, texto: `"${L[i]}"`, tipo: 'conversa', quando: 'conversa' });
+  return nome;
+}
