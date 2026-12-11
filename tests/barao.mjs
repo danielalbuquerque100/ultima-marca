@@ -9,10 +9,12 @@ let falhas = 0;
 const ok = (c, msg) => { console.log((c ? 'OK   ' : 'FALHA') + ' ' + msg); if (!c) falhas++; };
 const nada = { mx: 0, my: 0 };
 const DT = 0.1;
+// isola o Barão: sem invasões noturnas, sem fauna, sem os outros reinos (testado em outros arquivos)
+const isola = (g) => { g.proxRaid = Infinity; g.faunaT = 1e12; g.reinos.forEach((r) => { r.derrotado = true; }); };
 
 // ---- jogador passivo: não faz nada, o rei fica dentro do forte ----
 function passivo(dias) {
-  const g = newGame(1337); const f = R.forte(g);
+  const g = newGame(1337); const f = R.forte(g); isola(g);
   g.king.x = f.x + 1.5; g.king.y = f.y + 3.5; g.king.hp = 0;     // rei ausente: o Barão só encontra construções
   const hist = { raids: [], tipos: {} }; let diaFim = null;
   const alvo = dias * DIA_SEG;
@@ -25,6 +27,7 @@ function passivo(dias) {
 // ---- jogador bom: constrói defesas, recruta, o rei luta ----
 function bom(dias) {
   const g = newGame(1337); const f = R.forte(g);
+  isola(g);                      // este teste mede só a IA do Barão
   const cx = f.x + 1.5, cy = f.y + 1.5;
   const nada2 = nada; let ult = 0;
   const alvo = dias * DIA_SEG; let diaPlano = 0;

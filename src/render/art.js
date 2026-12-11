@@ -131,6 +131,18 @@ function areia(x, rnd, v) {
   if (v === 3) { dot(x, 3, 4, '#8b7b54'); dot(x, 4, 4, '#8b7b54'); dot(x, 3, 5, '#6b5d3e'); }
 }
 
+function neve(x, rnd, v) {
+  ruido(x, rnd, '#e6eef6', [[0.14, '#d6e2ee'], [0.1, '#f4f8fc'], [0.03, '#bccbdc']]);
+  if (v === 1) { dot(x, 4, 9, '#a9bdd2'); dot(x, 5, 9, '#a9bdd2'); dot(x, 5, 10, '#8da4bd'); }
+  if (v === 2) { rect(x, 9, 5, 3, 1, '#c3d3e4'); dot(x, 10, 6, '#a9bdd2'); }
+  if (v === 3) { dot(x, 3, 4, '#7d8f6a'); dot(x, 3, 5, '#5f7050'); dot(x, 12, 11, '#9fb2c8'); }
+}
+function deserto(x, rnd, v) {
+  ruido(x, rnd, '#dcc08a', [[0.14, '#d0b378'], [0.1, '#e8d09c'], [0.03, '#bc9f66']]);
+  for (let n = 0; n < 2; n++) { const px = 1 + Math.floor(rnd() * 8), py = 3 + Math.floor(rnd() * 10); rect(x, px, py, 5, 1, '#c8aa6e'); rect(x, px + 1, py - 1, 3, 1, '#ecd8a8'); }
+  if (v === 1) { dot(x, 10, 4, '#f4eee0'); dot(x, 11, 4, '#e0d4b8'); }
+  if (v === 2) { rect(x, 6, 6, 1, 3, '#6a8a3a'); dot(x, 5, 7, '#6a8a3a'); dot(x, 7, 6, '#6a8a3a'); }
+}
 function estrada(x, rnd, v) {
   ruido(x, rnd, '#9c7d52', [[0.14, '#8d6f46'], [0.1, '#aa8a5c'], [0.03, '#7f6340']]);
   for (let n = 0; n < 3; n++) {
@@ -154,13 +166,13 @@ function agua(x, rnd, v, fr, rasa) {
 }
 
 // ordem = valor de T em world.js
-const VARIANTES = [4, 4, 4, 7, 4, 4, 4, 4, 4];
+const VARIANTES = [4, 4, 4, 7, 4, 4, 4, 4, 4, 4, 4];
 export function buildAtlas() {
   const cols = 8;
   const c = cv(PX * cols, PX * VARIANTES.length); const x = c.getContext('2d');
   const gens = [
     (xx, r, v, f) => agua(xx, r, v, f, false), (xx, r, v, f) => agua(xx, r, v, f, true),
-    areia, grama, floresta, colina, montanha, pantano, estrada,
+    areia, grama, floresta, colina, montanha, pantano, estrada, neve, deserto,
   ];
   for (let t = 0; t < gens.length; t++) {
     const n = t <= 1 ? 4 : VARIANTES[t];
@@ -415,7 +427,7 @@ function silhueta(c) { // versão toda branca (para o flash de dano)
 export function buildMobs() {
   const faz = (g, w, h) => { const c = cv(w, h); grade(c.getContext('2d'), g, 0, 0, PAL_MOB); return { n: c, f: silhueta(c), w, h }; };
   const inim = (tipo) => { const c = sprSoldado(tipo, 'lado', 0); return { n: c, f: silhueta(c), w: 12, h: 17 }; };
-  return { bandido: faz(BANDIDO, 13, 16), lobo: faz(LOBO, 16, 10), saqueador: inim('saqueador'), soldado: inim('soldado'), barao: inim('barao'), brutamontes: inim('brutamontes'), espiao: inim('espiao'), ulfgar: inim('ulfgar'), ironar: inim('ironar'), velkan: inim('velkan'), alvar: inim('alvar') };
+  return { bandido: faz(BANDIDO, 13, 16), lobo: faz(LOBO, 16, 10), saqueador: inim('saqueador'), soldado: inim('soldado'), barao: inim('barao'), brutamontes: inim('brutamontes'), espiao: inim('espiao'), karzano: inim('karzano'), nordico: inim('nordico'), morvano: inim('morvano'), emir: inim('emir'), jarl: inim('jarl'), condessa: inim('condessa'), ulfgar: inim('ulfgar'), ironar: inim('ironar'), velkan: inim('velkan'), alvar: inim('alvar') };
 }
 
 // ---------- soldados (12x17, 3 vistas x 3 quadros por tipo) ----------
@@ -434,6 +446,12 @@ const ROUPA = {
   ironar: { corpo: '#7a7a86', sombra: '#54545e', topo: '#c9a23a', luz: '#a8a8b8' },
   velkan: { corpo: '#5a2f7a', sombra: '#3b1f52', topo: '#9be86a', luz: '#8a52b8' },
   alvar: { corpo: '#2f6a78', sombra: '#1f4752', topo: '#d6e8ea', luz: '#4f9aaa' },
+  karzano: { corpo: '#d8b04a', sombra: '#a8842c', topo: '#2f8a8a', luz: '#f0cc6a' },
+  nordico: { corpo: '#7a9ac0', sombra: '#53708f', topo: '#e8eef4', luz: '#a6c0dc' },
+  morvano: { corpo: '#5a3a78', sombra: '#3b2552', topo: '#1c1424', luz: '#7e58a0' },
+  emir: { corpo: '#2f8a8a', sombra: '#1f5f5f', topo: '#e8c24a', luz: '#4fb0b0' },
+  jarl: { corpo: '#cfdde8', sombra: '#8fa4b8', topo: '#5a6a7a', luz: '#f0f6fa' },
+  condessa: { corpo: '#3a1f4f', sombra: '#24112f', topo: '#b078e0', luz: '#5a3a78' },
   espiao: { corpo: '#4a4a55', sombra: '#34343d', topo: '#26262e', luz: '#666674' },
   barao: { corpo: '#5a1a1a', sombra: '#3a0f0f', topo: '#d4a830', luz: '#8a2a2a' },
 };

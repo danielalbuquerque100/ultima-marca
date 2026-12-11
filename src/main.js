@@ -6,6 +6,8 @@ import * as S from './sim/soldados.js';
 import * as B from './sim/barao.js';
 import * as Magia from './sim/magia.js';
 import * as Gu from './sim/guerra.js';
+import * as Re from './sim/reinos.js';
+import * as V from './sim/vilas.js';
 import { proximoObjetivo } from './sim/objetivos.js';
 import { carregarEventos, carregarFalas, carregarConteudo, carregarDicas } from './content.js';
 import { drawWorld, renderMinimap, camera, TS } from './render/draw.js';
@@ -92,6 +94,7 @@ $('btn-hamb').addEventListener('click', () => abrir('inicio'));
 $('voltar').addEventListener('click', () => abrir('inicio'));
 document.querySelectorAll('#cmd [data-o]').forEach((b) => b.addEventListener('click', () => { S.darOrdem(game, b.dataset.o); toast(`Ordem: ${S.NOME_ORDEM[game.ordem]}. ${S.DESC_ORDEM[game.ordem]}`); }));
 $('cmd-rec').addEventListener('click', () => abrir('exercito'));
+$('btn-aliar').addEventListener('click', () => { const e = V.aliar(game, $('btn-aliar').dataset.id, (g, t) => toast(t)); if (e) toast(e); });
 $('btn-vitoria-ok').addEventListener('click', () => { game.vitoria = false; game.vitoriaVista = true; });
 $('fechar').addEventListener('click', fechar);
 addEventListener('keydown', (e) => {
@@ -126,6 +129,8 @@ function desenharMapa() {
   }
   for (const r of game.magia.ruinas) if (r.vista && !r.usada) { x.fillStyle = '#c9a8ff'; x.beginPath(); x.moveTo(r.x * k, r.y * k - 5); x.lineTo(r.x * k + 4, r.y * k + 3); x.lineTo(r.x * k - 4, r.y * k + 3); x.fill(); }
   { const p = game.porto; x.fillStyle = p.derrotado ? '#ffd24a' : '#fff'; x.strokeStyle = '#000'; x.lineWidth = 1; x.beginPath(); x.arc(p.x * k, p.y * k, 5, 0, 7); x.fill(); x.stroke(); }
+  for (const r of game.reinos) { x.fillStyle = r.derrotado ? '#777' : Re.def(r.id).cor; x.strokeStyle = '#000'; x.lineWidth = 1.5; x.fillRect(r.x * k - 6, r.y * k - 6, 12, 12); x.strokeRect(r.x * k - 6, r.y * k - 6, 12, 12); x.font = 'bold 10px Georgia'; x.fillStyle = '#fff'; x.strokeText(r.nome, r.x * k, r.y * k + 20); x.fillText(r.nome, r.x * k, r.y * k + 20); }
+  for (const v of game.vilas) { x.fillStyle = v.estado === 'hostil' ? '#ff4a3a' : v.estado === 'neutra' ? '#f0f0f0' : '#5ad05a'; x.beginPath(); x.arc(v.x * k, v.y * k, 3.5, 0, 7); x.fill(); x.strokeStyle = '#000'; x.lineWidth = 1; x.stroke(); }
   for (const p of game.barao.postos) { x.fillStyle = p.tomado ? '#3a6ae0' : '#d03030'; x.fillRect(p.x * k - 4, p.y * k - 4, 8, 8); x.strokeStyle = '#000'; x.lineWidth = 1; x.strokeRect(p.x * k - 4, p.y * k - 4, 8, 8); }
   for (const e of game.ents) if (e.partida && e.hp > 0) { x.fillStyle = '#ff5a3a'; x.beginPath(); x.arc(e.x * k, e.y * k, 2.5, 0, 7); x.fill(); }
   x.fillStyle = '#fff'; x.strokeStyle = '#e03030'; x.lineWidth = 3;
@@ -281,7 +286,7 @@ function telaGuerra() {
   const box = $('guerra-conteudo'); const rolagem = box.parentElement.scrollTop; box.innerHTML = '';
   const g = game, n = g.soldados.length, inv = g.invasao;
   const dist = Math.round(Math.hypot(g.king.x - g.porto.x, g.king.y - g.porto.y));
-  box.appendChild(el('div', 'card', `<div class="info"><b>Sala de Guerra</b><div class="desc">O Porto Grilhão, ao nordeste, guarda o único farol que abre a Névoa. Derrote o Barão Gaerik de Valmont lá e a ilha é sua. Você está a ${dist} tiles dele.</div></div>`));
+  box.appendChild(el('div', 'card', `<div class="info"><b>Sala de Guerra</b><div class="desc">O Porto Grilhão, ao nordeste, guarda o único farol que abre a Névoa. Derrote o Barão Gaerik de Valmont lá e depois os senhores de Karzan, Hrafnholm e Morvane (aba Guerra mostra onde estão) para dominar a ilha. Você está a ${dist} tiles dele.</div></div>`));
   const intel = g.inteligencia.tropas && dayOf(g) - g.inteligencia.dia <= 12 ? `Informação recente: ~${Math.round(g.inteligencia.tropas.soldado)} soldados, ~${Math.round(g.inteligencia.tropas.brutamontes)} brutamontes, fortificação nível ${g.barao.fortNivel}.` : 'Sem informação recente sobre a guarda dele. Capture um espião para saber.';
   box.appendChild(el('div', 'card', `<div class="info"><b>O que o espera</b><div class="desc">${intel} O Barão em pessoa é forte: leve soldados, cura e a melhor arma que tiver.</div></div>`));
   if (!inv) {
@@ -306,7 +311,15 @@ function telaBarao() {
   const box = $('barao-conteudo'); const rolagem = box.parentElement.scrollTop; box.innerHTML = '';
   const b = game.barao, dia = dayOf(game);
   box.appendChild(el('div', 'card', `<div class="info"><b>Barão Gaerik de Valmont</b><div class="desc">Senhor do feudo ao nordeste e dono do Porto Grilhão, o único farol que abre a Névoa. Ele joga pelas mesmas regras que você: gasta o que tem, perde o que perde, e só sabe o que espionou.</div></div>`));
-  box.appendChild(el('h3', 'sec', 'Postos dele (vermelho no mapa)'));
+  box.appendChild(el('h3', 'sec', 'Outros reinos (todos querem derrubar você)'));
+  for (const r of game.reinos) {
+    const df = Re.def(r.id), dist = Math.round(Math.hypot(game.king.x - r.x, game.king.y - r.y));
+    const st = r.derrotado ? '<span style="color:#7ab0ff">DERROTADO</span>' : `<span style="color:#ff7a6a">${r.raids} ataque(s) enviados · próximo por volta do dia ${Math.max(r.proximo, dayOf(game))}</span>`;
+    box.appendChild(el('div', 'card', `<div class="info"><b style="color:${df.cor}">${r.nome}</b><div class="desc">${r.senhor}. Capital a ${dist} tiles (rumo ${df.dir}). Para derrotar: vá até a capital e mate o senhor dele.</div><div class="desc">${st}</div></div>`));
+  }
+  box.appendChild(el('h3', 'sec', 'Vilas'));
+  box.appendChild(el('div', 'card', `<div class="info"><div class="desc">${game.vilas.filter((v) => v.estado === 'aliada' || v.estado === 'liberta').length} aliadas/libertadas (rendem comida e ouro por dia) · ${game.vilas.filter((v) => v.estado === 'neutra').length} neutras (chegue perto e aperte "Aliar-se", ${V.ALIAR_CUSTO} ouro) · ${game.vilas.filter((v) => v.estado === 'hostil').length} dominadas por bandidos (derrote a guarda para libertar).</div></div>`));
+  box.appendChild(el('h3', 'sec', 'Barão: postos dele (vermelho no mapa)'));
   for (const p of b.postos) {
     const dist = Math.round(Math.hypot(game.king.x - p.x, game.king.y - p.y));
     const rend = Object.entries(p.renda).map(([r, v]) => `+${v} ${R.NOMES_REC[r].toLowerCase()}/dia`).join(', ');
@@ -469,6 +482,7 @@ function hud() {
   const mhtml = (mg.aprendidos.length || mg.essencia) ? `<span>${imgIcone('essencia')}${mg.essencia}</span>` + (mg.corrupcao > 0 ? `<span class="st-corr">${imgIcone('corrupcao')}${Math.round(mg.corrupcao)}</span>` : '') : '';
   const tudo = html + mhtml;
   if (tudo !== ultRec) { $('st-rec').innerHTML = tudo; ultRec = tudo; }
+  { const vp = V.perto(game); const ba = $('btn-aliar'); ba.hidden = !vp || !!colocando; if (vp) { ba.textContent = `Aliar-se com ${vp.nome} (${V.ALIAR_CUSTO} ouro)`; ba.dataset.id = vp.id; } }
   atualizaMagias(); atualizaObjetivo(); atualizaEvento(); atualizaMini(); dicasDoDia();
   $('vitoria').hidden = !game.vitoria;
   while (game.msgs.length) toast(game.msgs.shift());
@@ -494,6 +508,8 @@ function atualizaMini() {
   x.imageSmoothingEnabled = false; x.drawImage(miniBase, 0, 0, s, s);
   for (const r of game.magia.ruinas) if (r.vista && !r.usada) { x.fillStyle = '#c9a8ff'; x.fillRect(r.x * k - 1.5, r.y * k - 1.5, 3, 3); }
   for (const p of game.barao.postos) { x.fillStyle = p.tomado ? '#4a7af0' : '#e03030'; x.fillRect(p.x * k - 2, p.y * k - 2, 4, 4); }
+  for (const r of game.reinos) { x.fillStyle = r.derrotado ? '#777' : Re.def(r.id).cor; x.fillRect(r.x * k - 3, r.y * k - 3, 6, 6); }
+  for (const v of game.vilas) { x.fillStyle = v.estado === 'hostil' ? '#ff4a3a' : v.estado === 'neutra' ? '#f0f0f0' : '#5ad05a'; x.fillRect(v.x * k - 1, v.y * k - 1, 3, 3); }
   x.fillStyle = '#ffd24a'; x.fillRect(game.porto.x * k - 2, game.porto.y * k - 2, 4, 4);
   for (const e of game.ents) if (e.partida && e.hp > 0) { x.fillStyle = '#ff7a4a'; x.fillRect(e.x * k - 1, e.y * k - 1, 2, 2); }
   for (const b of game.constr) if (b.tipo === 'forte') { x.fillStyle = '#8fe08f'; x.fillRect(b.x * k - 2, b.y * k - 2, 4, 4); }

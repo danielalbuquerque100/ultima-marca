@@ -39,3 +39,7 @@ Prompt em `conteudo/PROMPT-CHATGPT.md` (blocos 0 a 8). O Claude manda os blocos 
 - Ligados ao jogo: eventos (65), falas do Barão (40), missões (40, aba Missões, tecla Q), itens (60, aba Mochila, tecla I: equipar, forja, loja), marcos da história (26, aba Caminho), prólogo e epílogo, dicas e avisos de inverno, dicas de construção e unidade.
 - Medido no Chrome real (site publicado): 60 fps, pior quadro 22 ms; PWA instalada com cache v8 (código e conteúdo).
 - Falta: balanceamento fino por jogo humano (campanha longa), chefes opcionais da ilha (hoje o item vem do marco), Irmandade/ritual para limpar corrupção, segunda parte (continente), teste no celular.
+
+## V2 etapa 4-5 (11/12/2026)
+- Mundo 350x350, 14 biomas. Reinos rivais (reinos.js): Karzan, Hrafnholm, Morvane, com capital, senhor e ataques crescentes. Vilas (vilas.js): 7 neutras (aliar 30 ouro), 6 de bandidos (libertar). Fauna selvagem, escala de inimigos por dia, soldo dos soldados. Vitoria exige os 4 senhores derrotados.
+

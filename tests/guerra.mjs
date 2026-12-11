@@ -1,4 +1,4 @@
-﻿import { newGame, step, TIPOS } from '../src/sim/game.js';
+import { newGame, step, TIPOS } from '../src/sim/game.js';
 import * as Gu from '../src/sim/guerra.js';
 import * as S from '../src/sim/soldados.js';
 let falhas = 0; const ok = (c, n) => { console.log((c ? 'OK    ' : 'FALHA ') + n); if (!c) falhas++; };
@@ -18,6 +18,7 @@ const novo = () => { const g = newGame(1337); g.semBarao = true; return g; };
   const chefe = g.ents.find((e) => e.chefe); ok(g.porto.ativo && !!chefe && g.ents.filter((e) => e.porto).length >= 4, 'perto do porto surgem a guarda e o Barão');
   const hp0 = chefe.hp; g.king.x = g.porto.x - 80; step(g, nada, DT); ok(!g.porto.ativo && !g.ents.some((e) => e.porto), 'ao se afastar, a guarnição some e é lembrada');
   g.king.x = g.porto.x; g.king.y = g.porto.y + 8; step(g, nada, DT); ok(g.ents.some((e) => e.chefe), 'ao voltar, o Barão reaparece');
+  g.reinos.forEach((r) => { r.derrotado = true; });
   const c2 = g.ents.find((e) => e.chefe); c2.hp = 1; g.king.x = c2.x; g.king.y = c2.y + 1; g.king.face = -Math.PI / 2; g.king.dano = 99;
   for (let i = 0; i < 40 && !g.vitoria; i++) step(g, { ...nada, atacar: true }, DT);
   ok(g.vitoria === true, 'matar o Barão dá a vitória');

@@ -94,8 +94,10 @@ export function passoPorto(g, dt, hooks) {
 
 export function aoMorrer(g, e, hooks) {
   if (!e.chefe) return;
-  g.porto.derrotado = true; g.vitoria = true;
-  hooks.msg(g, 'O Barão Gaerik de Valmont caiu! O farol do Porto Grilhão é seu. A Névoa começa a se abrir…');
+  g.porto.derrotado = true;
+  const faltam = (g.reinos || []).filter((r) => !r.derrotado).length;
+  if (!faltam) { g.vitoria = true; hooks.msg(g, 'O Barão Gaerik de Valmont caiu! O farol do Porto Grilhão é seu. A Névoa começa a se abrir…'); }
+  else hooks.msg(g, `O Barão Gaerik de Valmont caiu! Mas ainda restam ${faltam} reino(s) rival(is): Karzan, Hrafnholm e Morvane. Derrube todos para dominar Aldermar.`);
 }
 
 export const serialize = (g) => ({ invasao: g.invasao, porto: { ativo: false, guardaN: g.porto.guardaN ?? (g.porto.ativo ? null : g.porto.guardaN), chefeHp: g.porto.chefeHp, derrotado: g.porto.derrotado }, vitoria: g.vitoria });

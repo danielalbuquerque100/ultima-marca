@@ -1,21 +1,27 @@
-// Ilha de Aldermar: gerada por semente. Mesma semente = mesmo mapa.
+// Aldermar V2: um continente 3x maior, com vários biomas, reinos rivais e vilas. Mesma semente = mesmo mapa.
 import { fbm, hash2 } from './rng.js';
 
-export const W = 200, H = 200;
-export const T = { DEEP: 0, SHALLOW: 1, SAND: 2, GRASS: 3, FOREST: 4, HILL: 5, MOUNTAIN: 6, SWAMP: 7, ROAD: 8 };
-export const TILE_SPEED = [0, 0.5, 0.95, 1, 0.7, 0.85, 0, 0.6, 1.12];
+export const W = 350, H = 350;
+export const T = { DEEP: 0, SHALLOW: 1, SAND: 2, GRASS: 3, FOREST: 4, HILL: 5, MOUNTAIN: 6, SWAMP: 7, ROAD: 8, SNOW: 9, DESERT: 10 };
+export const TILE_SPEED = [0, 0.5, 0.95, 1, 0.7, 0.85, 0, 0.6, 1.12, 0.8, 0.88];
 
-// Regiões da ilha (ids iguais aos do conteúdo do ChatGPT).
+// Regiões (ids das antigas continuam iguais, para o conteúdo da história).
 export const REGIOES = [
-  { id: 'marca', nome: 'A Marca', x: 42, y: 148, cor: '#c9a24a' },
-  { id: 'vale_dourado', nome: 'Vale Dourado', x: 100, y: 140, cor: '#d8c25a' },
-  { id: 'floresta_corvina', nome: 'Floresta Corvina', x: 50, y: 95, cor: '#3f7a46' },
-  { id: 'colinas_ferro', nome: 'Colinas de Ferro', x: 62, y: 50, cor: '#8f8f98' },
-  { id: 'pantano_cinza', nome: 'Pântano de Cinza', x: 150, y: 135, cor: '#6d7a55' },
-  { id: 'monte_mosteiro', nome: 'Monte do Mosteiro', x: 105, y: 60, cor: '#b7a7d6' },
-  { id: 'feudo_valmont', nome: 'Feudo de Valmont', x: 140, y: 62, cor: '#b0413e' },
-  { id: 'porto_grilhao', nome: 'Porto Grilhão', x: 163, y: 38, cor: '#4f8fc0' },
+  { id: 'marca', nome: 'A Marca', x: 73, y: 259, cor: '#c9a24a' },
+  { id: 'vale_dourado', nome: 'Vale Dourado', x: 175, y: 245, cor: '#d8c25a' },
+  { id: 'floresta_corvina', nome: 'Floresta Corvina', x: 88, y: 166, cor: '#3f7a46' },
+  { id: 'colinas_ferro', nome: 'Colinas de Ferro', x: 108, y: 88, cor: '#8f8f98' },
+  { id: 'pantano_cinza', nome: 'Pântano de Cinza', x: 262, y: 236, cor: '#6d7a55' },
+  { id: 'monte_mosteiro', nome: 'Monte do Mosteiro', x: 184, y: 105, cor: '#b7a7d6' },
+  { id: 'feudo_valmont', nome: 'Feudo de Valmont', x: 245, y: 108, cor: '#b0413e' },
+  { id: 'porto_grilhao', nome: 'Porto Grilhão', x: 285, y: 66, cor: '#4f8fc0' },
   { id: 'costa_naufragos', nome: 'Costa dos Náufragos', x: -1, y: -1, cor: '#d8cfa0' },
+  // novos biomas
+  { id: 'planicies_trigo', nome: 'Planícies de Trigo', x: 125, y: 207, cor: '#e0cf6a' },
+  { id: 'tundra_gelada', nome: 'Tundra Gelada', x: 150, y: 36, cor: '#cfe3f2' },
+  { id: 'montanhas_nevadas', nome: 'Montanhas Nevadas', x: 218, y: 46, cor: '#e6eef6' },
+  { id: 'salinas', nome: 'Salinas de Karzan', x: 312, y: 172, cor: '#e6c98a' },
+  { id: 'charneca_sombria', nome: 'Charneca Sombria', x: 150, y: 312, cor: '#6a5a78' },
 ];
 const IDX = Object.fromEntries(REGIOES.map((r, i) => [r.id, i]));
 export const regiaoIndex = (id) => IDX[id];
@@ -24,65 +30,77 @@ const ESTRADAS = [
   ['marca', 'vale_dourado'], ['marca', 'floresta_corvina'], ['floresta_corvina', 'colinas_ferro'],
   ['colinas_ferro', 'monte_mosteiro'], ['monte_mosteiro', 'feudo_valmont'], ['feudo_valmont', 'porto_grilhao'],
   ['vale_dourado', 'pantano_cinza'], ['vale_dourado', 'feudo_valmont'], ['vale_dourado', 'monte_mosteiro'],
+  ['marca', 'planicies_trigo'], ['planicies_trigo', 'vale_dourado'], ['planicies_trigo', 'floresta_corvina'],
+  ['colinas_ferro', 'tundra_gelada'], ['tundra_gelada', 'montanhas_nevadas'], ['montanhas_nevadas', 'monte_mosteiro'], ['montanhas_nevadas', 'porto_grilhao'],
+  ['pantano_cinza', 'salinas'], ['feudo_valmont', 'salinas'], ['vale_dourado', 'charneca_sombria'], ['marca', 'charneca_sombria'],
 ];
+
+function terreno(id, e, m, l) {
+  switch (id) {
+    case 'floresta_corvina': return m > 0.47 ? T.FOREST : (e > 0.6 ? T.HILL : T.GRASS);
+    case 'colinas_ferro': return e > 0.58 ? T.MOUNTAIN : (e > 0.5 ? T.HILL : (m > 0.58 ? T.FOREST : T.GRASS));
+    case 'pantano_cinza': return m > 0.5 ? T.SWAMP : (m > 0.4 ? T.FOREST : T.GRASS);
+    case 'monte_mosteiro': return e > 0.6 ? T.MOUNTAIN : (e > 0.52 ? T.HILL : T.GRASS);
+    case 'vale_dourado': return m > 0.62 ? T.FOREST : T.GRASS;
+    case 'marca': return m > 0.56 ? T.FOREST : T.GRASS;
+    case 'feudo_valmont': return e > 0.58 ? T.HILL : (m > 0.6 ? T.FOREST : T.GRASS);
+    case 'porto_grilhao': return e > 0.6 ? T.HILL : T.GRASS;
+    case 'planicies_trigo': return m > 0.7 ? T.FOREST : (e > 0.68 ? T.HILL : T.GRASS);
+    case 'tundra_gelada': return e > 0.6 ? T.HILL : (m > 0.6 ? T.FOREST : T.SNOW);
+    case 'montanhas_nevadas': return e > 0.5 ? T.MOUNTAIN : (e > 0.42 ? T.HILL : (m > 0.62 ? T.FOREST : T.SNOW));
+    case 'salinas': return e > 0.64 ? T.HILL : (m > 0.74 ? T.GRASS : T.DESERT);
+    case 'charneca_sombria': return m > 0.55 ? T.SWAMP : (e > 0.6 ? T.HILL : (m > 0.42 ? T.FOREST : T.GRASS));
+    default: return T.GRASS;
+  }
+}
 
 export function generateWorld(seed = 1337) {
   const tiles = new Uint8Array(W * H);
   const region = new Uint8Array(W * H);
   const land = new Float32Array(W * H);
   const anchors = REGIOES.filter((r) => r.x >= 0);
+  const CX = W / 2, CY = H / 2, RAIO = 168;
 
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x;
-    const d = Math.hypot(x - 100, y - 100) / 96;
-    const n = fbm(x / 38, y / 38, seed);
+    const d = Math.hypot(x - CX, y - CY) / RAIO;
+    const n = fbm(x / 62, y / 62, seed);
     let l = 0.95 - d * 1.15 + (n - 0.5) * 0.9;
     for (const a of anchors) {
       const dd = Math.hypot(x - a.x, y - a.y);
-      if (dd < 14) l += (1 - dd / 14) * 1.2;
+      if (dd < 22) l += (1 - dd / 22) * 1.2;
     }
     land[i] = l;
-    // região: âncora mais próxima
     let best = 0, bd = 1e9;
     for (let k = 0; k < anchors.length; k++) {
       const dd = Math.hypot(x - anchors[k].x, y - anchors[k].y);
       if (dd < bd) { bd = dd; best = IDX[anchors[k].id]; }
     }
-    const e = fbm(x / 22, y / 22, seed + 77);
-    const m = fbm(x / 18, y / 18, seed + 999);
+    const e = fbm(x / 38, y / 38, seed + 77);
+    const m = fbm(x / 30, y / 30, seed + 999);
     const id = REGIOES[best].id;
     let t;
     if (l <= -0.12) t = T.DEEP;
     else if (l <= 0) t = T.SHALLOW;
     else if (l < 0.06) t = T.SAND;
-    else {
-      t = T.GRASS;
-      switch (id) {
-        case 'floresta_corvina': t = m > 0.47 ? T.FOREST : (e > 0.6 ? T.HILL : T.GRASS); break;
-        case 'colinas_ferro': t = e > 0.58 ? T.MOUNTAIN : (e > 0.5 ? T.HILL : (m > 0.58 ? T.FOREST : T.GRASS)); break;
-        case 'pantano_cinza': t = m > 0.5 ? T.SWAMP : (m > 0.4 ? T.FOREST : T.GRASS); break;
-        case 'monte_mosteiro': t = e > 0.6 ? T.MOUNTAIN : (e > 0.52 ? T.HILL : T.GRASS); break;
-        case 'vale_dourado': t = m > 0.62 ? T.FOREST : T.GRASS; break;
-        case 'marca': t = m > 0.56 ? T.FOREST : T.GRASS; break;
-        case 'feudo_valmont': t = e > 0.58 ? T.HILL : (m > 0.6 ? T.FOREST : T.GRASS); break;
-        case 'porto_grilhao': t = e > 0.6 ? T.HILL : T.GRASS; break;
-      }
-    }
+    else t = terreno(id, e, m, l);
     let rid = best;
-    if (t !== T.DEEP && t !== T.SHALLOW && l < 0.16 && !['marca', 'feudo_valmont', 'porto_grilhao'].includes(id)) rid = IDX.costa_naufragos;
+    const LIVRES = ['marca', 'feudo_valmont', 'porto_grilhao', 'tundra_gelada', 'salinas', 'charneca_sombria', 'montanhas_nevadas'];
+    if (t !== T.DEEP && t !== T.SHALLOW && l < 0.16 && !LIVRES.includes(id)) rid = IDX.costa_naufragos;
     tiles[i] = t; region[i] = rid;
   }
 
   // Clareiras ao redor das âncoras (vilas e fortes têm chão limpo).
   for (const a of anchors) {
-    const rad = a.id === 'marca' ? 10 : 6;
+    const rad = a.id === 'marca' ? 10 : 7;
+    const chao = a.id === 'tundra_gelada' || a.id === 'montanhas_nevadas' ? T.SNOW : a.id === 'salinas' ? T.DESERT : T.GRASS;
     for (let y = Math.floor(a.y - rad); y <= a.y + rad; y++) for (let x = Math.floor(a.x - rad); x <= a.x + rad; x++) {
       if (x < 0 || y < 0 || x >= W || y >= H) continue;
-      if (Math.hypot(x - a.x, y - a.y) <= rad) tiles[y * W + x] = T.GRASS;
+      if (Math.hypot(x - a.x, y - a.y) <= rad) tiles[y * W + x] = chao;
     }
   }
 
-  // Estradas ligam tudo (garantem que a ilha é toda alcançável).
+  // Estradas ligam tudo (garantem que o continente é todo alcançável).
   const rnd = (i) => hash2(i, 7, seed);
   for (const [ai, bi] of ESTRADAS) {
     const a = REGIOES[IDX[ai]], b = REGIOES[IDX[bi]];
@@ -90,7 +108,7 @@ export function generateWorld(seed = 1337) {
     const fase = rnd(ai.length * 31 + bi.length) * 6;
     for (let s = 0; s <= steps; s++) {
       const f = s / steps;
-      const wob = Math.sin(f * Math.PI * 2 + fase) * 4 * Math.sin(f * Math.PI);
+      const wob = Math.sin(f * Math.PI * 2 + fase) * 6 * Math.sin(f * Math.PI);
       const nx = -(b.y - a.y), ny = b.x - a.x, nl = Math.hypot(nx, ny) || 1;
       const x = Math.round(a.x + (b.x - a.x) * f + (nx / nl) * wob);
       const y = Math.round(a.y + (b.y - a.y) * f + (ny / nl) * wob);

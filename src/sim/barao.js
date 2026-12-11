@@ -15,10 +15,10 @@ export const NOME_TROPA = { saqueador: 'saqueadores', soldado: 'soldados', bruta
 const CAP = 400;
 
 export const POSTOS_DEF = [
-  { id: 'estrada', nome: 'Posto da Estrada', x: 92, y: 122, renda: { ouro: 6 }, max: 3, desc: 'Cobra pedágio da estrada. Rende ouro ao Barão.' },
-  { id: 'mina', nome: 'Mina Cativa', x: 66, y: 56, renda: { ferro: 3 }, max: 4, desc: 'Mineiros forçados cavam ferro para as armas dele.' },
-  { id: 'celeiro', nome: 'Celeiro de Valmont', x: 125, y: 95, renda: { comida: 10 }, max: 3, desc: 'Alimenta o exército do Barão.' },
-  { id: 'pantano', nome: 'Torre do Pântano', x: 146, y: 128, renda: { ouro: 5 }, max: 4, desc: 'Controla o comércio do sul da ilha.' },
+  { id: 'estrada', nome: 'Posto da Estrada', x: 161, y: 214, renda: { ouro: 6 }, max: 3, desc: 'Cobra pedágio da estrada. Rende ouro ao Barão.' },
+  { id: 'mina', nome: 'Mina Cativa', x: 116, y: 98, renda: { ferro: 3 }, max: 4, desc: 'Mineiros forçados cavam ferro para as armas dele.' },
+  { id: 'celeiro', nome: 'Celeiro de Valmont', x: 219, y: 166, renda: { comida: 10 }, max: 3, desc: 'Alimenta o exército do Barão.' },
+  { id: 'pantano', nome: 'Torre do Pântano', x: 256, y: 224, renda: { ouro: 5 }, max: 4, desc: 'Controla o comércio do sul da ilha.' },
 ];
 
 export const DIAS_CARENCIA = 8;             // nenhum ataque antes do dia 8

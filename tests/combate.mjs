@@ -8,7 +8,7 @@ const rodar = (g, seg, inp = nada) => { for (let i = 0; i < seg * 60; i++) step(
 
 function arena() {
   const g = newGame(1337); g.ents = [];
-  const k = g.king; k.x = 44; k.y = 148; k.face = 0; return g;
+  const k = g.king; k.x = 75; k.y = 259; k.face = 0; return g;
 }
 function poeInimigo(g, tipo, dx, dy = 0) {
   const t = TIPOS[tipo]; const e = { id: g.nextId++, tipo, x: g.king.x + dx, y: g.king.y + dy, hp: t.hp, kb: 0, kx: 0, ky: 0, wind: 0, cd: 0, flash: 0, face: 0 };

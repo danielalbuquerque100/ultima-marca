@@ -1,5 +1,6 @@
 // Desenho do mundo no canvas (só leitura do estado). Usa o atlas de pixel art de art.js.
 import { T, W, H } from '../sim/world.js';
+import { def as defReino } from '../sim/reinos.js';
 import { hash2 } from '../sim/rng.js';
 import { noite, TIPOS, seasonOf } from '../sim/game.js';
 import { atualiza, desenhaMundo, desenhaClima, decoraTile, deslocamento } from './efeitos.js';
@@ -7,7 +8,7 @@ import { buildAtlas, buildKing, buildTrees, buildMobs, buildBuildings, buildSold
 import { CATALOGO } from '../sim/refugio.js';
 
 export const TS = PX * ESCALA;     // 32 px na tela
-const COR_MINI = ['#1c3f5c', '#2f7090', '#d6c48c', '#5f8c3b', '#2f6330', '#8f9a54', '#7a7a86', '#4a5a38', '#9c7d52'];
+const COR_MINI = ['#1c3f5c', '#2f7090', '#d6c48c', '#5f8c3b', '#2f6330', '#8f9a54', '#7a7a86', '#4a5a38', '#9c7d52', '#e8f0f6', '#dcc08a'];
 let atlas = null, rei = null, treeSprites = null, mobs = null, preds = null, soldados = null, postosSpr = null;
 
 export function camera(g, vw, vh) {
@@ -61,6 +62,12 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
   for (const e of g.ents) itens.push({ y: e.y * TS, f: () => drawMob(ctx, e, cam, tempo) });
   for (const p of g.barao.postos) { const px = p.x * TS - cam.x, py = p.y * TS - cam.y; if (px < -80 || py < -80 || px > vw + 80 || py > vh + 80) continue; itens.push({ y: (p.y + 1.5) * TS, f: () => ctx.drawImage(p.tomado ? postosSpr.meu : postosSpr.inimigo, Math.round(px - 64), Math.round(py - 64 + 30), 128, 120) }); }
   itens.push({ y: g.porto.y * TS, f: () => drawFarol(ctx, g.porto, cam, tempo) });
+  for (const r of g.reinos || []) { const px = r.x * TS - cam.x, py = r.y * TS - cam.y; if (px < -160 || py < -160 || px > vw + 160 || py > vh + 160) continue; itens.push({ y: (r.y + 2) * TS, f: () => drawCapital(ctx, r, cam, tempo) }); }
+  for (const v of g.vilas || []) {
+    const px = v.x * TS - cam.x, py = v.y * TS - cam.y; if (px < -140 || py < -140 || px > vw + 140 || py > vh + 140) continue;
+    itens.push({ y: (v.y - 1) * TS, f: () => drawVila(ctx, v, cam, tempo) });
+    if (v.estado !== 'hostil') for (const a of v.gente) itens.push({ y: a.y * TS, f: () => drawSoldado(ctx, a, cam, tempo) });
+  }
   for (const r of g.magia.ruinas) itens.push({ y: r.y * TS + 8, f: () => drawRuina(ctx, r, cam, tempo) });
   for (const s of g.soldados) itens.push({ y: s.y * TS, f: () => drawSoldado(ctx, s, cam, tempo) });
   for (const s of g.aldeoes || []) itens.push({ y: s.y * TS, f: () => drawSoldado(ctx, s, cam, tempo) });
@@ -105,6 +112,29 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
   return cam;
 }
 
+function drawCapital(ctx, r, cam, tempo) {
+  const df = defReino(r.id); const px = Math.round(r.x * TS - cam.x), py = Math.round(r.y * TS - cam.y);
+  const cor = r.derrotado ? '#6a6a70' : df.cor;
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(px - 70, py + 26, 140, 12);
+  const torre = (x, h) => { ctx.fillStyle = '#7d7d88'; ctx.fillRect(x, py - h, 26, h + 30); ctx.fillStyle = '#9b9ba8'; ctx.fillRect(x, py - h, 26, 4); ctx.fillStyle = '#5c5c68'; for (let i = 0; i < 4; i++) ctx.fillRect(x + i * 7, py - h - 6, 5, 6); ctx.fillStyle = '#2a2a32'; ctx.fillRect(x + 10, py - h + 14, 6, 12); };
+  ctx.fillStyle = '#8b8b96'; ctx.fillRect(px - 62, py - 18, 124, 48); ctx.fillStyle = '#a4a4b0'; ctx.fillRect(px - 62, py - 18, 124, 4);
+  ctx.fillStyle = '#6a6a76'; for (let i = 0; i < 8; i++) ctx.fillRect(px - 62 + i * 17, py - 26, 10, 8);
+  ctx.fillStyle = '#2a2020'; ctx.fillRect(px - 10, py + 2, 20, 28);
+  torre(px - 84, 56); torre(px + 58, 56);
+  if (!r.derrotado) { const o = Math.sin(tempo * 3) * 2; ctx.fillStyle = '#4a3a2a'; ctx.fillRect(px - 1, py - 70, 3, 44); ctx.fillStyle = cor; ctx.beginPath(); ctx.moveTo(px + 2, py - 70); ctx.lineTo(px + 30 + o, py - 62); ctx.lineTo(px + 2, py - 52); ctx.fill(); }
+  else { ctx.fillStyle = 'rgba(40,40,40,.5)'; ctx.fillRect(px - 62, py - 18, 124, 48); }
+  ctx.font = 'bold 12px Georgia'; ctx.textAlign = 'center'; ctx.fillStyle = '#000'; ctx.fillText(r.nome, px + 1, py + 49); ctx.fillStyle = cor; ctx.fillText(r.nome, px, py + 48);
+}
+function drawVila(ctx, v, cam, tempo) {
+  const px = Math.round(v.x * TS - cam.x), py = Math.round(v.y * TS - cam.y);
+  const casa = (x, y, w, h, telhado) => { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x - 2, y + h - 2, w + 6, 5); ctx.fillStyle = '#8a6a44'; ctx.fillRect(x, y, w, h); ctx.fillStyle = '#6a4c2e'; ctx.fillRect(x, y + h - 4, w, 4); ctx.fillStyle = telhado; ctx.beginPath(); ctx.moveTo(x - 4, y + 2); ctx.lineTo(x + w / 2, y - 16); ctx.lineTo(x + w + 4, y + 2); ctx.fill(); ctx.fillStyle = '#2a1a10'; ctx.fillRect(x + w / 2 - 3, y + h - 12, 6, 12); };
+  const tel = v.estado === 'hostil' ? '#7a2a2a' : v.estado === 'neutra' ? '#b89a4a' : '#4a7a3a';
+  casa(px - 44, py - 14, 30, 24, tel); casa(px + 12, py - 20, 34, 26, tel); casa(px - 14, py + 10, 28, 22, tel);
+  const cor = v.estado === 'hostil' ? '#d03030' : v.estado === 'neutra' ? '#f0f0f0' : '#5ad05a';
+  ctx.fillStyle = '#4a3a2a'; ctx.fillRect(px - 1, py - 52, 3, 36); ctx.fillStyle = cor; ctx.beginPath(); ctx.moveTo(px + 2, py - 52); ctx.lineTo(px + 22 + Math.sin(tempo * 3) * 2, py - 46); ctx.lineTo(px + 2, py - 38); ctx.fill();
+  if (v.estado === 'hostil') { ctx.fillStyle = '#ff7030'; ctx.fillRect(px + 30, py + 14, 6, 6); ctx.fillStyle = '#ffd060'; ctx.fillRect(px + 31, py + 12 - Math.floor(tempo * 6) % 3, 4, 4); }
+  ctx.font = 'bold 11px Georgia'; ctx.textAlign = 'center'; ctx.fillStyle = '#000'; ctx.fillText(v.nome, px + 1, py + 47); ctx.fillStyle = '#f3e6c4'; ctx.fillText(v.nome, px, py + 46);
+}
 function drawRuina(ctx, r, cam, tempo) {
   const px = Math.round(r.x * TS - cam.x), py = Math.round(r.y * TS - cam.y);
   if (px < -60 || py < -60 || px > cam.vw + 60 || py > cam.vh + 60) return;
@@ -223,9 +253,10 @@ function drawMob(ctx, e, cam, tempo) {
   ctx.drawImage(e.flash > 0 ? s.f : s.n, -w / 2, -h, w, h);
   ctx.restore();
   if (e.wind > 0) { ctx.fillStyle = '#ff3b2f'; ctx.fillRect(px - 2, py - h - 14, 4, 9); ctx.fillRect(px - 2, py - h - 3, 4, 3); } // "!"
-  if (e.hp < tp.hp) { // barra de vida só depois de ferido
+  const hpm = e.hpMax || tp.hp;
+  if (e.hp < hpm) { // barra de vida só depois de ferido
     ctx.fillStyle = '#000'; ctx.fillRect(px - 14, py - h - 6 + 14, 28, 5);
-    ctx.fillStyle = '#c33'; ctx.fillRect(px - 13, py - h - 5 + 14, 26 * Math.max(0, e.hp / tp.hp), 3);
+    ctx.fillStyle = '#c33'; ctx.fillRect(px - 13, py - h - 5 + 14, 26 * Math.max(0, e.hp / hpm), 3);
   }
 }
 

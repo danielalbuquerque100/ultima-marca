@@ -5,7 +5,7 @@ export const COMO_JOGAR_PADRAO = {
     { id: 'objetivo', titulo: 'O que você precisa fazer', paragrafos: [
       'Você é o rei de um reino minúsculo na ilha de Aldermar. A Névoa cerca a ilha e ninguém sai dela.',
       'O Barão Gaerik de Valmont, seu vizinho, tem o único farol que abre caminho pela Névoa. Ele quer a ilha toda para ele, e você está no caminho.',
-      'Seu objetivo: sobreviver, crescer e um dia derrubar o Barão. Só então a Névoa se abre e o continente fica livre.'],
+      'Seu objetivo: sobreviver, crescer e um dia derrubar o Barão e os três outros senhores de Aldermar (Karzan, Hrafnholm e Morvane). Todos querem derrubar você. Aliar-se com vilas e libertar as dominadas por bandidos dá comida e ouro por dia. Só quando todos caírem a Névoa se abre.'],
       dicas: ['Você não precisa ter pressa em atacar. Mas o Barão também não espera: ele cresce o tempo todo.'] },
     { id: 'controles_toque', titulo: 'Controles no celular', paragrafos: [
       'Joystick (canto esquerdo): arraste para andar.',

@@ -1,5 +1,5 @@
 // Estado e regras do jogo (sem nada de tela: dá para rodar no Node).
-import { generateWorld, REGIOES, walkable, speedAt, tileAt, T } from './world.js';
+import { generateWorld, REGIOES, walkable, speedAt, tileAt, regionAt, T } from './world.js';
 import { mulberry32 } from './rng.js';
 import * as R from './refugio.js';
 import * as E from './economia.js';
@@ -10,6 +10,8 @@ import * as Gu from './guerra.js';
 import * as Ev from './eventos.js';
 import * as Mi from './missoes.js';
 import * as P from './povo.js';
+import * as Re from './reinos.js';
+import * as V from './vilas.js';
 const HK = { msg: (g, t) => msg(g, t), fx: (...a) => fx(...a), xp: (g, x) => ganhaXp(g, x) };
 
 export const DIA_SEG = 240;              // 1 dia de jogo = 240 s reais (a 1x)
@@ -31,6 +33,13 @@ export const TIPOS = {
   barao: { nome: 'Barão Gaerik de Valmont', hp: 420, dano: 20, vel: 2.9, alcance: 1.4, aggro: 14, wind: 0.55, cd: 1.1, xp: 250, r: 0.4, ouro: 0, escala: 1.4, chefe: true },
   soldado: { nome: 'Soldado de Valmont', hp: 48, dano: 10, vel: 2.7, alcance: 1.15, aggro: 8, wind: 0.5, cd: 1.2, xp: 14, r: 0.34, ouro: 6 },
   brutamontes: { nome: 'Brutamontes', hp: 120, dano: 19, vel: 2.0, alcance: 1.3, aggro: 7, wind: 0.75, cd: 1.7, xp: 32, r: 0.42, ouro: 15, cerco: 2.2, escala: 1.35 },
+  // Reinos rivais
+  karzano: { nome: 'Guerreiro de Karzan', hp: 40, dano: 10, vel: 3.7, alcance: 1.05, aggro: 8, wind: 0.4, cd: 1.0, xp: 13, r: 0.32, ouro: 6 },
+  nordico: { nome: 'Guerreiro do Gelo', hp: 78, dano: 14, vel: 2.5, alcance: 1.2, aggro: 8, wind: 0.6, cd: 1.3, xp: 20, r: 0.36, ouro: 8 },
+  morvano: { nome: 'Soldado de Morvane', hp: 52, dano: 12, vel: 3.0, alcance: 1.1, aggro: 8, wind: 0.5, cd: 1.1, xp: 16, r: 0.34, ouro: 7 },
+  emir: { nome: 'Emir Jaffar al-Rashid', hp: 560, dano: 22, vel: 3.3, alcance: 1.4, aggro: 14, wind: 0.45, cd: 1.0, xp: 300, r: 0.4, escala: 1.4, senhor: 'karzan' },
+  jarl: { nome: 'Jarl Svend Ossoferro', hp: 760, dano: 30, vel: 2.5, alcance: 1.6, aggro: 14, wind: 0.7, cd: 1.5, xp: 380, r: 0.44, escala: 1.5, senhor: 'gelo' },
+  condessa: { nome: 'Condessa Isolde de Morvane', hp: 520, dano: 20, vel: 3.1, alcance: 1.4, aggro: 14, wind: 0.5, cd: 1.0, xp: 340, r: 0.4, escala: 1.4, senhor: 'morvane' },
   espiao: { nome: 'Espião', hp: 14, dano: 3, vel: 4.2, alcance: 1.0, aggro: 0, wind: 0.4, cd: 1.0, xp: 12, r: 0.28, ouro: 10, espiao: true },
 };
 
@@ -44,8 +53,10 @@ function achaChao(world, x, y) {
   return [x, y];
 }
 
+export const escalaDia = (g) => 1 + Math.min(1.6, (dayOf(g) - 1) * 0.018);   // inimigos ficam mais fortes com o tempo
 function novoInimigo(g, tipo, x, y, extra = {}) {
-  const e = { id: g.nextId++, tipo, x, y, hp: TIPOS[tipo].hp, kb: 0, kx: 0, ky: 0, wind: 0, cd: 0, flash: 0, face: 0, ...extra };
+  const mult = extra.escala || 1; delete extra.escala;
+  const e = { id: g.nextId++, tipo, x, y, hp: Math.round(TIPOS[tipo].hp * mult), hpMax: Math.round(TIPOS[tipo].hp * mult), dm: mult, kb: 0, kx: 0, ky: 0, wind: 0, cd: 0, flash: 0, face: 0, ...extra };
   g.ents.push(e); return e;
 }
 
@@ -91,7 +102,8 @@ export function newGame(seed = 1337) {
   };
   g.rnd = mulberry32(seed + 77);
   R.inicializarRefugio(g);
-  E.iniciarEconomia(g); g.diaEco = 1; S.iniciarSoldados(g); B.iniciarBarao(g); M.iniciarMagia(g); Gu.iniciarGuerra(g); Ev.iniciarEventos(g); g.mi = Mi.novo(); P.iniciarPovo(g);
+  E.iniciarEconomia(g); g.diaEco = 1; S.iniciarSoldados(g); B.iniciarBarao(g); M.iniciarMagia(g); Gu.iniciarGuerra(g); Ev.iniciarEventos(g); g.mi = Mi.novo(); P.iniciarPovo(g); Re.iniciarReinos(g); V.iniciarVilas(g); g.proxRaid = 7; g.faunaT = 0;
+  for (const p of g.barao.postos) { const [px, py] = achaChao(world, p.x, p.y); p.x = px; p.y = py; }
   spawnInicial(g);
   return g;
 }
@@ -164,7 +176,7 @@ function danoNoInimigo(g, e, dano, porRei) {
   fx(g, e.x, e.y - 0.8, String(dano), '#ffffff');
   if (e.hp <= 0) {
     Gu.aoMorrer(g, e, { msg }); if (tp.chefe) B.carta(g, 'derrota_barao', dayOf(g), true);
-    Mi.aoAbate(g, e, porRei, HK); if (tp.chefeIlha) Mi.aoChefe(g, tp.chefeIlha, HK);
+    Mi.aoAbate(g, e, porRei, HK); if (tp.chefeIlha) Mi.aoChefe(g, tp.chefeIlha, HK); if (tp.senhor) Re.aoMorrerSenhor(g, e, { msg, premio: premioReino });
     if (porRei) { fx(g, e.x, e.y - 1.1, `+${tp.xp} xp`, '#ffe27a'); ganhaXp(g, tp.xp); }
     // butim (vai direto para o estoque quando o inimigo é do Barão; o rei só carrega o que cabe)
     if (tp.ouro) { if (e.partida || e.posto) g.estoque.ouro = Math.min(R.capacidade(g), g.estoque.ouro + tp.ouro); else if (R.cargaTotal(g) < R.CARGA_MAX) g.carga.ouro += tp.ouro; }
@@ -247,20 +259,21 @@ function passoInimigo(g, e, dt) {
   }
   // alvo: o rei ou um soldado, o que estiver mais perto dentro do alcance de visão
   if (e.furia > 0) e.furia -= dt;
-  if (tp.chefeIlha && e.cd <= 0 && !e.wind) { const dd = Math.hypot(k.x - e.x, k.y - e.y); if (e.dashT > 0) { e.dashT -= dt; const a = Math.atan2(k.y - e.y, k.x - e.x); mover(w, e, Math.cos(a) * tp.vel * 3.2 * dt, Math.sin(a) * tp.vel * 3.2 * dt, tp.r, true); e.face = a; return; } if (dd > tp.alcance + 1.2 && dd < 9 && k.hp > 0 && (e.dashCd = (e.dashCd || 0) - dt) <= 0) { e.dashT = 0.45; e.dashCd = 4 + g.rnd() * 2; return; } }
+  if ((tp.chefeIlha || tp.senhor) && e.cd <= 0 && !e.wind) { const dd = Math.hypot(k.x - e.x, k.y - e.y); if (e.dashT > 0) { e.dashT -= dt; const a = Math.atan2(k.y - e.y, k.x - e.x); mover(w, e, Math.cos(a) * tp.vel * 3.2 * dt, Math.sin(a) * tp.vel * 3.2 * dt, tp.r, true); e.face = a; return; } if (dd > tp.alcance + 1.2 && dd < 9 && k.hp > 0 && (e.dashCd = (e.dashCd || 0) - dt) <= 0) { e.dashT = 0.45; e.dashCd = 4 + g.rnd() * 2; return; } }
   const aggro = e.furia > 0 ? tp.aggro * 2.5 : tp.aggro;
   let al = k.hp > 0 && Math.hypot(k.x - e.x, k.y - e.y) <= aggro ? { x: k.x, y: k.y, s: null, d: Math.hypot(k.x - e.x, k.y - e.y) } : null;
   for (const s of g.soldados) { const sd = Math.hypot(s.x - e.x, s.y - e.y); if (s.hp > 0 && sd <= aggro && (!al || sd < al.d - 0.5)) al = { x: s.x, y: s.y, s, d: sd }; }
   for (const a of g.aldeoes) { const sd = Math.hypot(a.x - e.x, a.y - e.y); if (a.hp > 0 && sd <= aggro && (!al || sd + 1.5 < al.d)) al = { x: a.x, y: a.y, s: a, d: sd }; }
-  if (e.ancora && !(e.furia > 0) && Math.hypot(e.x - e.ancora.x, e.y - e.ancora.y) > (tp.chefeIlha ? 40 : 14)) al = null;   // guarnição não persegue longe do posto
+  if (e.ancora && !(e.furia > 0) && Math.hypot(e.x - e.ancora.x, e.y - e.ancora.y) > (tp.chefeIlha || tp.senhor ? 40 : 14)) al = null;   // guarnição não persegue longe do posto
   const dx = (al ? al.x : k.x) - e.x, dy = (al ? al.y : k.y) - e.y, d = Math.hypot(dx, dy) || 0.001;
   if (e.cd > 0) e.cd -= dt;
   if (e.wind > 0) {
     e.wind -= dt;
     if (e.wind <= 0) { // golpe
-      if (e.alvoB && g.constr.includes(e.alvoB)) { R.danificar(g, e.alvoB, tp.dano * 1.2 * (tp.cerco || 1)); if (tp.rouba) roubar(g, e, e.alvoB); }
-      else if (e.alvoS && e.alvoS.hp > 0) { if (Math.hypot(e.alvoS.x - e.x, e.alvoS.y - e.y) <= tp.alcance + 0.45) (e.alvoS.civil ? P.ferirAldeao : S.ferirSoldado)(g, e.alvoS, tp.dano, e); }
-      else if (Math.hypot(k.x - e.x, k.y - e.y) <= tp.alcance + 0.45) ferirRei(g, tp.dano, e);
+      const dmg = tp.dano * (e.dm || 1);
+      if (e.alvoB && g.constr.includes(e.alvoB)) { R.danificar(g, e.alvoB, dmg * 1.2 * (tp.cerco || 1)); if (tp.rouba) roubar(g, e, e.alvoB); }
+      else if (e.alvoS && e.alvoS.hp > 0) { if (Math.hypot(e.alvoS.x - e.x, e.alvoS.y - e.y) <= tp.alcance + 0.45) (e.alvoS.civil ? P.ferirAldeao : S.ferirSoldado)(g, e.alvoS, dmg, e); }
+      else if (Math.hypot(k.x - e.x, k.y - e.y) <= tp.alcance + 0.45) ferirRei(g, dmg, e);
       e.cd = tp.cd; e.alvoB = null; e.alvoS = null;
     }
     return;
@@ -307,9 +320,9 @@ function passoInimigo(g, e, dt) {
 }
 
 // ---- o Barão manda tropas de verdade: elas chegam por terra, de um ponto onde o caminho é livre ----
-function pontoDeChegada(g) {
+function pontoDeChegada(g, alvoX, alvoY) {
   const f = R.forte(g); const cx = f.x + 1.5, cy = f.y + 1.5;
-  const base = Math.atan2(62 - cy, 140 - cx);
+  const fv = REGIOES.find((r) => r.id === 'feudo_valmont'); const base = Math.atan2((alvoY ?? fv.y) - cy, (alvoX ?? fv.x) - cx);
   const offs = [0, 0.25, -0.25, 0.5, -0.5, 0.8, -0.8, 1.1, -1.1, 1.5, -1.5, 2, -2];
   for (const dist of [44, 36, 28]) for (const o of offs) {
     const a = base + o, x = cx + Math.cos(a) * dist, y = cy + Math.sin(a) * dist;
@@ -346,14 +359,47 @@ function tomouPosto(g, p) {
 // Invasão simples (usada nos testes de estresse).
 export function invasao(g, n, tipos = ['bandido']) {
   const f = R.forte(g); if (!f) return;
-  const ang = -Math.PI / 2 - 0.6 + Math.random() * 0.4;     // vêm do norte/nordeste (lado do Barão)
-  const cx = f.x + 1.5 + Math.cos(ang) * 24, cy = f.y + 1.5 + Math.sin(ang) * 24;
+  const ang = g.rnd() * 6.283;                              // vêm de qualquer direção (todo mundo quer você)
+  const cx = f.x + 1.5 + Math.cos(ang) * 26, cy = f.y + 1.5 + Math.sin(ang) * 26;
   for (let i = 0; i < n; i++) {
     const [x, y] = achaChao(g.world, cx + (i % 3) * 1.2, cy + Math.floor(i / 3) * 1.2);
-    novoInimigo(g, tipos[i % tipos.length], x, y, { raid: true });
+    novoInimigo(g, tipos[i % tipos.length], x, y, { raid: true, escala: escalaDia(g) });
   }
   g.raids++;
   msg(g, `Invasores se aproximam do refúgio (${n})! Prepare a defesa.`);
+}
+// reino rival manda tropa de verdade: chega por terra, vinda da direção da capital dele
+export function enviarReino(g, r, comp, dia) {
+  const pt = pontoDeChegada(g, r.x, r.y); if (!pt) return false;
+  const f = R.forte(g); const lista = []; for (const [t, n] of Object.entries(comp)) for (let j = 0; j < n; j++) lista.push(t);
+  const obj = comp.brutamontes ? 'cerco' : 'saque'; const esc = escalaDia(g);
+  lista.forEach((t, i) => { const [x, y] = achaChao(g.world, pt.x + (i % 4) * 1.2, pt.y + Math.floor(i / 4) * 1.2); novoInimigo(g, t, x, y, { raid: true, obj, reino: r.id, origem: { x: pt.x, y: pt.y }, escala: esc }); });
+  g.raids++;
+  const dir = dirNome(pt.x - (f.x + 1.5), pt.y - (f.y + 1.5));
+  msg(g, `ALERTA: ${lista.length} guerreiros do ${r.nome} vêm do ${dir}${obj === 'cerco' ? ' com brutamontes para derrubar muros' : ''}!`);
+  return true;
+}
+function premioReino(g, r) {
+  g.estoque.ouro = Math.min(R.capacidade(g), g.estoque.ouro + 150); ganhaXp(g, 300);
+}
+// bichos e bandidos selvagens: o mundo é perigoso, em todo lugar, e piora com os dias e com a distância de casa
+function faunaSelvagem(g, dt) {
+  if (g.semBarao) return;
+  g.faunaT -= dt; if (g.faunaT > 0) return; g.faunaT = 4;
+  const k = g.king, f = R.forte(g); const selv = g.ents.filter((e) => e.selv);
+  for (const e of selv) if (Math.hypot(e.x - k.x, e.y - k.y) > 75) { e.hp = 0; e.sumiu = true; }
+  const emCasa = R.dentroDoRefugio(g, k.x, k.y); const dia = dayOf(g);
+  const cap = emCasa ? 0 : Math.min(9, 3 + Math.floor(dia / 6) + Math.floor((f ? Math.hypot(k.x - f.x, k.y - f.y) : 0) / 60));
+  if (selv.filter((e) => e.hp > 0).length >= cap) return;
+  for (let tentativa = 0; tentativa < 6; tentativa++) {
+    const a = g.rnd() * 6.283, d = 24 + g.rnd() * 14; const x = k.x + Math.cos(a) * d, y = k.y + Math.sin(a) * d;
+    if (!walkable(g.world, x, y) || (f && Math.hypot(x - f.x, y - f.y) < R.raioRefugio(g) + 6)) continue;
+    const reg = regionAt(g.world, x, y).id; const gelo = reg === 'tundra_gelada' || reg === 'montanhas_nevadas';
+    const r = g.rnd(); const tipo = r < 0.4 ? 'lobo' : (dia >= 14 && r > 0.85 ? 'soldado' : 'bandido');
+    const n = tipo === 'lobo' ? 2 + Math.floor(g.rnd() * 2) : 1 + Math.floor(g.rnd() * 2);
+    for (let i = 0; i < n; i++) novoInimigo(g, gelo && tipo === 'bandido' ? 'nordico' : tipo, x + i * 0.8, y, { selv: true, escala: escalaDia(g) });
+    break;
+  }
 }
 
 function coletar(g, dt) {
@@ -457,14 +503,22 @@ export function step(g, input, dt) {
     const limpou = M.tickDia(g, R.dentroDoRefugio(g, k.x, k.y)); if (limpou > 0) msg(g, 'A corrupção em você diminuiu.');
     const est = ESTACOES.indexOf(seasonOf(g));
     const L = E.tickDia(g, g.diaEco, est < 0 ? 0 : est);
+    V.tickDia(g, L);
+    if (g.soldados.length) {                                           // soldo: soldado sem pagamento deserta
+      const soldo = g.soldados.length; const paga = Math.min(soldo, g.estoque.ouro); g.estoque.ouro -= paga; L.push(`-${paga} ouro de soldo`);
+      let fugiu = 0; for (let i = soldo - paga; i > 0; i--) if (g.rnd() < 0.4 && g.soldados.length) { g.soldados.pop(); fugiu++; }
+      if (soldo > paga) msg(g, `Faltou ouro para o soldo!${fugiu ? ` ${fugiu} soldado(s) desertaram.` : ' Os soldados estão descontentes.'}`);
+    }
+    if (!g.semBarao) Re.tickDia(g, g.diaEco, { enviar: enviarReino });
     msg(g, `Dia ${g.diaEco}: ${L.slice(0, 2).join(' · ')}`);
     if (!g.semBarao) B.tickBarao(g, g.diaEco, g.rnd, { enviar: enviarTropa, aviso: msg });
   }
 
   // invasão de teste: a cada dia, à noite
   if (dayOf(g) >= g.proxRaid && hourOf(g) >= 21 && hourOf(g) < 23) {
-    g.proxRaid = dayOf(g) + 2;
-    invasao(g, 2 + Math.floor(dayOf(g) / 3), ['bandido', 'bandido', 'lobo']);
+    const dia = dayOf(g); g.proxRaid = dia + Math.max(1, 3 - Math.floor(dia / 20));
+    const tipos = ['bandido', 'bandido', 'lobo']; if (dia >= 16) tipos.push('soldado'); if (dia >= 30) tipos.push('brutamontes');
+    invasao(g, Math.min(14, 1 + Math.floor(dia / 4)), tipos);
   }
 
   for (const e of g.ents) passoInimigo(g, e, dt);
@@ -472,7 +526,9 @@ export function step(g, input, dt) {
   B.passoPartidas(g, dt, { aviso: msg, dia: dayOf });
   B.passoPostos(g, dt, { spawn: novoInimigo, tomou: tomouPosto });
   Gu.passoPorto(g, dt, { spawn: novoInimigo, msg, fala: B.falaBatalha });
-  Mi.passo(g, dt, HK); chefesIlha(g, dt);
+  Mi.passo(g, dt, HK); chefesIlha(g, dt); faunaSelvagem(g, dt);
+  Re.passoReinos(g, dt, { spawn: novoInimigo, msg, dia: dayOf, escala: escalaDia });
+  V.passo(g, dt, { spawn: novoInimigo, msg, dia: dayOf, escala: escalaDia, xp: ganhaXp });
   M.passoMagia(g, dt, { dano: (gg, e, d) => danoNoInimigo(gg, e, d, true) });
   R.passoTorres(g, dt, (e, d) => danoNoInimigo(g, e, d, false));
   g.ents = g.ents.filter((e) => e.hp > 0);
@@ -482,7 +538,7 @@ export function step(g, input, dt) {
 }
 
 export function toSave(g) {
-  return { fim: !!g.fimDeJogo, v: 3, seed: g.seed, t: g.t, king: g.king, ents: g.ents, nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g), exercito: S.serialize(g), barao: B.serialize(g), magia: M.serialize(g), guerra: Gu.serialize(g), eventos: Ev.serialize(g), mi: Mi.serialize(g) };
+  return { fim: !!g.fimDeJogo, v: 3, seed: g.seed, t: g.t, king: g.king, ents: g.ents.filter((e) => !e.cap && !e.vila), reinos: Re.serialize(g), vilas: V.serialize(g), nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g), exercito: S.serialize(g), barao: B.serialize(g), magia: M.serialize(g), guerra: Gu.serialize(g), eventos: Ev.serialize(g), mi: Mi.serialize(g) };
 }
 export function fromSave(s) {
   const g = newGame(s.seed);
@@ -495,7 +551,7 @@ export function fromSave(s) {
   B.restaurar(g, s.barao);
   M.restaurar(g, s.magia);
   Gu.restaurar(g, s.guerra);
-  Ev.restaurar(g, s.eventos); Mi.restaurar(g, s.mi);
+  Ev.restaurar(g, s.eventos); Mi.restaurar(g, s.mi); Re.restaurar(g, s.reinos); V.restaurar(g, s.vilas);
   return g;
 }
 

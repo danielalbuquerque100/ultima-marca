@@ -1,4 +1,4 @@
-﻿import { readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { newGame, step, TIPOS } from '../src/sim/game.js';
 import * as Mi from '../src/sim/missoes.js';
 const lerJ = (f) => JSON.parse(readFileSync(new URL('../conteudo/' + f, import.meta.url), 'utf8'));
@@ -16,7 +16,7 @@ for (const id of Object.keys(alvo)) {
     for (const base of [[50, 95], [62, 50], [150, 135], [20, 30], [100, 100]]) { /* varredura abaixo */ }
   }
   // varre o mundo em grade grossa até o chefe aparecer
-  outer: for (let y = 10; y < 190; y += 20) for (let x = 10; x < 190; x += 20) { g.king.x = x; g.king.y = y; g.t += 0; roda(2.2); b = g.ents.find((e) => e.tipo === id); if (b) break outer; }
+  outer: for (let y = 10; y < 340; y += 20) for (let x = 10; x < 340; x += 20) { g.king.x = x; g.king.y = y; g.t += 0; roda(2.2); b = g.ents.find((e) => e.tipo === id); if (b) break outer; }
   ok(!!b, `${id} nasce quando o rei chega perto`);
   if (b) { g.king.x = b.x - 1; g.king.y = b.y; b.hp = 1; g.king.dano = 99; g.king.face = 0; g.king.atkT = 0; g.king.stam = 100; step(g, { mx: 0, my: 0, atacar: true }, 1 / 60); roda(0.6); ok(g.mi.chefes && g.mi.chefes[id] && g.mi.inv[alvo[id]] === 1, `${id} derrotado dá ${alvo[id]}`); }
 }
