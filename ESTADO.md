@@ -34,3 +34,8 @@ Prompt em `conteudo/PROMPT-CHATGPT.md` (blocos 0 a 8). O Claude manda os blocos 
 ## Atualização (arte/UI + cartas)
 - Feito: tema medieval, icones pixel art, minimapa, decoracoes do terreno, espuma, clima por estacao, particulas, tremida, cartas e falas do Barão (barao_ia_falas.json).
 - Todo o conteudo do ChatGPT recebido (8 arquivos). Ligados ao jogo: eventos, falas do Barão, como_jogar embutido. Ainda NAO ligados: itens, missoes, historia (marcos), construcoes/unidades/feiticos (textos), personagens.
+
+## Fechamento (11/12/2026)
+- Ligados ao jogo: eventos (65), falas do Barão (40), missões (40, aba Missões, tecla Q), itens (60, aba Mochila, tecla I: equipar, forja, loja), marcos da história (26, aba Caminho), prólogo e epílogo, dicas e avisos de inverno, dicas de construção e unidade.
+- Medido no Chrome real (site publicado): 60 fps, pior quadro 22 ms; PWA instalada com cache v8 (código e conteúdo).
+- Falta: balanceamento fino por jogo humano (campanha longa), chefes opcionais da ilha (hoje o item vem do marco), Irmandade/ritual para limpar corrupção, segunda parte (continente), teste no celular.
