@@ -1,6 +1,7 @@
 // O Barão Gaerik de Valmont: economia própria, planejador por utilidade e tropas físicas.
 // Regras: ele NÃO trapaceia. Gasta o que tem, perde o que perde, só vê o que espionou.
 import * as R from './refugio.js';
+import * as Mi from './missoes.js';
 import { walkable } from './world.js';
 
 export const CUSTO_TROPA = {
@@ -218,7 +219,7 @@ export function carta(g, quando, dia, forcar = false) {
   const todas = FALAS.filter((f) => f.quando === quando && f.tipo !== 'fala_em_batalha'); if (!todas.length) return false;
   const novas = todas.filter((f) => !usadas.includes(f.id)); const pool = novas.length ? novas : todas;
   const m = pool[Math.floor(g.rnd() * pool.length)]; usadas.push(m.id); b.ultimaCarta = dia;
-  g.carta = { texto: m.texto, tipo: m.tipo, quando };
+  Mi.enfileira(g, { texto: m.texto, tipo: m.tipo, quando });
   noticia(g, dia, m.tipo === 'arauto' ? 'Um arauto do Barão trouxe uma mensagem.' : 'Você recebeu uma carta do Barão.');
   return true;
 }

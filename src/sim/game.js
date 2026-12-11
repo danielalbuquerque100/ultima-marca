@@ -8,6 +8,8 @@ import * as B from './barao.js';
 import * as M from './magia.js';
 import * as Gu from './guerra.js';
 import * as Ev from './eventos.js';
+import * as Mi from './missoes.js';
+const HK = { msg: (g, t) => msg(g, t), fx: (...a) => fx(...a), xp: (g, x) => ganhaXp(g, x) };
 
 export const DIA_SEG = 240;              // 1 dia de jogo = 240 s reais (a 1x)
 export const DIAS_ESTACAO = 15;
@@ -62,12 +64,12 @@ export function newGame(seed = 1337) {
   };
   g.rnd = mulberry32(seed + 77);
   R.inicializarRefugio(g);
-  E.iniciarEconomia(g); g.diaEco = 1; S.iniciarSoldados(g); B.iniciarBarao(g); M.iniciarMagia(g); Gu.iniciarGuerra(g); Ev.iniciarEventos(g);
+  E.iniciarEconomia(g); g.diaEco = 1; S.iniciarSoldados(g); B.iniciarBarao(g); M.iniciarMagia(g); Gu.iniciarGuerra(g); Ev.iniciarEventos(g); g.mi = Mi.novo();
   spawnInicial(g);
   return g;
 }
 
-export { Ev };
+export { Ev, Mi };
 export const dayOf = (g) => Math.floor(g.t / DIA_SEG) + 1;
 export const hourOf = (g) => ((g.t % DIA_SEG) / DIA_SEG) * 24;
 export const seasonOf = (g) => ESTACOES[Math.floor((dayOf(g) - 1) / DIAS_ESTACAO) % 4];
@@ -105,7 +107,7 @@ function ganhaXp(g, xp) {
 export function ferirRei(g, dano, de) {
   const k = g.king;
   if (k.dodgeT > 0 || k.hurtT > 0 || k.hp <= 0) return false;
-  dano = Math.round(dano * M.fatorDanoSofrido(g));
+  dano = Math.max(1, Math.round(dano * M.fatorDanoSofrido(g) * Mi.fatorDefesa(g)));
   k.hp -= dano; k.hurtT = 0.45;
   fx(g, k.x, k.y - 0.8, '-' + Math.round(dano), '#ff5a4a');
   if (de) { const a = Math.atan2(k.y - de.y, k.x - de.x); k.vx = Math.cos(a) * 5; k.vy = Math.sin(a) * 5; k.kbT = 0.12; }
@@ -116,7 +118,7 @@ export function ferirRei(g, dano, de) {
 // Morte do rei: castigo pesado, mas não é o fim (o fim é cair o forte).
 export function morrer(g) {
   const k = g.king, f = R.forte(g) || { x: REGIOES[0].x - 1, y: REGIOES[0].y - 1 };
-  g.mortes++;
+  g.mortes++; Mi.aoMorrer(g); if (g.msgPend) { msg(g, g.msgPend); g.msgPend = null; }
   const dia = dayOf(g);
   g.t = dia * DIA_SEG + DIA_SEG * 0.25;          // acorda às 06:00 do dia seguinte
   k.x = f.x + 1.6; k.y = f.y + 3.6; k.hp = Math.ceil(k.hpMax * 0.4); k.stam = k.stamMax; k.hurtT = 0; k.dodgeT = 0; k.atkT = 0;
@@ -135,6 +137,7 @@ function danoNoInimigo(g, e, dano, porRei) {
   fx(g, e.x, e.y - 0.8, String(dano), '#ffffff');
   if (e.hp <= 0) {
     Gu.aoMorrer(g, e, { msg }); if (tp.chefe) B.carta(g, 'derrota_barao', dayOf(g), true);
+    Mi.aoAbate(g, e, porRei, HK);
     if (porRei) { fx(g, e.x, e.y - 1.1, `+${tp.xp} xp`, '#ffe27a'); ganhaXp(g, tp.xp); }
     // butim (vai direto para o estoque quando o inimigo é do Barão; o rei só carrega o que cabe)
     if (tp.ouro) { if (e.partida || e.posto) g.estoque.ouro = Math.min(R.capacidade(g), g.estoque.ouro + tp.ouro); else if (R.cargaTotal(g) < R.CARGA_MAX) g.carga.ouro += tp.ouro; }
@@ -155,7 +158,7 @@ function golpeDoRei(g) {
     let da = Math.abs(a - k.face); if (da > Math.PI) da = 2 * Math.PI - da;
     if (da > 1.15) continue;                     // fora do arco (~66° para cada lado)
     e.kb = 0.14; e.kx = Math.cos(a) * 7; e.ky = Math.sin(a) * 7; e.wind = 0;
-    danoNoInimigo(g, e, Math.round(k.dano * M.fatorDanoCausado(g)), true);
+    danoNoInimigo(g, e, Math.round((k.dano + Mi.bonusDano(g)) * M.fatorDanoCausado(g)), true);
   }
   g.ents = g.ents.filter((e) => e.hp > 0);
 }
@@ -438,6 +441,7 @@ export function step(g, input, dt) {
   B.passoPartidas(g, dt, { aviso: msg, dia: dayOf });
   B.passoPostos(g, dt, { spawn: novoInimigo, tomou: tomouPosto });
   Gu.passoPorto(g, dt, { spawn: novoInimigo, msg, fala: B.falaBatalha });
+  Mi.passo(g, dt, HK);
   M.passoMagia(g, dt, { dano: (gg, e, d) => danoNoInimigo(gg, e, d, true) });
   R.passoTorres(g, dt, (e, d) => danoNoInimigo(g, e, d, false));
   g.ents = g.ents.filter((e) => e.hp > 0);
@@ -447,7 +451,7 @@ export function step(g, input, dt) {
 }
 
 export function toSave(g) {
-  return { fim: !!g.fimDeJogo, v: 3, seed: g.seed, t: g.t, king: g.king, ents: g.ents, nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g), exercito: S.serialize(g), barao: B.serialize(g), magia: M.serialize(g), guerra: Gu.serialize(g), eventos: Ev.serialize(g) };
+  return { fim: !!g.fimDeJogo, v: 3, seed: g.seed, t: g.t, king: g.king, ents: g.ents, nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g), exercito: S.serialize(g), barao: B.serialize(g), magia: M.serialize(g), guerra: Gu.serialize(g), eventos: Ev.serialize(g), mi: Mi.serialize(g) };
 }
 export function fromSave(s) {
   const g = newGame(s.seed);
@@ -460,7 +464,7 @@ export function fromSave(s) {
   B.restaurar(g, s.barao);
   M.restaurar(g, s.magia);
   Gu.restaurar(g, s.guerra);
-  Ev.restaurar(g, s.eventos);
+  Ev.restaurar(g, s.eventos); Mi.restaurar(g, s.mi);
   return g;
 }
 

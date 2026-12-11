@@ -1,4 +1,4 @@
-import { newGame, step, toSave, fromSave, dayOf, seasonOf, fmtHora, hourOf, xpParaNivel, dormir, SAVE_KEY, Ev } from './sim/game.js';
+import { newGame, step, toSave, fromSave, dayOf, seasonOf, fmtHora, hourOf, xpParaNivel, dormir, SAVE_KEY, Ev, Mi } from './sim/game.js';
 import { regionAt } from './sim/world.js';
 import * as R from './sim/refugio.js';
 import * as E from './sim/economia.js';
@@ -7,7 +7,7 @@ import * as B from './sim/barao.js';
 import * as Magia from './sim/magia.js';
 import * as Gu from './sim/guerra.js';
 import { proximoObjetivo } from './sim/objetivos.js';
-import { carregarEventos, carregarFalas } from './content.js';
+import { carregarEventos, carregarFalas, carregarConteudo } from './content.js';
 import { drawWorld, renderMinimap, TS } from './render/draw.js';
 import { createInput } from './ui/input.js';
 import { imgIcone } from './render/ui.js';
@@ -38,6 +38,7 @@ function salvar(aviso) {
 }
 game = carregar();
 carregarFalas().then((l) => B.definirFalas(l));
+carregarConteudo().then((c) => { Mi.definirConteudo(c); if (painelAberto) abrir(painelAberto); });
 let listaEventos = [];
 carregarEventos().then((l) => { listaEventos = l; Ev.definirLista(game, l); });
 const input = createInput();
@@ -48,7 +49,7 @@ function toast(msg) { const e = $('toast'); e.textContent = msg; e.classList.add
 
 // ---------- painel (Mapa / Construir / Como jogar / Menu) ----------
 let painelAberto = null, mapaBase = null;
-const abas = ['mapa', 'reino', 'exercito', 'guerra', 'barao', 'caminho', 'construir', 'como', 'menu'];
+const abas = ['mapa', 'reino', 'exercito', 'guerra', 'barao', 'caminho', 'missoes', 'mochila', 'construir', 'como', 'menu'];
 function abrir(aba) {
   painelAberto = aba; $('painel').classList.add('on');
   for (const a of abas) { $('aba-' + a).classList.toggle('sel', a === aba); $('tab-' + a).hidden = a !== aba; }
@@ -59,12 +60,15 @@ function abrir(aba) {
   if (aba === 'barao') telaBarao();
   if (aba === 'guerra') telaGuerra();
   if (aba === 'caminho') telaCaminho();
+  if (aba === 'missoes') telaMissoes();
+  if (aba === 'mochila') telaMochila();
   if (aba === 'menu') $('btn-restaurar').hidden = !localStorage.getItem(SAVE_KEY + '-backup');
   if (aba === 'menu') $('menu-info').textContent = `Dia ${dayOf(game)} · semente ${game.seed} · mortes ${game.mortes}`;
 }
 function fechar() { painelAberto = null; $('painel').classList.remove('on'); }
 for (const a of abas) $('aba-' + a).addEventListener('click', () => abrir(a));
 $('btn-mapa').addEventListener('click', () => abrir('mapa'));
+$('btn-missoes').addEventListener('click', () => abrir('missoes'));
 $('btn-construir').addEventListener('click', () => abrir('construir'));
 $('btn-reino').addEventListener('click', () => abrir('reino'));
 $('btn-exercito').addEventListener('click', () => abrir('exercito'));
@@ -82,6 +86,8 @@ addEventListener('keydown', (e) => {
   if (k === 'g') painelAberto === 'guerra' ? fechar() : abrir('guerra');
   if (k === 'c') painelAberto === 'caminho' ? fechar() : abrir('caminho');
   if (k === 'v') painelAberto === 'barao' ? fechar() : abrir('barao');
+  if (k === 'q') painelAberto === 'missoes' ? fechar() : abrir('missoes');
+  if (k === 'i') painelAberto === 'mochila' ? fechar() : abrir('mochila');
   if (k === 'x') painelAberto === 'exercito' ? fechar() : abrir('exercito');
   if (k === 'o' && game.soldados.length) $('btn-ordem').click();
   if (k === 'enter' && colocando) confirmarColocar();
@@ -177,6 +183,79 @@ function telaCaminho() {
   box.appendChild(el('div', 'card', `<div class="info"><div class="desc">Quatro trilhas livres, na ordem que você quiser. O Barão cresce o tempo todo, então nenhuma espera de graça.</div></div>`));
   for (const a of o.alertas) box.appendChild(el('div', 'card alerta', `<div class="info"><b>⚠ ${a.trilha}</b><div class="desc">${a.texto}</div></div>`));
   for (const t of o.trilhas) box.appendChild(el('div', 'card', `<div class="info"><b>${t.trilha}</b>${barra(t.prog)}<div class="desc">${t.texto}</div></div>`));
+  box.appendChild(el('h3', 'sec', 'Capítulos da história'));
+  for (const tr of Mi.TRILHAS) {
+    const mc = Mi.marcoAtual(game, tr), total = Mi.marcosDaTrilha(tr).length; if (!total) continue;
+    if (!mc) { box.appendChild(el('div', 'card', `<div class="info"><b>${tr.toUpperCase()}</b> ✔ ${total}/${total}<div class="desc">Trilha concluída.</div></div>`)); continue; }
+    const aberto = game.mi.marcos[mc.id] === 'aberto';
+    box.appendChild(el('div', 'card', `<div class="info"><b>${tr.toUpperCase()} · ${mc.titulo}</b> <span class="mini">${Mi.marcosFeitos(game, tr)}/${total}</span>${barra(Mi.marcosFeitos(game, tr) / total)}${aberto ? `<div class="desc">${mc.carta_abertura}</div>${mc.objetivos.map((ob) => `<div class="mini">• ${ob.texto} <i>${ob.dica}</i></div>`).join('')}` : '<div class="desc">Ainda não começou.</div>'}</div>`));
+  }
+}
+const RAR = { comum: '#cfc6b0', incomum: '#7fd36a', raro: '#6aa8ff', lendario: '#ffb347' };
+const SLOT_NOME = { arma: 'Arma', armadura: 'Armadura', escudo: 'Escudo', amuleto: 'Amuleto' };
+const hkMsg = { msg: (g, t) => toast(t) };
+function telaMissoes() {
+  const box = $('missoes-conteudo'); const rolagem = box.parentElement.scrollTop; box.innerHTML = '';
+  const s = game.mi, lista = Mi.todasMissoes();
+  if (!lista.length) { box.appendChild(el('div', 'card', '<div class="info">Carregando missões…</div>')); return; }
+  box.appendChild(el('div', 'card', '<div class="info"><b>Quadro de missões</b><div class="desc">Até 3 ao mesmo tempo. Missões dão recursos, experiência, itens e reputação com as facções da ilha. As mais difíceis exigem nível maior. Morrer zera o progresso das que estão em andamento.</div></div>'));
+  box.appendChild(el('h3', 'sec', `Em andamento (${s.ativas.length}/3)`));
+  if (!s.ativas.length) box.appendChild(el('div', 'card', '<div class="info"><div class="desc">Nenhuma. Aceite uma abaixo.</div></div>'));
+  for (const a of s.ativas) {
+    const m = Mi.missao(a.id), p = Mi.progresso(game, a), d = Mi.personagem(m.dador);
+    const partes = p.partes.map((x) => `<div class="mini">${x.ok ? '✔' : '•'} ${x.txt}</div>${barra(x.f, x.ok ? '#6fc34f' : '#d9b34a')}`).join('');
+    const c = el('div', 'card', `<div class="info"><b>${m.titulo}</b> <span class="mini">${Mi.nomeRegiao(m.regiao)}</span><div class="desc">${m.objetivo}</div>${partes}${d ? `<div class="mini">Com ${d.nome}</div>` : ''}</div>`);
+    if (p.pagar && !a.pago) { const b = el('button', '', 'Entregar'); b.addEventListener('click', () => { Mi.entregar(game, a.id, hkMsg); telaMissoes(); }); c.appendChild(b); }
+    const x = el('button', 'perigo', 'Abandonar'); x.addEventListener('click', () => { Mi.abandonar(game, a.id); telaMissoes(); }); c.appendChild(x);
+    box.appendChild(c);
+  }
+  const livres = Mi.disponiveis(game), abertas = livres.filter((m) => game.king.nivel >= Mi.NIVEL_MIN(m)), fechadas = livres.filter((m) => game.king.nivel < Mi.NIVEL_MIN(m));
+  box.appendChild(el('h3', 'sec', `Disponíveis (${abertas.length})`));
+  for (const m of abertas.sort((a, b) => a.dificuldade - b.dificuldade)) {
+    const r = m.recompensa || {}, rec = ['ouro', 'madeira', 'pedra', 'ferro', 'comida', 'essencia'].filter((k) => r[k]).map((k) => `+${r[k]} ${k}`).join(' · '), it = r.item_id && Mi.item(r.item_id);
+    const d = Mi.personagem(m.dador);
+    const c = el('div', 'card', `<div class="info"><b>${m.titulo}</b> <span class="mini">${Mi.nomeRegiao(m.regiao)} · dificuldade ${m.dificuldade}</span><div class="desc">${m.texto}</div><div class="mini">${m.objetivo}${d ? ' — ' + d.nome : ''}</div><div class="custo">Recompensa: ${rec || 'reputação'}${it ? ' · ' + it.nome : ''}</div></div>`);
+    const b = el('button', '', 'Aceitar'); b.disabled = s.ativas.length >= 3; b.addEventListener('click', () => { const e = Mi.aceitar(game, m.id, hkMsg); if (e) toast(e); telaMissoes(); }); c.appendChild(b); box.appendChild(c);
+  }
+  if (fechadas.length) { const menor = Math.min(...fechadas.map((m) => Mi.NIVEL_MIN(m))); box.appendChild(el('div', 'card off', `<div class="info"><b>${fechadas.length} missões trancadas</b><div class="desc">As próximas se abrem no nível ${menor}. Suba de nível lutando, explorando e cumprindo missões.</div></div>`)); }
+  box.appendChild(el('div', 'card', `<div class="info"><div class="desc">Concluídas: ${s.feitas.length}/${lista.length}. Reputação: ${Object.entries(s.rep).map(([f, v]) => f + ' ' + v).join(' · ') || 'nenhuma ainda'}.</div></div>`));
+  box.parentElement.scrollTop = rolagem;
+}
+function cardItem(i, extra) { return `<div class="info"><b style="color:${RAR[i.raridade] || '#fff'}">${i.nome}</b> <span class="mini">${SLOT_NOME[i.tipo] || 'Consumível'} · poder ${i.poder} · nível ${Mi.nivelItem(i)}</span><div class="desc">${i.descricao}</div>${extra || ''}</div>`; }
+function telaMochila() {
+  const box = $('mochila-conteudo'); const rolagem = box.parentElement.scrollTop; box.innerHTML = '';
+  const s = game.mi, itens = Mi.todosItens();
+  if (!itens.length) { box.appendChild(el('div', 'card', '<div class="info">Carregando itens…</div>')); return; }
+  box.appendChild(el('div', 'card', `<div class="info"><b>Equipamento</b><div class="desc">Arma: mais dano · Armadura e escudo: reduzem o dano que você sofre · Amuleto: mais vida. Item de nível alto exige nível do rei maior. Seu nível: ${game.king.nivel}. Bônus atual: +${Mi.bonusDano(game)} dano, ${Math.round((1 - Mi.fatorDefesa(game)) * 100)}% menos dano sofrido.</div></div>`));
+  for (const sl of Mi.SLOTS) {
+    const i = Mi.item(s.eq[sl]);
+    const c = el('div', 'card', i ? cardItem(i) : `<div class="info"><b>${SLOT_NOME[sl]}</b><div class="desc">Vazio.</div></div>`);
+    if (i) { const b = el('button', '', 'Tirar'); b.addEventListener('click', () => { Mi.desequipar(game, sl); telaMochila(); }); c.appendChild(b); }
+    box.appendChild(c);
+  }
+  box.appendChild(el('h3', 'sec', 'Na mochila'));
+  const meus = Object.entries(s.inv).map(([id, n]) => [Mi.item(id), n]).filter(([i]) => i);
+  if (!meus.length) box.appendChild(el('div', 'card', '<div class="info"><div class="desc">Vazia. Itens vêm de missões, da forja, da loja do mercado e de marcos da história.</div></div>'));
+  for (const [i, n] of meus) {
+    const eq = s.eq[i.tipo] === i.id;
+    const c = el('div', 'card', cardItem(i, n > 1 ? `<div class="mini">x${n}</div>` : ''));
+    if (i.tipo === 'consumivel') { const b = el('button', '', 'Usar'); b.addEventListener('click', () => { Mi.usar(game, i.id, hkMsg); telaMochila(); }); c.appendChild(b); }
+    else if (!eq) { const b = el('button', '', 'Equipar'); b.addEventListener('click', () => { const e = Mi.equipar(game, i.id); if (e) toast(e); telaMochila(); }); c.appendChild(b); }
+    else c.appendChild(el('span', 'mini', 'equipado'));
+    box.appendChild(c);
+  }
+  const forja = game.constr.some((b) => b.tipo === 'forja'), mercado = game.constr.some((b) => b.tipo === 'mercado');
+  for (const [origem, titulo, ok, aviso] of [['forja', 'Forja do reino', forja, 'Construa uma Forja para fabricar.'], ['loja', 'Loja do Mercado', mercado, 'Construa um Mercado para comprar.']]) {
+    box.appendChild(el('h3', 'sec', titulo));
+    if (!ok) { box.appendChild(el('div', 'card off', `<div class="info"><div class="desc">${aviso}</div></div>`)); continue; }
+    for (const i of itens.filter((x) => x.origem === origem && !(origem === 'forja' && s.inv[x.id])).sort((a, b) => a.nivel - b.nivel).slice(0, 14)) {
+      const trava = game.king.nivel < Mi.nivelItem(i);
+      const custo = origem === 'forja' ? R.custoTexto(Mi.custoForja(i)) : Mi.precoLoja(i) + ' ouro';
+      const c = el('div', 'card' + (trava ? ' off' : ''), cardItem(i, `<div class="custo">${custo}${trava ? ` · exige nível ${Mi.nivelItem(i)}` : ''}</div>`));
+      const b = el('button', '', origem === 'forja' ? 'Forjar' : 'Comprar'); b.disabled = trava; b.addEventListener('click', () => { (origem === 'forja' ? Mi.forjar : Mi.comprar)(game, i.id, hkMsg); telaMochila(); }); c.appendChild(b); box.appendChild(c);
+    }
+  }
+  box.parentElement.scrollTop = rolagem;
 }
 function telaGuerra() {
   const box = $('guerra-conteudo'); const rolagem = box.parentElement.scrollTop; box.innerHTML = '';
@@ -373,7 +452,7 @@ $('objetivo').addEventListener('click', () => abrir('caminho'));
 
 let evMostrado = null;
 function atualizaEvento() {
-  if (game.carta && !evMostrado) { evMostrado = { id: 'carta' }; $('evento').hidden = false; $('ev-titulo').textContent = game.carta.tipo === 'arauto' ? 'Mensagem do arauto do Barão' : 'Carta do Barão Gaerik de Valmont'; $('ev-texto').textContent = game.carta.texto; $('ev-escolhas').innerHTML = ''; $('ev-resultado').hidden = true; $('ev-ok').hidden = false; return; }
+  if (game.carta && !evMostrado) { evMostrado = { id: 'carta' }; $('evento').hidden = false; $('ev-titulo').textContent = game.carta.titulo || (game.carta.tipo === 'arauto' ? 'Mensagem do arauto do Barão' : 'Carta do Barão Gaerik de Valmont'); $('ev-texto').textContent = game.carta.texto; $('ev-escolhas').innerHTML = ''; $('ev-resultado').hidden = true; $('ev-ok').hidden = false; return; }
   if (evMostrado && evMostrado.id === 'carta') return;
   const ev = game.eventos && Ev.eventoPendente(game); const caixa = $('evento');
   if (!ev) { if (evMostrado && !evMostrado.resultado) { caixa.hidden = true; evMostrado = null; } return; }
@@ -382,7 +461,7 @@ function atualizaEvento() {
   const box = $('ev-escolhas'); box.innerHTML = '';
   ev.escolhas.forEach((c, i) => { const b = document.createElement('button'); b.textContent = c.texto; b.addEventListener('click', () => { const r = Ev.escolher(game, i, { dia: dayOf(game) }); box.innerHTML = ''; $('ev-resultado').hidden = false; $('ev-resultado').innerHTML = (r.texto ? r.texto + '<br>' : '') + '<b>' + (r.resumo || 'Sem efeito imediato.') + '</b>'; $('ev-ok').hidden = false; evMostrado.resultado = true; }); box.appendChild(b); });
 }
-$('ev-ok').addEventListener('click', () => { $('evento').hidden = true; evMostrado = null; game.carta = null; });
+$('ev-ok').addEventListener('click', () => { const eraCarta = evMostrado && evMostrado.id === 'carta'; $('evento').hidden = true; evMostrado = null; if (eraCarta) Mi.proximaCarta(game); });
 
 function atualizaMagias() {
   const mg = game.magia, box = $('magias');
