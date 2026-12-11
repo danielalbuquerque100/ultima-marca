@@ -15,7 +15,7 @@ const bandido = (g, x, y) => { const e = { id: g.nextId++, tipo: 'bandido', x, y
 // 1. Recrutar: exige quartel, camponês livre e recursos
 {
   const g = rico();
-  ok(S.recrutar(g, 'milicia') !== null, 'sem quartel não recruta');
+  ok(S.recrutar(g, 'lanceiro') !== null, 'sem quartel só milícia recruta (lanceiro não)');
   const h = comQuartel();
   const p0 = h.pop, o0 = h.estoque.ouro;
   ok(S.recrutar(h, 'milicia') === null && h.soldados.length === 1 && h.pop === p0 - 1 && h.estoque.ouro === o0 - 10, 'recruta milícia: paga ouro/comida e gasta um camponês');
@@ -25,8 +25,8 @@ const bandido = (g, x, y) => { const e = { id: g.nextId++, tipo: 'bandido', x, y
 // 2. Capacidade do quartel e tipos que exigem forja
 {
   const g = comQuartel();
-  for (let i = 0; i < 6; i++) S.recrutar(g, 'milicia');
-  ok(g.soldados.length === 6 && S.recrutar(g, 'milicia') !== null, 'quartel abriga só 6');
+  for (let i = 0; i < 10; i++) S.recrutar(g, 'milicia');
+  ok(g.soldados.length === 10 && S.recrutar(g, 'milicia') !== null, 'quartel (6) + forte (4) abrigam só 10');
   const h = comQuartel(); ok(S.recrutar(h, 'lanceiro') !== null, 'lanceiro exige Forja');
   const f = R.forte(h); R.construir(h, 'forja', f.x - 6, f.y + 6); h.estoque = { madeira: 100, pedra: 100, comida: 100, ferro: 60, ouro: 100 };
   ok(S.recrutar(h, 'lanceiro') === null && S.recrutar(h, 'arqueiro') === null && S.recrutar(h, 'cavaleiro') === null, 'com forja recruta lanceiro, arqueiro e cavaleiro');

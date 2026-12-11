@@ -90,7 +90,8 @@ function fechar() { painelAberto = null; $('painel').classList.remove('on'); }
 for (const a of abas) $('aba-' + a).addEventListener('click', () => abrir(a));
 $('btn-hamb').addEventListener('click', () => abrir('inicio'));
 $('voltar').addEventListener('click', () => abrir('inicio'));
-$('btn-ordem').addEventListener('click', () => { const i = (S.ORDENS.indexOf(game.ordem) + 1) % S.ORDENS.length; S.darOrdem(game, S.ORDENS[i]); toast(`Ordem: ${S.NOME_ORDEM[game.ordem]}. ${S.DESC_ORDEM[game.ordem]}`); });
+document.querySelectorAll('#cmd [data-o]').forEach((b) => b.addEventListener('click', () => { S.darOrdem(game, b.dataset.o); toast(`Ordem: ${S.NOME_ORDEM[game.ordem]}. ${S.DESC_ORDEM[game.ordem]}`); }));
+$('cmd-rec').addEventListener('click', () => abrir('exercito'));
 $('btn-vitoria-ok').addEventListener('click', () => { game.vitoria = false; game.vitoriaVista = true; });
 $('fechar').addEventListener('click', fechar);
 addEventListener('keydown', (e) => {
@@ -105,7 +106,7 @@ addEventListener('keydown', (e) => {
   if (k === 'q') painelAberto === 'missoes' ? fechar() : abrir('missoes');
   if (k === 'i') painelAberto === 'mochila' ? fechar() : abrir('mochila');
   if (k === 'x') painelAberto === 'exercito' ? fechar() : abrir('exercito');
-  if (k === 'o' && game.soldados.length) $('btn-ordem').click();
+  if (k === 'o' && game.soldados.length) { const i = (S.ORDENS.indexOf(game.ordem) + 1) % S.ORDENS.length; S.darOrdem(game, S.ORDENS[i]); toast('Ordem: ' + S.NOME_ORDEM[game.ordem]); }
   if (k === 'enter' && colocando) confirmarColocar();
 });
 
@@ -325,7 +326,7 @@ function telaBarao() {
 function telaExercito() {
   const box = $('exercito-conteudo'); const rolagem = box.parentElement.scrollTop; box.innerHTML = '';
   const cap = S.quartelCap(game);
-  box.appendChild(el('div', 'card', `<div class="info"><b>Exército</b>: ${game.soldados.length} de ${cap} vagas no quartel · livres para recrutar: ${E.ocioso(game)} camponeses<div class="desc">Cada soldado come ${S.COME_SOLDADO} de comida por dia. Soldado que morre não volta; os feridos se curam dentro do refúgio.</div></div>`));
+  box.appendChild(el('div', 'card', `<div class="info"><b>Seus soldados</b>: ${game.soldados.length} de ${cap + S.ALOJA_FORTE_SOL} vagas (o forte aloja ${S.ALOJA_FORTE_SOL}, cada quartel +${S.ALOJA_QUARTEL}) · camponeses livres para virar soldado: ${E.ocioso(game)}<div class="desc"><b>Como usar:</b> toque em Recrutar (abaixo). O soldado aparece no forte e passa a te seguir. Os botões na parte de baixo da tela mandam: Seguir, Parar, Atacar ou Recuar.</div><div class="desc">Cada soldado come ${S.COME_SOLDADO} de comida por dia. Soldado que morre não volta; os feridos se curam dentro do refúgio.</div></div>`));
   box.appendChild(el('h3', 'sec', 'Ordem atual: ' + S.NOME_ORDEM[game.ordem]));
   const ord = el('div', 'card'); ord.appendChild(el('div', 'info', `<div class="desc">${S.DESC_ORDEM[game.ordem]} (tecla O troca de ordem)</div>`));
   S.ORDENS.forEach((o) => { const b = el('button', game.ordem === o ? 'sel' : '', S.NOME_ORDEM[o]); b.addEventListener('click', () => { S.darOrdem(game, o); telaExercito(); }); ord.appendChild(b); });
@@ -437,7 +438,7 @@ function hud() {
   while (game.msgs.length) toast(game.msgs.shift());
   const noiteAgora = hourOf(game) >= 18 || hourOf(game) < 5;
   $('btn-dormir').hidden = !(emCasa && noiteAgora && !game.dormindo);
-  const bo = $('btn-ordem'); bo.hidden = !game.soldados.length; if (!bo.hidden && bo.textContent !== S.NOME_ORDEM[game.ordem]) bo.textContent = S.NOME_ORDEM[game.ordem];
+  { const cm = $('cmd'); const mostra = !!R.forte(game) && (game.soldados.length > 0 || dayOf(game) >= 2); cm.hidden = !mostra; if (mostra) { cm.querySelectorAll('[data-o]').forEach((b) => { b.hidden = !game.soldados.length; b.classList.toggle('sel', b.dataset.o === game.ordem); }); $('cmd-rec').textContent = game.soldados.length ? `+ Soldado (${game.soldados.length})` : 'Recrutar soldados'; } }
   $('sono').hidden = !game.dormindo;
   $('fim').hidden = !game.fimDeJogo;
   atualizaColocar();

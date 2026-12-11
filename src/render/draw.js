@@ -63,6 +63,7 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
   itens.push({ y: g.porto.y * TS, f: () => drawFarol(ctx, g.porto, cam, tempo) });
   for (const r of g.magia.ruinas) itens.push({ y: r.y * TS + 8, f: () => drawRuina(ctx, r, cam, tempo) });
   for (const s of g.soldados) itens.push({ y: s.y * TS, f: () => drawSoldado(ctx, s, cam, tempo) });
+  for (const s of g.aldeoes || []) itens.push({ y: s.y * TS, f: () => drawSoldado(ctx, s, cam, tempo) });
   for (const b of g.constr) {
     const c = CATALOGO[b.tipo];
     if (b.x * TS + c.w * TS < cam.x - 20 || b.x * TS > cam.x + vw + 20 || b.y * TS + c.h * TS < cam.y - 60 || b.y * TS > cam.y + vh + 20) continue;
@@ -196,7 +197,7 @@ function drawSoldado(ctx, s, cam, tempo) {
   const c = Math.cos(s.face), sn = Math.sin(s.face);
   const vista = sn > 0.72 ? 'baixo' : sn < -0.72 ? 'cima' : 'lado';
   const espelha = vista === 'lado' && c < 0;
-  const fr = s.anda > 0 ? ((Math.floor(tempo * 7 + s.id) % 4) === 1 ? 1 : (Math.floor(tempo * 7 + s.id) % 4) === 3 ? 2 : 0) : 0;
+  const fr = s.trabalhando ? (Math.floor(tempo * 3 + s.id) % 2 ? 1 : 0) : s.anda > 0 ? ((Math.floor(tempo * 7 + s.id) % 4) === 1 ? 1 : (Math.floor(tempo * 7 + s.id) % 4) === 3 ? 2 : 0) : 0;
   const set = soldados[s.tipo]; const spr = (s.flash > 0 ? set.flash[vista] : set[vista])[fr];
   ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(px, py + 12, 9, 3.5, 0, 0, 7); ctx.fill();
   ctx.save(); ctx.translate(px, py - 6 + (s.wind > 0 ? -2 : 0));

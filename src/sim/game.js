@@ -9,6 +9,7 @@ import * as M from './magia.js';
 import * as Gu from './guerra.js';
 import * as Ev from './eventos.js';
 import * as Mi from './missoes.js';
+import * as P from './povo.js';
 const HK = { msg: (g, t) => msg(g, t), fx: (...a) => fx(...a), xp: (g, x) => ganhaXp(g, x) };
 
 export const DIA_SEG = 240;              // 1 dia de jogo = 240 s reais (a 1x)
@@ -90,7 +91,7 @@ export function newGame(seed = 1337) {
   };
   g.rnd = mulberry32(seed + 77);
   R.inicializarRefugio(g);
-  E.iniciarEconomia(g); g.diaEco = 1; S.iniciarSoldados(g); B.iniciarBarao(g); M.iniciarMagia(g); Gu.iniciarGuerra(g); Ev.iniciarEventos(g); g.mi = Mi.novo();
+  E.iniciarEconomia(g); g.diaEco = 1; S.iniciarSoldados(g); B.iniciarBarao(g); M.iniciarMagia(g); Gu.iniciarGuerra(g); Ev.iniciarEventos(g); g.mi = Mi.novo(); P.iniciarPovo(g);
   spawnInicial(g);
   return g;
 }
@@ -250,6 +251,7 @@ function passoInimigo(g, e, dt) {
   const aggro = e.furia > 0 ? tp.aggro * 2.5 : tp.aggro;
   let al = k.hp > 0 && Math.hypot(k.x - e.x, k.y - e.y) <= aggro ? { x: k.x, y: k.y, s: null, d: Math.hypot(k.x - e.x, k.y - e.y) } : null;
   for (const s of g.soldados) { const sd = Math.hypot(s.x - e.x, s.y - e.y); if (s.hp > 0 && sd <= aggro && (!al || sd < al.d - 0.5)) al = { x: s.x, y: s.y, s, d: sd }; }
+  for (const a of g.aldeoes) { const sd = Math.hypot(a.x - e.x, a.y - e.y); if (a.hp > 0 && sd <= aggro && (!al || sd + 1.5 < al.d)) al = { x: a.x, y: a.y, s: a, d: sd }; }
   if (e.ancora && !(e.furia > 0) && Math.hypot(e.x - e.ancora.x, e.y - e.ancora.y) > (tp.chefeIlha ? 40 : 14)) al = null;   // guarnição não persegue longe do posto
   const dx = (al ? al.x : k.x) - e.x, dy = (al ? al.y : k.y) - e.y, d = Math.hypot(dx, dy) || 0.001;
   if (e.cd > 0) e.cd -= dt;
@@ -257,7 +259,7 @@ function passoInimigo(g, e, dt) {
     e.wind -= dt;
     if (e.wind <= 0) { // golpe
       if (e.alvoB && g.constr.includes(e.alvoB)) { R.danificar(g, e.alvoB, tp.dano * 1.2 * (tp.cerco || 1)); if (tp.rouba) roubar(g, e, e.alvoB); }
-      else if (e.alvoS && e.alvoS.hp > 0) { if (Math.hypot(e.alvoS.x - e.x, e.alvoS.y - e.y) <= tp.alcance + 0.45) S.ferirSoldado(g, e.alvoS, tp.dano, e); }
+      else if (e.alvoS && e.alvoS.hp > 0) { if (Math.hypot(e.alvoS.x - e.x, e.alvoS.y - e.y) <= tp.alcance + 0.45) (e.alvoS.civil ? P.ferirAldeao : S.ferirSoldado)(g, e.alvoS, tp.dano, e); }
       else if (Math.hypot(k.x - e.x, k.y - e.y) <= tp.alcance + 0.45) ferirRei(g, tp.dano, e);
       e.cd = tp.cd; e.alvoB = null; e.alvoS = null;
     }
@@ -466,7 +468,7 @@ export function step(g, input, dt) {
   }
 
   for (const e of g.ents) passoInimigo(g, e, dt);
-  S.passoSoldados(g, dt, TIPOS);
+  S.passoSoldados(g, dt, TIPOS); P.passoPovo(g, dt, noite(g));
   B.passoPartidas(g, dt, { aviso: msg, dia: dayOf });
   B.passoPostos(g, dt, { spawn: novoInimigo, tomou: tomouPosto });
   Gu.passoPorto(g, dt, { spawn: novoInimigo, msg, fala: B.falaBatalha });
@@ -497,4 +499,4 @@ export function fromSave(s) {
   return g;
 }
 
-S.configurar({ mover, danoInimigo: danoNoInimigo, fx, msg });
+S.configurar({ mover, danoInimigo: danoNoInimigo, fx, msg }); P.configurar({ fx, msg });

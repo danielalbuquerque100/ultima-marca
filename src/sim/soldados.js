@@ -3,6 +3,7 @@ import * as R from './refugio.js';
 import * as E from './economia.js';
 
 export const ALOJA_QUARTEL = 6;
+export const ALOJA_FORTE_SOL = 4;               // o forte já aloja alguns soldados de milícia
 export const COME_SOLDADO = 3;                 // comida por soldado por dia
 export const MAX_NIVEL = 5;
 export const ORDENS = ['seguir', 'manter', 'atacar', 'recuar'];
@@ -39,9 +40,9 @@ function recalcula(g, s) { const novo = hpMaxDe(g, s); s.hp += Math.max(0, novo 
 
 export function motivoNaoRecruta(g, tipo) {
   const t = TIPOS_SOL[tipo];
-  if (!g.constr.some((b) => b.tipo === 'quartel')) return 'Construa um Quartel primeiro.';
+  if (tipo !== 'milicia' && !g.constr.some((b) => b.tipo === 'quartel')) return 'Construa um Quartel primeiro.';
   if (t.req === 'forja' && !temForja(g)) return 'Precisa de uma Forja.';
-  if (g.soldados.length >= quartelCap(g)) return 'Quartel cheio. Construa outro quartel.';
+  if (g.soldados.length >= quartelCap(g) + ALOJA_FORTE_SOL) return 'Sem alojamento. Construa (mais) quartéis.';
   if (E.ocioso(g) < 1) return 'Nenhum camponês livre para virar soldado.';
   if (!R.podePagar(g, t.custo)) return 'Faltam recursos: ' + R.custoTexto(t.custo);
   return null;
@@ -52,7 +53,7 @@ export function recrutar(g, tipo) {
   const t = TIPOS_SOL[tipo];
   for (const [r, v] of Object.entries(t.custo)) g.estoque[r] -= v;
   g.pop--;
-  const q = g.constr.find((b) => b.tipo === 'quartel'); const c = R.CATALOGO.quartel;
+  const q = g.constr.find((b) => b.tipo === 'quartel') || R.forte(g); const c = R.CATALOGO[q.tipo];
   const s = { id: g.nextId++, tipo, x: q.x + c.w / 2 + (Math.random() - 0.5) * 0.6, y: q.y + c.h + 0.6, hp: 0, hpMax: 0, nivel: 1, xp: 0, cd: 0, wind: 0, flash: 0, face: 1, kb: 0, kx: 0, ky: 0, alvo: null, anda: 0 };
   s.hpMax = hpMaxDe(g, s); s.hp = s.hpMax; g.soldados.push(s);
   return null;

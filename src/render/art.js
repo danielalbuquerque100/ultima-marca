@@ -420,6 +420,8 @@ export function buildMobs() {
 
 // ---------- soldados (12x17, 3 vistas x 3 quadros por tipo) ----------
 const ROUPA = {
+  aldeao: { corpo: '#7a8a4a', sombra: '#586636', topo: '#d8c070', luz: '#9aaa62' },
+  aldeoa: { corpo: '#a8503e', sombra: '#7a3a2c', topo: '#e8e0d0', luz: '#c46a54' },
   milicia: { corpo: '#8a6a3a', sombra: '#6b4f2a', topo: '#6a4a28', luz: '#a8844c' },
   lanceiro: { corpo: '#5f7aa8', sombra: '#445a82', topo: '#9a9aa4', luz: '#86a0cc' },
   arqueiro: { corpo: '#4f7a3a', sombra: '#385a28', topo: '#3f6a2e', luz: '#6fa050' },
@@ -460,12 +462,13 @@ function sprSoldado(tipo, vista, frame) {
   if (tipo === 'lanceiro') { rect(x, 11, 0, 1, 16, '#c9a066'); dot(x, 11, 0, '#d8dbe4'); dot(x, 11, 1, '#aeb2c0'); rect(x, 0, 7, 3, 5, '#7a5430'); rect(x, 0, 7, 3, 1, '#a87c4e'); }
   else if (tipo === 'arqueiro') { for (let j = 3; j < 14; j++) dot(x, 10 + (j < 6 || j > 10 ? 1 : (j % 2 ? 0 : 1)) - (j > 5 && j < 11 ? 0 : 0), j, '#7a5430'); rect(x, 11, 3, 1, 11, '#e8dcc0'); dot(x, 11, 3, '#7a5430'); dot(x, 11, 13, '#7a5430'); }
   else if (tipo === 'cavaleiro') { rect(x, 0, 6, 3, 7, '#b02a34'); rect(x, 0, 6, 3, 1, '#d8dbe4'); rect(x, 0, 12, 3, 1, '#d8dbe4'); dot(x, 1, 9, '#e8c24a'); rect(x, 11, 3, 1, 10, '#d8dbe4'); dot(x, 11, 13, '#6a4727'); dot(x, 10, 12, '#6a4727'); }
+  else if (tipo === 'aldeao' || tipo === 'aldeoa') { rect(x, 11, 3, 1, 9, '#9a7a4a'); rect(x, 10, 2, 3, 1, '#b8b8c0'); }
   else { rect(x, 11, 7, 1, 5, '#9a9aa4'); dot(x, 11, 12, '#6a4727'); dot(x, 10, 12, '#6a4727'); rect(x, 0, 8, 2, 4, '#7a5430'); } // milícia: espada curta e escudo de madeira
   return c;
 }
 export function buildSoldados() {
   const out = {};
-  for (const tipo of ['milicia', 'lanceiro', 'arqueiro', 'cavaleiro']) {
+  for (const tipo of ['milicia', 'lanceiro', 'arqueiro', 'cavaleiro', 'aldeao', 'aldeoa']) {
     out[tipo] = { baixo: [], cima: [], lado: [], flash: {} };
     for (const v of ['baixo', 'cima', 'lado']) for (let f = 0; f < 3; f++) out[tipo][v].push(sprSoldado(tipo, v, f));
     for (const v of ['baixo', 'cima', 'lado']) out[tipo].flash[v] = out[tipo][v].map((c) => silhueta(c));
