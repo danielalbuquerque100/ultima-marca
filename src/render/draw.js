@@ -1,7 +1,8 @@
 // Desenho do mundo no canvas (só leitura do estado). Usa o atlas de pixel art de art.js.
 import { T, W, H } from '../sim/world.js';
 import { hash2 } from '../sim/rng.js';
-import { noite, TIPOS } from '../sim/game.js';
+import { noite, TIPOS, seasonOf } from '../sim/game.js';
+import { atualiza, desenhaMundo, desenhaClima, decoraTile, deslocamento } from './efeitos.js';
 import { buildAtlas, buildKing, buildTrees, buildMobs, buildBuildings, buildSoldados, buildPostos, PX, ESCALA } from './art.js';
 import { CATALOGO } from '../sim/refugio.js';
 
@@ -21,6 +22,8 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
   ctx.imageSmoothingEnabled = false;
   const cam = camera(g, vw, vh); cam.vw = vw; cam.vh = vh;
   ctx.fillStyle = COR_MINI[0]; ctx.fillRect(0, 0, vw, vh);
+  atualiza(g, tempo, cam, vw, vh, TS); const inverno = seasonOf(g) === 'Inverno'; const [shx, shy] = deslocamento();
+  ctx.save(); ctx.translate(Math.round(shx), Math.round(shy));
   const x0 = Math.max(0, Math.floor(cam.x / TS)), y0 = Math.max(0, Math.floor(cam.y / TS));
   const x1 = Math.min(W - 1, Math.floor((cam.x + vw) / TS)), y1 = Math.min(H - 1, Math.floor((cam.y + vh) / TS));
   const seed = g.seed, frameAgua = Math.floor(tempo * 1.6) % 2, A = atlas.canvas, nv = atlas.variantes;
@@ -42,6 +45,7 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
     else if (t === T.GRASS) { const r = hash2(x, y, seed); col = r > 0.93 ? 4 + Math.floor((r - 0.93) / 0.07 * 3) : Math.floor(r / 0.93 * 4); }
     else col = Math.floor(hash2(x, y, seed) * nv[t]);
     ctx.drawImage(A, col * PX, t * PX, PX, PX, px, py, TS, TS);
+    decoraTile(ctx, t, x, y, px, py, seed, tempo, g, inverno);
   }
   // árvores atrás do rei, depois o rei, depois as árvores na frente dele
   const kyPx = g.king.y * TS;
@@ -72,7 +76,9 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
     ctx.strokeStyle = '#e8dcc0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ax - Math.cos(ang) * 8, ay - Math.sin(ang) * 8); ctx.lineTo(ax, ay); ctx.stroke();
   }
   drawMagia(ctx, g, cam, tempo);
+  desenhaMundo(ctx, cam);
   drawFx(ctx, g, cam);
+  ctx.restore();
   drawAlertas(ctx, g, cam, vw, vh);
   const n = noite(g);
   if (n > 0) {
@@ -90,6 +96,7 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
     }
     ctx.globalCompositeOperation = 'source-over';
   }
+  desenhaClima(ctx, g, vw, vh);
   return cam;
 }
 

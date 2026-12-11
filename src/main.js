@@ -10,6 +10,7 @@ import { proximoObjetivo } from './sim/objetivos.js';
 import { carregarEventos } from './content.js';
 import { drawWorld, renderMinimap, TS } from './render/draw.js';
 import { createInput } from './ui/input.js';
+import { imgIcone } from './render/ui.js';
 import { carregarComoJogar } from './content.js';
 
 const canvas = document.getElementById('game');
@@ -108,7 +109,7 @@ function desenharMapa() {
 }
 
 $('btn-salvar').addEventListener('click', () => salvar(true));
-function novoJogo() { try { const atual = localStorage.getItem(SAVE_KEY); if (atual) localStorage.setItem(SAVE_KEY + '-backup', atual); } catch { /* sem espaço: segue sem backup */ } localStorage.removeItem(SAVE_KEY); game = newGame(); Ev.definirLista(game, listaEventos); mapaBase = null; colocando = null; fechar(); $('fim').hidden = true; toast('Novo jogo começado.'); }
+function novoJogo() { try { const atual = localStorage.getItem(SAVE_KEY); if (atual) localStorage.setItem(SAVE_KEY + '-backup', atual); } catch { /* sem espaço: segue sem backup */ } localStorage.removeItem(SAVE_KEY); game = newGame(); Ev.definirLista(game, listaEventos); mapaBase = null; miniBase = null; colocando = null; fechar(); $('fim').hidden = true; toast('Novo jogo começado.'); }
 $('btn-novo').addEventListener('click', () => { $('novo-confirma').hidden = !$('novo-confirma').hidden; $('novo-texto').value = ''; $('novo-ok').disabled = true; });
 $('novo-texto').addEventListener('input', () => { $('novo-ok').disabled = $('novo-texto').value.trim().toUpperCase() !== 'APAGAR'; });
 $('novo-ok').addEventListener('click', () => { if ($('novo-texto').value.trim().toUpperCase() !== 'APAGAR') return; $('novo-confirma').hidden = true; novoJogo(); toast('Campanha anterior guardada como backup no Menu.'); });
@@ -315,7 +316,7 @@ $('btn-dormir').addEventListener('click', () => { const e = dormir(game); if (e)
 $('btn-acordar').addEventListener('click', () => { game.dormindo = false; });
 
 // ---------- HUD ----------
-const ICONE = { madeira: '🪵', pedra: '🪨', comida: '🌾', ferro: '⛏', ouro: '🪙' };
+const ICONE = Object.fromEntries(['madeira', 'pedra', 'comida', 'ferro', 'ouro'].map((r) => [r, imgIcone(r)]));
 let ultRec = '', ultMagia = '';
 function hud() {
   const k = game.king; const r = regionAt(game.world, k.x, k.y);
@@ -327,12 +328,12 @@ function hud() {
   $('barra-xp').style.width = (k.xp / xpParaNivel(k.nivel) * 100) + '%';
   $('st-nivel').textContent = `Nível ${k.nivel} · Vida ${Math.ceil(k.hp)}/${k.hpMax}`;
   const cap = R.capacidade(game), ct = R.cargaTotal(game);
-  const html = R.RECURSOS.map((rc) => `<span class="${game.estoque[rc] >= cap ? 'cheio' : ''}">${ICONE[rc]} ${game.estoque[rc]}</span>`).join('') + `<span class="carga">🎒 ${ct}/${R.CARGA_MAX}</span>`;
+  const html = R.RECURSOS.map((rc) => `<span class="${game.estoque[rc] >= cap ? 'cheio' : ''}">${ICONE[rc]} ${game.estoque[rc]}</span>`).join('') + `<span class="carga">${imgIcone('carga')}${ct}/${R.CARGA_MAX}</span>`;
   const mg = game.magia;
-  const mhtml = (mg.aprendidos.length || mg.essencia) ? `<span>✨ ${mg.essencia}</span>` + (mg.corrupcao > 0 ? `<span class="st-corr">☠ ${Math.round(mg.corrupcao)}</span>` : '') : '';
+  const mhtml = (mg.aprendidos.length || mg.essencia) ? `<span>${imgIcone('essencia')}${mg.essencia}</span>` + (mg.corrupcao > 0 ? `<span class="st-corr">${imgIcone('corrupcao')}${Math.round(mg.corrupcao)}</span>` : '') : '';
   const tudo = html + mhtml;
   if (tudo !== ultRec) { $('st-rec').innerHTML = tudo; ultRec = tudo; }
-  atualizaMagias(); atualizaObjetivo(); atualizaEvento();
+  atualizaMagias(); atualizaObjetivo(); atualizaEvento(); atualizaMini();
   $('vitoria').hidden = !game.vitoria;
   while (game.msgs.length) toast(game.msgs.shift());
   const noiteAgora = hourOf(game) >= 18 || hourOf(game) < 5;
@@ -342,6 +343,22 @@ function hud() {
   $('fim').hidden = !game.fimDeJogo;
   atualizaColocar();
 }
+
+let miniT = 0, miniBase = null;
+function atualizaMini() {
+  const c = $('mini'); if (!c || getComputedStyle(c).display === 'none') return;
+  if (performance.now() - miniT < 250) return; miniT = performance.now();
+  miniBase = miniBase || renderMinimap(game); const x = c.getContext('2d'); const s = c.width; const k = s / game.world.w;
+  x.imageSmoothingEnabled = false; x.drawImage(miniBase, 0, 0, s, s);
+  for (const r of game.magia.ruinas) if (r.vista && !r.usada) { x.fillStyle = '#c9a8ff'; x.fillRect(r.x * k - 1.5, r.y * k - 1.5, 3, 3); }
+  for (const p of game.barao.postos) { x.fillStyle = p.tomado ? '#4a7af0' : '#e03030'; x.fillRect(p.x * k - 2, p.y * k - 2, 4, 4); }
+  x.fillStyle = '#ffd24a'; x.fillRect(game.porto.x * k - 2, game.porto.y * k - 2, 4, 4);
+  for (const e of game.ents) if (e.partida && e.hp > 0) { x.fillStyle = '#ff7a4a'; x.fillRect(e.x * k - 1, e.y * k - 1, 2, 2); }
+  for (const b of game.constr) if (b.tipo === 'forte') { x.fillStyle = '#8fe08f'; x.fillRect(b.x * k - 2, b.y * k - 2, 4, 4); }
+  x.strokeStyle = '#fff'; x.lineWidth = 1; x.strokeRect(game.king.x * k - 7, game.king.y * k - 5, 14, 10);
+  x.fillStyle = '#fff'; x.fillRect(game.king.x * k - 1.5, game.king.y * k - 1.5, 3, 3);
+}
+$('mini').addEventListener('click', () => abrir('mapa'));
 
 let objT = 0, objTxt = '';
 function atualizaObjetivo() {
