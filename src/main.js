@@ -1,4 +1,4 @@
-import { newGame, step, toSave, fromSave, dayOf, seasonOf, fmtHora, hourOf, xpParaNivel, dormir, SAVE_KEY, Ev, Mi } from './sim/game.js';
+import { newGame, step, toSave, fromSave, dayOf, seasonOf, fmtHora, hourOf, xpParaNivel, dormir, SAVE_KEY, Ev, Mi, TIPOS } from './sim/game.js';
 import { regionAt } from './sim/world.js';
 import * as R from './sim/refugio.js';
 import * as E from './sim/economia.js';
@@ -9,6 +9,7 @@ import * as Gu from './sim/guerra.js';
 import * as Re from './sim/reinos.js';
 import * as V from './sim/vilas.js';
 import * as Cv from './sim/conversa.js';
+import * as A from './audio.js';
 import { proximoObjetivo } from './sim/objetivos.js';
 import { carregarEventos, carregarFalas, carregarConteudo, carregarDicas } from './content.js';
 import { drawWorld, renderMinimap, camera, TS } from './render/draw.js';
@@ -560,6 +561,31 @@ function atualizaMagias() {
   }
 }
 
+// ---------- som ----------
+const primeiroToque = () => { A.iniciar(); };
+['pointerdown', 'keydown', 'touchstart'].forEach((ev) => addEventListener(ev, primeiroToque, { passive: true }));
+document.addEventListener('pointerdown', (e) => { if (e.target.closest && e.target.closest('button')) A.som('clique'); }, true);
+let somT = 0, nConstr = -1, cartaVista = false;
+function somDoFrame(dt) {
+  if (game.som.length) { for (const s of game.som) A.som(s); game.som.length = 0; }
+  if (nConstr >= 0 && game.constr.length > nConstr) A.som('construir'); nConstr = game.constr.length;
+  const temCarta = !!(game.carta || (game.eventos && game.eventos.pendente)); if (temCarta && !cartaVista) A.som('carta'); cartaVista = temCarta;
+  somT -= dt; if (somT > 0) return; somT = 0.6;
+  const k = game.king; let modo = 'dia', perigo = 0, chefe = false;
+  for (const e of game.ents) { if (e.hp <= 0) continue; const d = Math.hypot(e.x - k.x, e.y - k.y); if (d < 13) perigo++; const tp = TIPOS[e.tipo] || {}; if (d < 28 && (tp.chefe || tp.chefeIlha || tp.senhor)) chefe = true; }
+  const h = hourOf(game); if (h >= 20 || h < 5) modo = 'noite';
+  if (perigo >= 1) modo = 'batalha'; if (chefe) modo = 'chefe';
+  if (game.fimDeJogo) modo = 'noite';
+  A.modoMusica(modo);
+}
+{
+  const c = A.config(); const $s = (i) => document.getElementById(i);
+  $s('opt-sons').checked = c.sons; $s('opt-musica').checked = c.musica; $s('vol-sons').value = Math.round(c.vSons * 100); $s('vol-musica').value = Math.round(c.vMusica * 100);
+  $s('opt-sons').addEventListener('change', (e) => { A.ajusta({ sons: e.target.checked }); A.iniciar(); if (e.target.checked) A.som('moeda'); });
+  $s('opt-musica').addEventListener('change', (e) => { A.ajusta({ musica: e.target.checked }); A.iniciar(); });
+  $s('vol-sons').addEventListener('input', (e) => { A.ajusta({ vSons: e.target.value / 100 }); A.iniciar(); A.som('acerto'); });
+  $s('vol-musica').addEventListener('input', (e) => { A.ajusta({ vMusica: e.target.value / 100 }); A.iniciar(); });
+}
 // ---------- loop ----------
 let last = performance.now(), acc = 0, tempo = 0, saveT = 0;
 const DT = 1 / 60;
@@ -573,6 +599,7 @@ function frame(now) {
     while (acc >= DT && n < 160) { step(game, primeiro ? inp : { mx: inp.mx, my: inp.my, coletar: inp.coletar }, DT); primeiro = false; acc -= DT; n++; }
     saveT += dt; if (saveT > 15) { saveT = 0; salvar(false); }
   } else { input.ler(); acc = 0; }
+  somDoFrame(dt);
   drawWorld(ctx, game, vw, vh, tempo);
   hud();
   requestAnimationFrame(frame);

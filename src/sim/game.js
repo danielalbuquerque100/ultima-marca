@@ -98,7 +98,7 @@ export function newGame(seed = 1337) {
   const g = {
     seed, world, t: DIA_SEG * 0.25,       // começa às 06:00 do dia 1
     king: { x: m.x + 2.6, y: m.y + 3.2, vx: 0, vy: 0, face: 1, hp: 100, hpMax: 100, stam: 100, stamMax: 100, atkT: 0, atkHit: true, dodgeT: 0, dodgeCd: 0, hurtT: 0, regenT: 0, nivel: 1, xp: 0, dano: 12, coleta: 0, coletando: false },
-    ents: [], nextId: 1, fx: [], msgs: [], mortes: 0, dormindo: false, fimDeJogo: false, proxRaid: Infinity, raids: 0,
+    ents: [], nextId: 1, fx: [], som: [], msgs: [], mortes: 0, dormindo: false, fimDeJogo: false, proxRaid: Infinity, raids: 0,
   };
   g.rnd = mulberry32(seed + 77);
   R.inicializarRefugio(g);
@@ -130,8 +130,16 @@ function mover(world, o, dx, dy, raio, inimigo = false) {
   return Math.hypot(o.x - x0, o.y - y0);
 }
 
-const fx = (g, x, y, txt, cor) => { g.fx.push({ x, y, txt, cor, t: 0 }); if (g.fx.length > 40) g.fx.shift(); };
-export const msg = (g, texto) => { g.msgs.push(texto); if (g.msgs.length > 10) g.msgs.shift(); };
+export const som = (g, n) => { if (g.som.length < 14) g.som.push(n); };
+const fx = (g, x, y, txt, cor) => {
+  g.fx.push({ x, y, txt, cor, t: 0 }); if (g.fx.length > 40) g.fx.shift();
+  if (cor === '#ff5a4a') som(g, 'dor'); else if (cor === '#ffffff') som(g, 'acerto'); else if (cor === '#e8d9a0' || cor === '#8fe08f') som(g, 'coleta'); else if (/NÍVEL/.test(txt)) som(g, 'nivel'); else if (cor === '#ffd24a') som(g, 'moeda'); else if (/COMBO/.test(txt)) som(g, 'combo');
+};
+export const msg = (g, texto) => {
+  g.msgs.push(texto); if (g.msgs.length > 10) g.msgs.shift();
+  if (/ALERTA|Invasores|marcha contra|cerco/i.test(texto)) som(g, 'alerta'); else if (/foi libertada|é sua aliada|está derrotado|caiu! O/.test(texto)) som(g, 'vitoria'); else if (/O forte caiu/.test(texto)) som(g, 'queda');
+};
+
 
 function ganhaXp(g, xp) {
   const k = g.king; k.xp += xp;
@@ -175,7 +183,7 @@ function danoNoInimigo(g, e, dano, porRei) {
   e.hp -= dano; e.flash = 0.12; if (porRei) e.furia = 14;       // quem apanha persegue sem limite
   fx(g, e.x, e.y - 0.8, String(dano), '#ffffff');
   if (e.hp <= 0) {
-    Gu.aoMorrer(g, e, { msg }); if (tp.chefe) B.carta(g, 'derrota_barao', dayOf(g), true);
+    som(g, 'morte'); Gu.aoMorrer(g, e, { msg }); if (tp.chefe) B.carta(g, 'derrota_barao', dayOf(g), true);
     Mi.aoAbate(g, e, porRei, HK); if (tp.chefeIlha) Mi.aoChefe(g, tp.chefeIlha, HK); if (tp.senhor) Re.aoMorrerSenhor(g, e, { msg, premio: premioReino });
     if (porRei) { fx(g, e.x, e.y - 1.1, `+${tp.xp} xp`, '#ffe27a'); ganhaXp(g, tp.xp); }
     // butim (vai direto para o estoque quando o inimigo é do Barão; o rei só carrega o que cabe)
@@ -465,11 +473,11 @@ export function step(g, input, dt) {
   if (len > 0.05 && k.atkT <= 0.12) k.face = Math.atan2(my, mx);
 
   if (input.esquivar && k.dodgeCd <= 0 && k.stam >= 25 && !(k.kbT > 0)) {
-    k.dodgeT = 0.25; k.dodgeCd = 0.6; k.stam -= 25; k.regenT = 0.8;
+    som(g, 'esquiva'); k.dodgeT = 0.25; k.dodgeCd = 0.6; k.stam -= 25; k.regenT = 0.8;
     k.vx = Math.cos(k.face) * 10; k.vy = Math.sin(k.face) * 10;
   }
   if (input.atacar && k.atkT <= 0 && k.dodgeT <= 0 && k.stam >= 10) {
-    k.atkT = 0.32; k.atkHit = false; k.stam -= 10; k.regenT = 0.7; k.coleta = 0;
+    som(g, 'golpe'); k.atkT = 0.32; k.atkHit = false; k.stam -= 10; k.regenT = 0.7; k.coleta = 0;
     let alvo = null, md = 2.6;
     for (const e of g.ents) { const d = Math.hypot(e.x - k.x, e.y - k.y); if (d < md) { md = d; alvo = e; } }
     if (alvo) k.face = Math.atan2(alvo.y - k.y, alvo.x - k.x);
