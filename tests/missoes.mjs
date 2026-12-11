@@ -36,8 +36,8 @@ g.king.nivel = 9; const am = Mi.todosItens().filter((i) => i.tipo === 'amuleto')
 // loja e forja exigem prédios
 g.estoque.ouro = 500; const lj = Mi.todosItens().find((i) => i.origem === 'loja' && i.nivel === 1); Mi.comprar(g, lj.id, h); ok(!g.mi.inv[lj.id], 'loja exige Mercado');
 // marcos
-roda(2); g.estoque.comida = 100; g.constr.push({ tipo: 'fazenda', x: 1, y: 1, w: 3, h: 3, hp: 99 }); roda(2.5);
-ok(g.mi.marcos.inverno_que_vem === 'feito', 'marco "O Inverno que Virá" conclui (fazenda + 60 de comida)');
+roda(2); g.estoque.comida = 95; g.constr.push({ tipo: 'fazenda', x: 1, y: 1, w: 3, h: 3, hp: 99 }); roda(2.5);
+ok(g.mi.marcos.inverno_que_vem === 'feito', 'marco "O Inverno que Virá" conclui (fazenda + 90 de comida)');
 ok(g.carta || (g.cartaFila && g.cartaFila.length), 'cartas de marco entram na fila');
 // save/load
 import('../src/sim/game.js').then(({ toSave, fromSave }) => { const s = JSON.parse(JSON.stringify(toSave(g))); const g2 = fromSave(s); ok(g2.mi.feitas.length === g.mi.feitas.length && g2.mi.marcos.inverno_que_vem === 'feito', 'save/load preserva missões e marcos'); console.log(falhas ? `${falhas} falha(s)` : 'Todos os testes de missões passaram'); process.exit(falhas ? 1 : 0); });

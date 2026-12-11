@@ -140,7 +140,7 @@ const feitasReg = (g, reg) => mi(g).feitas.filter((id) => (missao(id) || {}).reg
 const vis = (g, r) => !!mi(g).visitas[r];
 const ruinas = (g) => g.magia.ruinas.filter((r) => r.usada).length;
 const PRED = {
-  inverno_que_vem: (g) => tem(g, 'fazenda') >= 1 && g.estoque.comida >= 60,
+  inverno_que_vem: (g) => tem(g, 'fazenda') >= 1 && g.estoque.comida >= 90,
   muralhas_de_madeira: (g) => tem(g, 'torre') >= 2,
   homens_da_coroa: (g) => g.soldados.length >= 4,
   sangue_e_ferro: (g) => tem(g, 'mina') >= 1 && tem(g, 'forja') >= 1,

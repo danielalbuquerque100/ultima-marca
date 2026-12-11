@@ -17,6 +17,18 @@ export function camera(g, vw, vh) {
 
 let passo = 0, ultX = null, ultY = null;
 
+let ARV = null, ARVseed = null;
+function arvoresDoMundo(g, seed) { // todas as árvores do mundo, calculadas uma vez e ordenadas por y
+  if (ARV && ARVseed === seed) return ARV;
+  ARV = []; ARVseed = seed;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (g.world.tiles[y * W + x] !== T.FOREST) continue;
+    const n = hash2(x, y, seed + 9) > 0.45 ? 2 : 1;
+    for (let q = 0; q < n; q++) { const hx = hash2(x, y, seed + 20 + q), hy = hash2(x, y, seed + 30 + q), hs = hash2(x, y, seed + 40 + q); ARV.push({ x: x * TS + 4 + hx * 24, y: y * TS + 6 + hy * 22, s: Math.floor(hs * 6) }); }
+  }
+  ARV.sort((a, b) => a.y - b.y); return ARV;
+}
+function primeiraArvore(AR, y) { let lo = 0, hi = AR.length; while (lo < hi) { const m = (lo + hi) >> 1; if (AR[m].y < y) lo = m + 1; else hi = m; } return lo; }
 export function drawWorld(ctx, g, vw, vh, tempo) {
   if (!atlas) { atlas = buildAtlas(); rei = buildKing(); treeSprites = buildTrees(); mobs = buildMobs(); preds = buildBuildings(); soldados = buildSoldados(); postosSpr = buildPostos(); }
   ctx.imageSmoothingEnabled = false;
@@ -27,16 +39,6 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
   const x0 = Math.max(0, Math.floor(cam.x / TS)), y0 = Math.max(0, Math.floor(cam.y / TS));
   const x1 = Math.min(W - 1, Math.floor((cam.x + vw) / TS)), y1 = Math.min(H - 1, Math.floor((cam.y + vh) / TS));
   const seed = g.seed, frameAgua = Math.floor(tempo * 1.6) % 2, A = atlas.canvas, nv = atlas.variantes;
-  const arvores = [];
-  for (let y = y0 - 1; y <= y1 + 1; y++) for (let x = x0 - 1; x <= x1 + 1; x++) {
-    if (x < 0 || y < 0 || x >= W || y >= H || g.world.tiles[y * W + x] !== T.FOREST) continue;
-    const n = hash2(x, y, seed + 9) > 0.45 ? 2 : 1;
-    for (let q = 0; q < n; q++) {
-      const hx = hash2(x, y, seed + 20 + q), hy = hash2(x, y, seed + 30 + q), hs = hash2(x, y, seed + 40 + q);
-      arvores.push({ x: x * TS + 4 + hx * 24, y: y * TS + 6 + hy * 22, s: Math.floor(hs * 6), ty: y });
-    }
-  }
-  arvores.sort((a, b) => a.y - b.y);
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
     const t = g.world.tiles[y * W + x];
     const px = Math.floor(x * TS - cam.x), py = Math.floor(y * TS - cam.y);
@@ -55,7 +57,7 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
     ctx.drawImage(treeSprites[a.s], Math.round(a.x - cam.x - TS / 2), Math.round(a.y - cam.y - TS + 4), TS, TS * 18 / 16);
   };
   // objetos que se ordenam por profundidade (y): árvores, inimigos e o rei
-  const itens = arvores.map((a) => ({ y: a.y, f: () => desenhaArvore(a) }));
+  const itens = [];
   for (const e of g.ents) itens.push({ y: e.y * TS, f: () => drawMob(ctx, e, cam, tempo) });
   for (const p of g.barao.postos) { const px = p.x * TS - cam.x, py = p.y * TS - cam.y; if (px < -80 || py < -80 || px > vw + 80 || py > vh + 80) continue; itens.push({ y: (p.y + 1.5) * TS, f: () => ctx.drawImage(p.tomado ? postosSpr.meu : postosSpr.inimigo, Math.round(px - 64), Math.round(py - 64 + 30), 128, 120) }); }
   itens.push({ y: g.porto.y * TS, f: () => drawFarol(ctx, g.porto, cam, tempo) });
@@ -68,7 +70,9 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
   }
   itens.push({ y: kyPx, f: () => drawKing(ctx, g, cam) });
   itens.sort((a, b) => a.y - b.y);
-  for (const it of itens) it.f();
+  const AR = arvoresDoMundo(g, seed); let ai = primeiraArvore(AR, cam.y - 60); const aFim = cam.y + vh + 60;
+  for (const it of itens) { while (ai < AR.length && AR[ai].y <= it.y) { desenhaArvore(AR[ai]); ai++; } it.f(); }
+  while (ai < AR.length && AR[ai].y <= aFim) { desenhaArvore(AR[ai]); ai++; }
   drawGhost(ctx, g, cam);
   for (const t of g.tiros) { // flechas das torres
     const f = Math.min(1, t.t / 0.2); const ax = (t.x0 + (t.x1 - t.x0) * f) * TS - cam.x, ay = (t.y0 + (t.y1 - t.y0) * f) * TS - cam.y;
