@@ -46,7 +46,7 @@ function bom(dias, seed = 1337) {
       for (const b of g.constr) if (CATALOGO_TRAB(b) && (b.trab || 0) < CATALOGO_TRAB(b) && E.ocioso(g) > 0 && b.tipo !== 'mina') E.atribuir(g, b.id, 1);
       while (pi < planos.length) { const r = planos[pi](); if (r === false) break; pi++; }
       if (g.estoque.ferro >= 3 && g.estoque.pedra >= 10) S.melhorar(g, 'arma');
-      for (let i = 0; i < 3; i++) S.recrutar(g, ['milicia', 'milicia', 'lanceiro', 'arqueiro'][Math.floor(g.rnd() * 4)]);
+      for (let i = 0; i < 3 && g.estoque.ouro > g.soldados.length * 3 + 8; i++) S.recrutar(g, ['milicia', 'milicia', 'lanceiro', 'arqueiro'][Math.floor(g.rnd() * 4)]);
       if (g.estoque.ferro >= 3 && g.estoque.madeira >= 20 && g.estoque.ouro >= 16) S.melhorar(g, 'armadura');
     }
     // o rei defende: vai até o inimigo mais próximo no raio de 18 do forte
