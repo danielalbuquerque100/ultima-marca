@@ -1,0 +1,43 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #14110f; color: #efe6d2; font-family: Georgia, 'Times New Roman', serif; touch-action: none; user-select: none; -webkit-user-select: none; }
+canvas#game { position: fixed; inset: 0; display: block; }
+#hud { position: fixed; inset: 0; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+#hud > * { pointer-events: auto; }
+#topo { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+#topo > * { pointer-events: auto; }
+#status { background: rgba(20,17,15,.78); border: 1px solid #5a4a30; border-radius: 8px; padding: 6px 10px; min-width: 150px; font-size: 13px; line-height: 1.35; }
+#st-regiao { color: #d9b866; font-style: italic; }
+.barra { height: 7px; background: #000; border-radius: 4px; margin-top: 4px; overflow: hidden; }
+.barra i { display: block; height: 100%; }
+.barra.hp i { background: #c03030; } .barra.fo i { background: #d9b030; }
+#topo-btns { display: flex; gap: 6px; }
+button { font-family: inherit; color: #efe6d2; background: rgba(40,32,24,.9); border: 1px solid #7a6540; border-radius: 8px; padding: 9px 12px; font-size: 14px; cursor: pointer; }
+button:active, button.on { background: #6b5530; }
+@media (max-width: 640px) { #status { max-width: 52vw; font-size: 12px; } #topo-btns { flex-wrap: wrap; justify-content: flex-end; max-width: 44vw; } #topo-btns button { padding: 7px 9px; font-size: 13px; } #objetivo { top: 112px !important; } }
+#objetivo { position: absolute; left: 50%; transform: translateX(-50%); top: 74px; max-width: min(92vw, 520px); background: rgba(20,17,15,.8); border-left: 4px solid #d9b866; padding: 6px 12px; font-size: 13px; border-radius: 4px; pointer-events: none; }
+#objetivo b { display: block; color: #d9b866; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+#joy { position: absolute; left: 18px; bottom: 22px; width: 132px; height: 132px; border-radius: 50%; background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.25); touch-action: none; }
+#joy-knob { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: rgba(217,184,102,.55); border: 2px solid rgba(255,255,255,.5); pointer-events: none; }
+#acoes { position: absolute; right: 18px; bottom: 22px; display: flex; gap: 14px; align-items: flex-end; }
+#acoes button { width: 84px; height: 84px; border-radius: 50%; font-size: 15px; background: rgba(110,30,36,.82); border: 2px solid rgba(255,255,255,.35); }
+#acoes #btn-esquivar { width: 66px; height: 66px; background: rgba(40,70,110,.82); font-size: 12px; }
+@media (hover: hover) and (pointer: fine) { #joy, #acoes { opacity: .55; } }
+#toast { position: fixed; left: 50%; bottom: 170px; transform: translateX(-50%); background: rgba(0,0,0,.85); padding: 8px 14px; border-radius: 6px; opacity: 0; transition: opacity .25s; pointer-events: none; font-size: 14px; }
+#toast.on { opacity: 1; }
+#painel { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: none; align-items: center; justify-content: center; padding: 10px; touch-action: auto; }
+#painel.on { display: flex; }
+#painel-caixa { width: min(100%, 640px); max-height: 100%; display: flex; flex-direction: column; background: #1c1712; border: 2px solid #7a6540; border-radius: 10px; overflow: hidden; }
+#abas { display: flex; gap: 4px; padding: 8px; background: #120f0b; align-items: center; }
+#abas button { flex: 1; } #abas button.sel { background: #6b5530; border-color: #d9b866; }
+#abas #fechar { flex: 0 0 44px; }
+#painel-caixa > div[id^=tab-] { overflow: auto; padding: 14px; touch-action: pan-y; }
+#tab-mapa { text-align: center; }
+#mapa-canvas { max-width: 100%; border: 1px solid #5a4a30; border-radius: 6px; }
+details { border: 1px solid #4a3d28; border-radius: 6px; margin-bottom: 8px; padding: 0 10px; background: #231d15; }
+summary { padding: 10px 0; cursor: pointer; color: #d9b866; font-weight: bold; }
+details p { margin: 0 0 10px; line-height: 1.45; }
+.dicas { margin: 0 0 10px; padding-left: 18px; color: #bfd7a0; } .dicas li { margin-bottom: 4px; }
+button.grande { display: block; width: 100%; padding: 14px; font-size: 16px; margin: 10px 0; }
+button.perigo { border-color: #9a3a3a; }
+.mini { font-size: 12px; opacity: .7; }
+@media (max-height: 480px) { #objetivo { display: none; } #joy { width: 110px; height: 110px; } }

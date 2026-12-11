@@ -1,0 +1,111 @@
+// Desenho do mundo no canvas (só leitura do estado). Usa o atlas de pixel art de art.js.
+import { T, W, H } from '../sim/world.js';
+import { hash2 } from '../sim/rng.js';
+import { noite } from '../sim/game.js';
+import { buildAtlas, buildKing, buildTrees, PX, ESCALA } from './art.js';
+
+export const TS = PX * ESCALA;     // 32 px na tela
+const COR_MINI = ['#1c3f5c', '#2f7090', '#d6c48c', '#5f8c3b', '#2f6330', '#8f9a54', '#7a7a86', '#4a5a38', '#9c7d52'];
+let atlas = null, rei = null, treeSprites = null;
+
+export function camera(g, vw, vh) {
+  const cx = g.king.x * TS - vw / 2, cy = g.king.y * TS - vh / 2;
+  return { x: Math.max(-vw * 0.2, Math.min(W * TS - vw * 0.8, cx)), y: Math.max(-vh * 0.2, Math.min(H * TS - vh * 0.8, cy)) };
+}
+
+let passo = 0, ultX = null, ultY = null;
+
+export function drawWorld(ctx, g, vw, vh, tempo) {
+  if (!atlas) { atlas = buildAtlas(); rei = buildKing(); treeSprites = buildTrees(); }
+  ctx.imageSmoothingEnabled = false;
+  const cam = camera(g, vw, vh);
+  ctx.fillStyle = COR_MINI[0]; ctx.fillRect(0, 0, vw, vh);
+  const x0 = Math.max(0, Math.floor(cam.x / TS)), y0 = Math.max(0, Math.floor(cam.y / TS));
+  const x1 = Math.min(W - 1, Math.floor((cam.x + vw) / TS)), y1 = Math.min(H - 1, Math.floor((cam.y + vh) / TS));
+  const seed = g.seed, frameAgua = Math.floor(tempo * 1.6) % 2, A = atlas.canvas, nv = atlas.variantes;
+  const arvores = [];
+  for (let y = y0 - 1; y <= y1 + 1; y++) for (let x = x0 - 1; x <= x1 + 1; x++) {
+    if (x < 0 || y < 0 || x >= W || y >= H || g.world.tiles[y * W + x] !== T.FOREST) continue;
+    const n = hash2(x, y, seed + 9) > 0.45 ? 2 : 1;
+    for (let q = 0; q < n; q++) {
+      const hx = hash2(x, y, seed + 20 + q), hy = hash2(x, y, seed + 30 + q), hs = hash2(x, y, seed + 40 + q);
+      arvores.push({ x: x * TS + 4 + hx * 24, y: y * TS + 6 + hy * 22, s: Math.floor(hs * 6), ty: y });
+    }
+  }
+  arvores.sort((a, b) => a.y - b.y);
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const t = g.world.tiles[y * W + x];
+    const px = Math.floor(x * TS - cam.x), py = Math.floor(y * TS - cam.y);
+    let col;
+    if (t <= 1) col = (Math.floor(hash2(x, y, seed) * 4)) * 2 + frameAgua;
+    else if (t === T.GRASS) { const r = hash2(x, y, seed); col = r > 0.93 ? 4 + Math.floor((r - 0.93) / 0.07 * 3) : Math.floor(r / 0.93 * 4); }
+    else col = Math.floor(hash2(x, y, seed) * nv[t]);
+    ctx.drawImage(A, col * PX, t * PX, PX, PX, px, py, TS, TS);
+  }
+  // árvores atrás do rei, depois o rei, depois as árvores na frente dele
+  const kyPx = g.king.y * TS;
+  const desenhaArvore = (a) => {
+    if (a.x < cam.x - 40 || a.x > cam.x + vw + 40 || a.y < cam.y - 40 || a.y > cam.y + vh + 60) return;
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(Math.round(a.x - cam.x - 10), Math.round(a.y - cam.y + 8), 20, 5);
+    ctx.drawImage(treeSprites[a.s], Math.round(a.x - cam.x - TS / 2), Math.round(a.y - cam.y - TS + 4), TS, TS * 18 / 16);
+  };
+  let i = 0;
+  for (; i < arvores.length && arvores[i].y <= kyPx; i++) desenhaArvore(arvores[i]);
+  drawKing(ctx, g, cam);
+  for (; i < arvores.length; i++) desenhaArvore(arvores[i]);
+  const n = noite(g);
+  if (n > 0) { ctx.fillStyle = `rgba(8,12,38,${(n * 0.55).toFixed(3)})`; ctx.fillRect(0, 0, vw, vh); }
+  return cam;
+}
+
+function drawKing(ctx, g, cam) {
+  const k = g.king;
+  const px = Math.round(k.x * TS - cam.x), py = Math.round(k.y * TS - cam.y);
+  if (ultX !== null) passo += Math.hypot(k.x - ultX, k.y - ultY) * 1.6;
+  ultX = k.x; ultY = k.y;
+  const fr = (passo % 1) < 0.25 ? 0 : (passo % 1) < 0.5 ? 1 : (passo % 1) < 0.75 ? 0 : 2;
+  const c = Math.cos(k.face), s = Math.sin(k.face);
+  const vista = s > 0.72 ? 'baixo' : s < -0.72 ? 'cima' : 'lado';
+  const espelha = vista === 'lado' && c < 0;
+  const spr = rei[vista][k.dodgeT > 0 ? 1 : fr];
+  // sombra
+  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(px, py + 12, 10, 4, 0, 0, 7); ctx.fill();
+  // espada atrás do rei quando olha para cima
+  if (vista === 'cima') espada(ctx, g, px, py);
+  ctx.save(); ctx.translate(px, py - 6);
+  if (k.dodgeT > 0) ctx.globalAlpha = 0.65;
+  const bob = fr === 0 ? 0 : -1;
+  if (espelha) { ctx.scale(-1, 1); }
+  ctx.drawImage(spr, -12, -14 + bob * ESCALA, 12 * ESCALA, 17 * ESCALA);
+  ctx.restore();
+  if (vista !== 'cima') espada(ctx, g, px, py);
+}
+
+function espada(ctx, g, px, py) {
+  const k = g.king;
+  const a = k.face + (k.atkT > 0 ? (0.3 - k.atkT) / 0.3 * 2.6 - 1.3 : 0.6);
+  const ox = px + Math.cos(a) * 9, oy = py - 4 + Math.sin(a) * 9;
+  for (let i = 0; i < 13; i += 2) {
+    const sx = Math.round(ox + Math.cos(a) * i), sy = Math.round(oy + Math.sin(a) * i);
+    ctx.fillStyle = i === 0 ? '#9a6e12' : i === 2 ? '#f5c935' : (i % 4 ? '#e6eaf0' : '#b8c0cc');
+    ctx.fillRect(sx - 1, sy - 1, i === 2 ? 4 : 3, i === 2 ? 4 : 3);
+  }
+  if (k.atkT > 0) { // rastro do golpe
+    const prog = (0.3 - k.atkT) / 0.3;
+    for (let q = 0; q < 8; q++) {
+      const b = k.face - 1.3 + prog * 2.6 * (q / 8);
+      ctx.fillStyle = `rgba(255,255,255,${0.1 + q * 0.07})`;
+      ctx.fillRect(Math.round(px + Math.cos(b) * 24) - 1, Math.round(py - 4 + Math.sin(b) * 24) - 1, 3, 3);
+    }
+  }
+}
+
+// Mapa completo (uma imagem 1 pixel por tile) para a aba Mapa.
+export function renderMinimap(g) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const cx = c.getContext('2d'); const img = cx.createImageData(W, H);
+  const rgb = COR_MINI.map((h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; });
+  for (let i = 0; i < W * H; i++) { const [r, gg, b] = rgb[g.world.tiles[i]]; img.data[i * 4] = r; img.data[i * 4 + 1] = gg; img.data[i * 4 + 2] = b; img.data[i * 4 + 3] = 255; }
+  cx.putImageData(img, 0, 0);
+  return c;
+}

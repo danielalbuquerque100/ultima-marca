@@ -1,0 +1,14 @@
+{
+  "name": "Última Marca",
+  "short_name": "Última Marca",
+  "description": "Rei de um reino minúsculo numa ilha cercada pela Névoa. Sobreviva ao Barão.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#14110f",
+  "theme_color": "#14110f",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

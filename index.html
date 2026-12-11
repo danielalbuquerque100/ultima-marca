@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#14110f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Última Marca</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud">
+  <div id="topo">
+    <div id="status">
+      <div id="st-dia">Dia 1</div>
+      <div id="st-regiao">A Marca</div>
+      <div class="barra hp"><i id="barra-hp"></i></div>
+      <div class="barra fo"><i id="barra-fo"></i></div>
+    </div>
+    <div id="topo-btns">
+      <button id="btn-mapa">Mapa</button>
+      <button id="btn-como">Como jogar</button>
+      <button id="btn-menu">Menu</button>
+    </div>
+  </div>
+
+  <div id="objetivo">
+    <b>Próximo objetivo</b>
+    <span>Explore a Marca. Em breve: o Refúgio, para construir e se defender.</span>
+  </div>
+
+  <div id="joy"><div id="joy-knob"></div></div>
+  <div id="acoes">
+    <button id="btn-esquivar">Esquivar</button>
+    <button id="btn-atacar">Atacar</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<div id="painel">
+  <div id="painel-caixa">
+    <div id="abas">
+      <button id="aba-mapa">Mapa</button>
+      <button id="aba-como">Como jogar</button>
+      <button id="aba-menu">Menu</button>
+      <button id="fechar" aria-label="Fechar">✕</button>
+    </div>
+    <div id="tab-mapa" hidden><canvas id="mapa-canvas"></canvas></div>
+    <div id="tab-como" hidden><div id="como-conteudo"></div></div>
+    <div id="tab-menu" hidden>
+      <p id="menu-info"></p>
+      <button id="btn-salvar" class="grande">Salvar agora</button>
+      <button id="btn-novo" class="grande perigo">Jogo novo</button>
+      <p class="mini">O jogo salva sozinho a cada 15 segundos.</p>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
