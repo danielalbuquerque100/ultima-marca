@@ -24,3 +24,9 @@ Prompt em `conteudo/PROMPT-CHATGPT.md` (blocos 0 a 8). O Claude manda os blocos 
 - Service worker não registra no navegador embutido do app (limitação do painel; testar offline no Chrome real).
 - Vazante só existe no celular do Daniel: Refúgio feito pela descrição dele; ajustar se ele mandar print.
 - Hospedar para abrir no celular dele (GitHub Pages/Vercel) precisa do ok dele.
+
+## Situação em 11/12/2026 (noite)
+- Publicado: https://danielalbuquerque100.github.io/ultima-marca/ (GitHub Pages, repo danielalbuquerque100/ultima-marca).
+- Conteúdo do ChatGPT recebido: personagens, historia, missoes, eventos (ligado ao jogo), itens, construcoes_unidades_feiticos, como_jogar_chatgpt (rascunho, revisar antes de trocar o texto embutido). Falta: barao_ia_falas.json (bloco 8 enviado).
+- Falta para 1.0: ligar itens/missões/história/falas do Barão ao jogo, arte e interface de acabamento, balanceamento por simulação (passivo cai ~dia 18), teste offline e fps no Chrome real/celular.
+- Jogo novo exige digitar APAGAR e guarda backup; derrota (forte cai) é permanente e salva.

@@ -1,0 +1,392 @@
+{
+  "secoes": [
+    {
+      "id": "objetivo",
+      "titulo": "Seu Reino, Seu Destino",
+      "paragrafos": [
+        "Você é o último herdeiro de uma antiga coroa. Seu pai morreu, suas terras foram tomadas e restaram apenas uma pequena vila e um forte de madeira.",
+        "Seu objetivo é transformar a Marca em um reino capaz de sobreviver, prosperar e derrotar o Barão Gaerik de Valmont.",
+        "Você controla pessoalmente o rei. Pode caminhar pela ilha, lutar, conversar com personagens, reunir recursos, construir e comandar soldados.",
+        "Existem quatro caminhos de progresso: fortalecer o reino, explorar a ilha, aprender magia e enfrentar Valmont. Você pode avançar por esses caminhos na ordem que preferir.",
+        "Consulte o Menu para acompanhar suas missões e objetivos. Sempre haverá algo que você pode fazer para fortalecer sua posição.",
+        "A derrota do Barão e a conquista do Porto Grilhão permitirão acender o farol e abrir uma passagem para o continente."
+      ],
+      "dicas": [
+        "Não tente conquistar toda a ilha nos primeiros dias.",
+        "Comece garantindo comida, madeira e proteção para sua população.",
+        "Converse com Helena para aprender a administrar o reino.",
+        "Converse com Aldric para aprender a lutar e comandar soldados.",
+        "A magia é opcional e não é necessária para derrotar Valmont."
+      ]
+    },
+    {
+      "id": "controles_toque",
+      "titulo": "Como Jogar pelo Celular",
+      "paragrafos": [
+        "Utilize o controle de movimento na parte esquerda da tela para caminhar. Arraste na direção em que deseja mover o rei.",
+        "Toque em Atacar para utilizar sua arma contra um inimigo próximo. Aproxime-se o suficiente para que o golpe alcance o alvo.",
+        "Toque em Esquivar para realizar um movimento rápido e evitar ataques. A esquiva consome resistência.",
+        "Mantenha Bloquear pressionado para assumir uma posição defensiva. Seu equipamento determina quanto dano poderá suportar.",
+        "Utilize Comandar para acessar as ordens destinadas aos seus soldados.",
+        "Utilize Construir para abrir a lista de estruturas disponíveis. Escolha uma construção e indique onde deseja colocá-la.",
+        "Toque em personagens, objetos e recursos próximos para interagir com eles quando a interação estiver disponível.",
+        "Utilize Mapa para consultar as regiões da ilha. Abra o Menu para acessar seus equipamentos, missões e informações do reino."
+      ],
+      "dicas": [
+        "Mova-se enquanto observa a posição dos inimigos.",
+        "Não pressione Atacar continuamente sem observar sua resistência.",
+        "Utilize Comandar antes de entrar em uma batalha com seus soldados.",
+        "Verifique se o terreno está livre antes de confirmar uma construção."
+      ]
+    },
+    {
+      "id": "controles_teclado",
+      "titulo": "Como Jogar pelo Computador",
+      "paragrafos": [
+        "Utilize as teclas W, A, S e D para movimentar o rei pelo cenário.",
+        "Utilize o mouse para selecionar personagens, objetos e opções da interface.",
+        "Utilize o botão esquerdo do mouse para Atacar e o botão direito para Bloquear.",
+        "Pressione Espaço para Esquivar na direção do movimento.",
+        "Pressione E para interagir com personagens e objetos próximos.",
+        "Pressione C para abrir Comandar e B para abrir Construir.",
+        "Pressione M para abrir Mapa e Esc para acessar Menu.",
+        "Caso esqueça algum comando, consulte as configurações de controle disponíveis no Menu."
+      ],
+      "dicas": [
+        "Combine movimento e ataques para evitar ficar cercado.",
+        "Utilize Mapa antes de partir para uma região desconhecida.",
+        "Mantenha os soldados próximos ao atravessar territórios perigosos.",
+        "Verifique os comandos antes de enfrentar seu primeiro chefe."
+      ]
+    },
+    {
+      "id": "combate",
+      "titulo": "Aprenda a Lutar",
+      "paragrafos": [
+        "Durante o combate, observe sua vida e sua resistência. Se sua vida acabar, você será derrotado.",
+        "Cada arma possui características próprias. Espadas são equilibradas, lanças possuem maior alcance, machados causam golpes pesados e arcos permitem atacar à distância.",
+        "Utilize Atacar quando o inimigo estiver ao alcance de sua arma. Golpes realizados fora de alcance desperdiçam oportunidades e resistência.",
+        "Utilize Bloquear para reduzir o dano recebido. Escudos e armaduras melhores oferecem maior proteção, mas não tornam você invulnerável.",
+        "Utilize Esquivar quando perceber que um ataque perigoso está prestes a acontecer. Evite gastar toda a resistência com esquivas desnecessárias.",
+        "Inimigos fortes possuem padrões de ataque. Observe seus movimentos, espere uma abertura e ataque quando estiver seguro.",
+        "Seu equipamento influencia sua capacidade de combate. Armas pesadas causam golpes poderosos, mas exigem maior esforço.",
+        "Treine com Aldric e utilize o pátio de treino para desenvolver suas habilidades. Um rei experiente pode vencer adversários que antes pareciam impossíveis."
+      ],
+      "dicas": [
+        "Nunca enfrente um grupo numeroso sem espaço para recuar.",
+        "Ataque após o inimigo terminar um golpe pesado.",
+        "Não dependa apenas da armadura para sobreviver.",
+        "Leve consumíveis de recuperação antes de enfrentar chefes.",
+        "Uma retirada pode preservar semanas de progresso.",
+        "Equipamentos poderosos não substituem treinamento."
+      ]
+    },
+    {
+      "id": "soldados_e_comandos",
+      "titulo": "Comande Seus Homens",
+      "paragrafos": [
+        "Soldados são moradores recrutados para defender o reino ou acompanhar o rei durante campanhas.",
+        "Para recrutar, construa um quartel e reúna moradores disponíveis, alimentos e equipamentos. Cada novo soldado aumenta as necessidades do reino.",
+        "Utilize Comandar para selecionar soldados ou destacamentos e emitir ordens.",
+        "A ordem de seguir mantém os soldados próximos ao rei. Utilize-a durante viagens e deslocamentos.",
+        "A ordem de manter posição faz os soldados permanecerem em uma área. É útil para defender entradas, estruturas e aliados.",
+        "A ordem de atacar direciona os soldados contra um inimigo ou posição selecionada.",
+        "A ordem de retirada permite abandonar um confronto desfavorável. Utilize-a antes que seus homens sejam cercados.",
+        "Cada unidade possui vantagens e fraquezas. Lanceiros enfrentam cavalaria, arqueiros atacam à distância e a infantaria protege as linhas de combate.",
+        "Soldados sobreviventes podem ganhar experiência e evoluir. Perder um veterano significa perder mais do que o custo de seu recrutamento.",
+        "Mantenha uma guarnição na Marca mesmo quando estiver viajando com seu exército."
+      ],
+      "dicas": [
+        "Não transforme todos os trabalhadores em soldados.",
+        "Proteja arqueiros e besteiros com infantaria.",
+        "Utilize lanceiros contra cavaleiros inimigos.",
+        "Proteja carroceiros durante campanhas prolongadas.",
+        "Retire soldados feridos antes que sejam mortos.",
+        "Soldados famintos ou mal pagos podem abandonar sua bandeira."
+      ]
+    },
+    {
+      "id": "refugio_e_construcao",
+      "titulo": "Construa um Reino",
+      "paragrafos": [
+        "Sua vila é o coração da Marca. É nela que seus moradores vivem, trabalham, produzem recursos e sustentam seu exército.",
+        "Utilize Construir para consultar as estruturas disponíveis. Cada construção exige materiais, trabalhadores ou conhecimentos específicos.",
+        "Selecione uma estrutura e escolha um local adequado. Confirme a construção quando possuir os recursos necessários.",
+        "Casas aumentam a capacidade populacional. Fazendas produzem comida, serrarias produzem madeira e armazéns guardam materiais.",
+        "Paliçadas, portões e torres ajudam a proteger o território. Muralhas de pedra oferecem maior resistência contra ataques avançados.",
+        "O quartel permite recrutar soldados. O pátio de treino desenvolve suas habilidades, enquanto a forja produz e melhora equipamentos.",
+        "Construções podem evoluir até seu nível máximo. Melhorias aumentam sua eficiência ou liberam novas possibilidades.",
+        "Não construa sem considerar a função de cada estrutura. Uma vila grande, sem produção suficiente, pode entrar em colapso."
+      ],
+      "dicas": [
+        "Construa fazendas, uma serraria e depósitos antes de expandir demais.",
+        "Proteja os celeiros e armazéns dentro das fortificações.",
+        "Mantenha caminhos livres entre as construções.",
+        "Reforce as entradas da vila com torres e soldados.",
+        "Repare estruturas danificadas antes de gastar recursos em novas construções.",
+        "Não utilize toda a madeira disponível em fortificações."
+      ]
+    },
+    {
+      "id": "recursos_e_producao",
+      "titulo": "Entenda Seus Recursos",
+      "paragrafos": [
+        "Existem seis recursos principais: comida, madeira, pedra, ferro, ouro e essência.",
+        "A comida sustenta moradores, soldados e animais. Sem alimento suficiente, a fome reduz a moral e ameaça a sobrevivência do reino.",
+        "A madeira é utilizada em casas, ferramentas, fortificações iniciais e outras construções. Serrarias garantem sua produção regular.",
+        "A pedra permite construir estruturas mais resistentes. Pedreiras fornecem esse recurso.",
+        "O ferro é utilizado na fabricação de armas, armaduras, ferramentas e melhorias. Pode ser extraído em minas ou adquirido por comércio.",
+        "O ouro permite pagar soldados, contratar mercenários, comprar recursos e financiar atividades do reino. Pode ser obtido por impostos, comércio e missões.",
+        "A essência é um recurso raro utilizado para aprender e realizar magia. Pode ser encontrada em locais antigos, missões especiais e relíquias.",
+        "Construir uma estrutura de produção não basta. É necessário possuir trabalhadores disponíveis para operá-la.",
+        "Consulte as informações do reino no Menu para acompanhar os estoques, a produção e o consumo. Uma produção elevada não significa abundância se o consumo for ainda maior."
+      ],
+      "dicas": [
+        "Mantenha a produção de comida acima do consumo sempre que possível.",
+        "Não deixe estruturas produtivas sem trabalhadores.",
+        "Venda apenas recursos que consegue repor.",
+        "Amplie os depósitos antes que a produção ultrapasse sua capacidade.",
+        "Estabeleça comércio com o Vale Dourado para obter alimentos.",
+        "Conquiste a confiança dos Mineiros das Colinas para garantir acesso ao ferro.",
+        "Não utilize essência em situações que podem ser resolvidas sem magia."
+      ]
+    },
+    {
+      "id": "impostos_e_moral",
+      "titulo": "Governar Tem um Preço",
+      "paragrafos": [
+        "A moral representa a confiança e a disposição de sua população para continuar vivendo e trabalhando sob sua coroa.",
+        "Comida suficiente, moradia adequada, segurança e decisões justas ajudam a manter a moral elevada.",
+        "Fome, derrotas, doenças, impostos excessivos e soldos atrasados prejudicam a confiança dos moradores e soldados.",
+        "Os impostos permitem obter ouro regularmente. Cobranças maiores aumentam a arrecadação, mas também aumentam o descontentamento.",
+        "Uma população insatisfeita pode trabalhar pior, protestar ou abandonar o reino. Soldados descontentes podem desertar.",
+        "Consulte a situação econômica e a moral pelo Menu antes de alterar os impostos.",
+        "Eventos apresentarão escolhas difíceis. Algumas decisões preservam recursos, enquanto outras fortalecem a confiança do povo.",
+        "Nenhum reino sobrevive apenas pela força. Gaerik também possui um exército poderoso, mas seu domínio sofre com a fome e o ressentimento."
+      ],
+      "dicas": [
+        "Evite impostos elevados durante períodos de fome.",
+        "Não permita que a falta de ouro se transforme em soldos atrasados.",
+        "Utilize a taverna e a capela para ajudar a preservar a moral.",
+        "Distribuir recursos pode impedir que uma crise pequena se transforme em revolta.",
+        "A população não esquecerá todas as decisões cruéis apenas porque você venceu uma guerra."
+      ]
+    },
+    {
+      "id": "economia_de_guerra",
+      "titulo": "O Verdadeiro Custo da Guerra",
+      "paragrafos": [
+        "Recrutar um soldado é apenas o começo de seu custo. Exércitos precisam de comida, equipamentos, pagamento e meios de recuperação.",
+        "Cada morador transformado em soldado deixa de trabalhar em outra atividade do reino. Um recrutamento excessivo pode enfraquecer sua produção.",
+        "Antes de iniciar uma campanha, verifique se suas fazendas conseguem sustentar o exército sem deixar a população passar fome.",
+        "A forja deve produzir equipamentos adequados. O mercado pode fornecer materiais que sua produção ainda não consegue entregar.",
+        "Carroceiros transportam os suprimentos necessários para manter suas tropas longe da vila. Proteja essas unidades durante o deslocamento.",
+        "Após uma batalha, soldados feridos precisam de tratamento e equipamentos danificados precisam de reparos.",
+        "Conquistar recursos durante uma guerra pode ajudar a financiar sua campanha, mas não conte com uma vitória para alimentar seu exército.",
+        "Uma economia preparada permite continuar lutando mesmo após uma derrota. Uma economia frágil pode ser destruída por uma única batalha."
+      ],
+      "dicas": [
+        "Calcule suas necessidades antes de aumentar o tamanho do exército.",
+        "Mantenha reservas destinadas exclusivamente a emergências.",
+        "Não dependa inteiramente de mercenários caros.",
+        "Prepare materiais para reparar suas defesas após ataques.",
+        "Evite campanhas longas durante períodos de escassez.",
+        "Preserve veteranos sempre que possível."
+      ]
+    },
+    {
+      "id": "estacoes_e_inverno",
+      "titulo": "O Ano em Aldermar",
+      "paragrafos": [
+        "O tempo passa em Aldermar. Dias tornam-se noites, e as estações modificam as condições de sobrevivência.",
+        "Durante o dia, é mais fácil explorar, trabalhar e identificar ameaças. Durante a noite, a visibilidade diminui e viajar torna-se mais perigoso.",
+        "A primavera favorece a recuperação dos campos e o início de novas atividades agrícolas.",
+        "O verão oferece boas oportunidades de produção e exploração, mas também pode trazer calor intenso, incêndios e tempestades.",
+        "O outono é uma estação importante para reunir alimentos e preparar os depósitos antes do frio.",
+        "O inverno reduz a produção agrícola, aumenta a dificuldade de manter a população e pode provocar nevascas, doenças e escassez de recursos.",
+        "Prepare madeira para aquecimento e comida para sustentar moradores e soldados. Não espere a neve chegar para começar a formar reservas.",
+        "Durante o inverno, concentre seus esforços na sobrevivência caso ainda não possua uma economia forte.",
+        "Quando a primavera retornar, aproveite a recuperação da produção para reconstruir o que foi perdido."
+      ],
+      "dicas": [
+        "Utilize o outono para preencher os celeiros.",
+        "Mantenha madeira reservada para emergências durante o frio.",
+        "Construa moradias suficientes antes de receber novos habitantes.",
+        "Evite recrutar grandes quantidades de soldados pouco antes do inverno.",
+        "Não venda suas últimas reservas de alimento.",
+        "Observe a estação atual antes de planejar uma campanha."
+      ]
+    },
+    {
+      "id": "magia_e_corrupcao",
+      "titulo": "O Preço da Essência",
+      "paragrafos": [
+        "A magia existe em Aldermar, mas poucas pessoas conseguem utilizá-la. Seu poder depende de um recurso raro chamado essência.",
+        "Para aprender magia, procure a Irmandade da Cinza no Monte do Mosteiro. Seraphine e Oswin ensinam os primeiros fundamentos.",
+        "Morana, a bruxa do Pântano de Cinza, conhece práticas alternativas que os monges consideram perigosas.",
+        "Feitiços podem curar ferimentos, fortalecer armas, criar barreiras, revelar ameaças e atingir grupos de inimigos.",
+        "Toda magia possui um preço. Utilizar um feitiço consome essência e acumula corrupção.",
+        "A corrupção representa a deterioração causada pelo contato excessivo com esse poder. Em níveis elevados, pode provocar exaustão, visões falsas, ferimentos e perda de controle.",
+        "Alguns amuletos ajudam a controlar a corrupção. Outros aumentam o poder mágico, mas tornam seu uso mais perigoso.",
+        "O altar de essência permite estudar técnicas e realizar práticas de contenção. Esses procedimentos exigem conhecimentos e recursos.",
+        "Feitiços avançados exigem treinamento, essência e maior cuidado. O Coração do Abismo é uma técnica proibida capaz de ferir aliados e o próprio usuário.",
+        "Você pode concluir sua jornada sem aprender magia. O aço, o treinamento e a liderança continuam sendo caminhos válidos para a vitória."
+      ],
+      "dicas": [
+        "Não utilize magia apenas porque possui essência disponível.",
+        "Observe sua corrupção antes e depois de realizar feitiços.",
+        "Reserve essência para situações em que ela possa mudar o resultado de uma batalha.",
+        "Procure Morana ou a Irmandade quando a corrupção começar a ameaçar sua sobrevivência.",
+        "Não confunda redução de corrupção com imunidade.",
+        "O destino de Velkan demonstra o que acontece quando o poder se torna mais importante que a vida."
+      ]
+    },
+    {
+      "id": "o_barao_e_as_ameacas",
+      "titulo": "Valmont Não Esperará",
+      "paragrafos": [
+        "Gaerik de Valmont governa o feudo do nordeste e controla um exército muito superior ao seu no início da jornada.",
+        "Ele acredita que Aldermar precisa de um único governante para sobreviver à fome e à Névoa. Considera sua coroa uma ameaça a esse objetivo.",
+        "Valmont continuará agindo enquanto você desenvolve o reino. Seus homens podem realizar incursões, roubar recursos, atacar aliados e tentar sabotar sua produção.",
+        "A primeira incursão é esperada por volta do sexto dia. Prepare suas defesas desde o início.",
+        "O Barão também utiliza informantes e espiões. Esteja atento a desaparecimentos de recursos, registros inconsistentes e acontecimentos suspeitos.",
+        "Converse regularmente com Aldric e Helena. Seus conselheiros podem alertar sobre ameaças e indicar medidas de preparação.",
+        "Valmont pode fortalecer suas posições ao longo do tempo. Adiar indefinidamente o confronto permite que o inimigo continue exercendo influência sobre a ilha.",
+        "Apesar de seu poder militar, Gaerik enfrenta dificuldades econômicas e conflitos internos. Investigar essas fraquezas ajudará a preparar sua campanha.",
+        "Outras ameaças também existem. Bandidos, criaturas selvagens, doenças, tempestades e a corrupção podem destruir aquilo que um exército inimigo não conseguiu."
+      ],
+      "dicas": [
+        "Prepare paliçadas, torres e uma guarnição antes do primeiro saque.",
+        "Mantenha reservas protegidas para reconstruir após ataques.",
+        "Não abandone a Marca completamente desprotegida.",
+        "Investigue sabotagens antes de acusar personagens.",
+        "Fortaleça suas alianças para reduzir o isolamento do reino.",
+        "Não confunda uma vitória contra saqueadores com a derrota definitiva de Valmont."
+      ]
+    },
+    {
+      "id": "invasao_e_sala_de_guerra",
+      "titulo": "Quando Chegar a Hora de Marchar",
+      "paragrafos": [
+        "Defender a Marca garante sua sobrevivência, mas não encerra a ameaça de Valmont. Para vencer a guerra, será necessário avançar sobre as terras do Barão.",
+        "A Sala de Guerra permite reunir informações, organizar forças militares e preparar campanhas.",
+        "Construa essa estrutura depois de estabelecer um forte, um quartel e uma economia capaz de sustentar operações militares.",
+        "Investigue as condições de Valmont. Conhecer a situação de seus soldados, seus recursos e suas fortificações permite tomar decisões melhores.",
+        "Antes de declarar a invasão, consulte Aldric e organize seus destacamentos. Reúna infantaria, lanceiros, arqueiros e unidades de apoio conforme suas possibilidades.",
+        "Garanta suprimentos suficientes para a marcha e mantenha soldados protegendo a Marca.",
+        "Máquinas de cerco ajudam a enfrentar portões e muralhas que soldados comuns dificilmente conseguiriam superar.",
+        "Durante a campanha, utilize Comandar para controlar seus homens. Acompanhe pessoalmente o avanço e recue quando as condições forem desfavoráveis.",
+        "A conquista da fortaleza de Valmont enfraquecerá o domínio de Gaerik. Entretanto, ele ainda poderá reunir resistência no Porto Grilhão.",
+        "A batalha final exigirá derrotar o Guardião do Farol e enfrentar o próprio Barão. Somente após a vitória será possível restaurar a luz do farol."
+      ],
+      "dicas": [
+        "Não declare a invasão apenas porque o objetivo está disponível.",
+        "Fortaleça seus equipamentos antes de enfrentar os comandantes de Valmont.",
+        "Reúna aliados para reduzir o desgaste de seu próprio exército.",
+        "Proteja as unidades de cerco e os suprimentos.",
+        "Mantenha soldados suficientes para defender a Marca durante sua ausência.",
+        "Prepare-se para continuar a campanha após a queda da fortaleza inimiga.",
+        "O farol deve permanecer intacto."
+      ]
+    },
+    {
+      "id": "ilha_e_nevoa",
+      "titulo": "Conheça Aldermar",
+      "paragrafos": [
+        "Aldermar possui nove regiões, cada uma com habitantes, recursos, perigos e histórias próprias.",
+        "A Marca fica no sudoeste. É seu território inicial e o centro de seu reino.",
+        "O Vale Dourado reúne aldeias agrícolas e comerciantes. Seus habitantes podem se tornar importantes fornecedores de alimentos.",
+        "A Floresta Corvina possui madeira, animais, bandidos, mercenários e antigas ruínas druídicas. É também o território da Companhia dos Corvos.",
+        "As Colinas de Ferro abrigam mineiros, jazidas e galerias subterrâneas. Suas profundezas escondem o antigo sentinela Ironar.",
+        "O Pântano de Cinza abriga o Clã do Pântano, criaturas perigosas e conhecimentos relacionados à essência. Morana vive nessa região.",
+        "O Monte do Mosteiro é a sede da Irmandade da Cinza. Procure seus monges caso deseje compreender a magia.",
+        "A Costa dos Náufragos reúne destroços de embarcações e vestígios de terras distantes. Alguns objetos encontrados ali pertencem ao continente.",
+        "O Feudo de Valmont fica no nordeste e representa o centro do poder militar do Barão.",
+        "O Porto Grilhão abriga o farol capaz de abrir um canal através da Névoa. Atualmente, encontra-se sob domínio inimigo.",
+        "Utilize Mapa para localizar regiões, acompanhar objetivos e planejar suas viagens. Converse com moradores para descobrir caminhos e oportunidades.",
+        "Existem quatro chefes opcionais espalhados pela ilha: Ulfgar, Ironar, Velkan e Alvar. Derrotá-los pode conceder equipamentos únicos e revelar segredos importantes.",
+        "A Névoa cerca Aldermar e faz desaparecer aqueles que tentam atravessá-la sem uma passagem segura. Nenhuma embarcação comum consegue garantir essa travessia.",
+        "Derrotar Gaerik e acender o farol abrirá o caminho para o continente. Essa passagem marca o fim da primeira parte de sua jornada."
+      ],
+      "dicas": [
+        "Explore regiões próximas antes de viajar para territórios distantes.",
+        "Converse com personagens para descobrir missões e oportunidades de aliança.",
+        "A reputação com uma facção pode abrir possibilidades de comércio e apoio militar.",
+        "Chefes opcionais são perigosos e podem ser enfrentados quando estiver preparado.",
+        "Não entre em ruínas ou minas profundas sem equipamentos adequados.",
+        "Retorne à Marca para recuperar forças após expedições difíceis.",
+        "Não tente atravessar a Névoa antes de restaurar o farol."
+      ]
+    },
+    {
+      "id": "dicas_de_sobrevivencia",
+      "titulo": "O Que Todo Rei Deve Saber",
+      "paragrafos": [
+        "Última Marca é um mundo em que decisões possuem consequências. Perder recursos, soldados ou aliados pode comprometer seus planos por muito tempo.",
+        "Ao começar, concentre-se em alimento, madeira, moradia e defesas iniciais. Não tente desenvolver todas as atividades ao mesmo tempo.",
+        "Complete missões próximas para obter equipamentos, recursos e experiência. Utilize essas recompensas para preparar desafios maiores.",
+        "Converse com seus conselheiros sempre que não souber qual deve ser seu próximo objetivo. Consulte também as missões disponíveis no Menu.",
+        "Antes de viajar, verifique sua vida, seus equipamentos e a condição dos soldados que irão acompanhá-lo.",
+        "Evite batalhas desnecessárias quando estiver ferido ou com poucos recursos. Nem todo inimigo precisa ser enfrentado imediatamente.",
+        "Quando sofrer um ataque, avalie as perdas e recupere sua capacidade de produção antes de reconstruir tudo de uma vez.",
+        "Forme alianças com comunidades que possuem recursos complementares aos seus. Um reino isolado enfrenta dificuldades maiores.",
+        "Não existe uma única maneira de vencer. Você pode desenvolver seu personagem, fortalecer seu exército, enriquecer pelo comércio ou aprender magia.",
+        "Seu crescimento será resultado de muitas pequenas decisões. Sobreviva ao primeiro dia, depois à primeira batalha e ao primeiro inverno. O restante será conquistado com o tempo."
+      ],
+      "dicas": [
+        "Se estiver perdido, abra o Menu e consulte seus objetivos.",
+        "Se estiver ferido, procure tratamento antes de continuar explorando.",
+        "Se faltar comida, aumente a produção e reduza gastos não essenciais.",
+        "Se faltar ouro, negocie excedentes antes de aumentar demais os impostos.",
+        "Se um inimigo for forte demais, recue e retorne após melhorar suas habilidades.",
+        "Se perder soldados, não recrute substitutos sem verificar sua economia.",
+        "Se sua moral cair, descubra a causa antes de gastar recursos em celebrações.",
+        "Se a corrupção aumentar demais, interrompa o uso de magia.",
+        "Se Valmont atacar, proteja primeiro aquilo que mantém seu reino vivo.",
+        "Sobreviver não é covardia. É a oportunidade de lutar novamente."
+      ]
+    }
+  ],
+  "dicas_carregamento": [
+    "Um celeiro cheio pode salvar mais vidas do que uma espada lendária.",
+    "O Barão continua fortalecendo suas posições enquanto você desenvolve a Marca.",
+    "Lanceiros organizados são excelentes defensores contra a cavalaria.",
+    "Arqueiros precisam de proteção quando inimigos se aproximam.",
+    "Cada novo soldado representa uma boca a mais para alimentar.",
+    "Soldados veteranos são mais difíceis de substituir do que seus equipamentos.",
+    "Observe os movimentos de um chefe antes de tentar derrotá-lo.",
+    "Uma esquiva bem executada pode evitar mais dano do que uma armadura pesada.",
+    "Utilize Bloquear sem esquecer que sua resistência possui limites.",
+    "O ferro das Colinas pode transformar uma milícia em um exército equipado.",
+    "A confiança dos Aldeões do Vale pode garantir alimentos em tempos difíceis.",
+    "Os Corvos valorizam o cumprimento dos acordos.",
+    "Morana conhece práticas mágicas que a Irmandade prefere manter esquecidas.",
+    "Todo feitiço consome essência e deixa marcas de corrupção.",
+    "A corrupção não desaparece simplesmente porque uma batalha terminou.",
+    "Nem todo objeto mágico merece ser utilizado.",
+    "Gaerik esconde dificuldades que seu poder militar não consegue resolver.",
+    "Proteja seus depósitos, pois reconstruir reservas leva tempo.",
+    "Impostos excessivos podem destruir um reino por dentro.",
+    "Soldados mal pagos podem abandonar sua bandeira.",
+    "A Floresta Corvina esconde mais do que madeira e bandidos.",
+    "Existem quatro chefes opcionais que guardam equipamentos únicos em Aldermar.",
+    "O inverno deve ser enfrentado com preparação, não com esperança.",
+    "Viajar durante a noite aumenta o perigo de encontrar ameaças despreparado.",
+    "Uma fortificação resistente precisa de soldados para defendê-la.",
+    "Carroceiros ajudam a manter exércitos abastecidos longe da Marca.",
+    "Utilize Mapa para planejar suas viagens antes de abandonar território seguro.",
+    "Converse com Aldric e Helena quando não souber como fortalecer o reino.",
+    "Somente o Farol do Porto Grilhão pode abrir uma passagem segura pela Névoa.",
+    "Aldermar é apenas uma pequena parte do mundo que espera além do mar."
+  ],
+  "avisos_inverno": [
+    "O inverno se aproxima. Acumule alimentos antes que a produção agrícola diminua.",
+    "As noites estão ficando mais frias. Reserve madeira para manter as famílias aquecidas.",
+    "Seus celeiros precisam estar preparados. Uma colheita perdida durante o frio pode condenar a vila.",
+    "Evite ampliar o exército sem garantir alimento suficiente para soldados e moradores.",
+    "Nevascas podem interromper viagens e destruir suprimentos. Não dependa apenas de carregamentos externos.",
+    "O frio favorece doenças e enfraquece os moradores. Prepare sua casa do curandeiro.",
+    "A fome pode provocar deserções, protestos e perda de moral. Reveja os impostos antes que a situação piore.",
+    "Valmont também enfrentará o inverno, mas isso não significa que deixará sua coroa em paz."
+  ]
+}
