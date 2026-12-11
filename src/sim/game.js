@@ -2,6 +2,7 @@
 import { generateWorld, REGIOES, walkable, speedAt, tileAt, T } from './world.js';
 import { mulberry32 } from './rng.js';
 import * as R from './refugio.js';
+import * as E from './economia.js';
 
 export const DIA_SEG = 240;              // 1 dia de jogo = 240 s reais (a 1x)
 export const DIAS_ESTACAO = 15;
@@ -49,6 +50,7 @@ export function newGame(seed = 1337) {
     ents: [], nextId: 1, fx: [], msgs: [], mortes: 0, dormindo: false, fimDeJogo: false, proxRaid: 3, raids: 0,
   };
   R.inicializarRefugio(g);
+  E.iniciarEconomia(g); g.diaEco = 1;
   spawnInicial(g);
   return g;
 }
@@ -304,6 +306,14 @@ export function step(g, input, dt) {
     for (const b of g.constr) if (b.tipo === 'fogueira' && Math.hypot(b.x + 0.5 - k.x, b.y + 0.5 - k.y) < 3 && k.hp < k.hpMax) k.hp = Math.min(k.hpMax, k.hp + 1.5 * dt);
   }
 
+  // economia: relatório do dia às 06:00
+  if (g.diaEco < dayOf(g) && hourOf(g) >= 6) {
+    g.diaEco = dayOf(g);
+    const est = ESTACOES.indexOf(seasonOf(g));
+    const L = E.tickDia(g, g.diaEco, est < 0 ? 0 : est);
+    msg(g, `Dia ${g.diaEco}: ${L.slice(0, 2).join(' · ')}`);
+  }
+
   // invasão de teste: a cada dia, à noite
   if (dayOf(g) >= g.proxRaid && hourOf(g) >= 21 && hourOf(g) < 23) {
     g.proxRaid = dayOf(g) + 2;
@@ -319,7 +329,7 @@ export function step(g, input, dt) {
 }
 
 export function toSave(g) {
-  return { v: 3, seed: g.seed, t: g.t, king: g.king, ents: g.ents, nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g) };
+  return { v: 3, seed: g.seed, t: g.t, king: g.king, ents: g.ents, nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g) };
 }
 export function fromSave(s) {
   const g = newGame(s.seed);
@@ -327,5 +337,6 @@ export function fromSave(s) {
   if (Array.isArray(s.ents)) g.ents = s.ents;
   g.nextId = s.nextId || g.nextId; g.mortes = s.mortes || 0; g.proxRaid = s.proxRaid || 3; g.raids = s.raids || 0;
   R.restaurar(g, s.refugio);
+  E.restaurar(g, s.economia);
   return g;
 }

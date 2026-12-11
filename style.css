@@ -37,13 +37,17 @@ button:active, button.on { background: #6b5530; }
 .card .custo .falta { color: #ff7a6a; } .card .custo .ok { color: #a6e08a; }
 .card button { padding: 10px 14px; }
 .card.off button { opacity: .45; }
+.card button.sel { background: #7a5a22; border-color: #e0b84a; }
+h3.sec { margin: 14px 0 6px; color: #d9b866; font-size: 15px; }
+#tab-reino, #tab-construir, #tab-como { overflow-y: auto; max-height: calc(100vh - 150px); }
 #toast { position: fixed; left: 50%; bottom: 245px; max-width: 92vw; text-align: center; transform: translateX(-50%); background: rgba(0,0,0,.85); padding: 8px 14px; border-radius: 6px; opacity: 0; transition: opacity .25s; pointer-events: none; font-size: 14px; }
 #toast.on { opacity: 1; }
 #painel { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: none; align-items: center; justify-content: center; padding: 10px; touch-action: auto; }
 #painel.on { display: flex; }
 #painel-caixa { width: min(100%, 640px); max-height: 100%; display: flex; flex-direction: column; background: #1c1712; border: 2px solid #7a6540; border-radius: 10px; overflow: hidden; }
 #abas { display: flex; gap: 4px; padding: 8px; background: #120f0b; align-items: center; }
-#abas button { flex: 1; } #abas button.sel { background: #6b5530; border-color: #d9b866; }
+#abas { overflow-x: auto; } #abas button { flex: 1 0 auto; white-space: nowrap; padding: 8px 10px; font-size: 14px; }
+@media (max-width: 640px) { #abas button { font-size: 12px; padding: 8px 6px; } } #abas button.sel { background: #6b5530; border-color: #d9b866; }
 #abas #fechar { flex: 0 0 44px; }
 #painel-caixa > div[id^=tab-] { overflow: auto; padding: 14px; touch-action: pan-y; }
 #tab-mapa { text-align: center; }

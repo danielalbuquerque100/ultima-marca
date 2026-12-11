@@ -17,6 +17,12 @@ export const CATALOGO = {
   portao: { nome: 'Portão', w: 1, h: 1, custo: { madeira: 12, ferro: 2 }, hp: 160, solido: false, portao: true, desc: 'Você passa, inimigos não. Fecha o cerco do refúgio.' },
   torre: { nome: 'Torre de Vigia', w: 2, h: 2, custo: { madeira: 40, pedra: 25 }, hp: 260, solido: true, alcance: 7.5, dano: 7, cadencia: 1.4, desc: 'Atira flechas sozinha em quem chegar perto.' },
   fogueira: { nome: 'Fogueira', w: 1, h: 1, custo: { madeira: 8 }, hp: 40, solido: false, luz: true, desc: 'Ilumina a noite e cura devagar quem fica perto.' },
+  // Produção (trabalho = camponeses que trabalham ali; taxa = unidades por trabalhador por dia, antes de estação e moral)
+  fazenda: { nome: 'Fazenda', w: 3, h: 2, custo: { madeira: 30 }, hp: 100, solido: false, trabalho: { rec: 'comida', taxa: 6, vagas: 3 }, desc: 'Produz comida. No inverno quase nada cresce: guarde comida no outono.' },
+  serraria: { nome: 'Serraria', w: 2, h: 2, custo: { madeira: 40, pedra: 5 }, hp: 160, solido: true, trabalho: { rec: 'madeira', taxa: 4, vagas: 3 }, desc: 'Camponeses cortam madeira para você todo dia.' },
+  pedreira: { nome: 'Pedreira', w: 2, h: 2, custo: { madeira: 30, pedra: 10 }, hp: 200, solido: true, trabalho: { rec: 'pedra', taxa: 3, vagas: 3 }, desc: 'Camponeses quebram pedra todo dia.' },
+  mina: { nome: 'Mina de Ferro', w: 2, h: 2, custo: { madeira: 50, pedra: 30 }, hp: 220, solido: true, trabalho: { rec: 'ferro', taxa: 1.5, vagas: 3 }, desc: 'Ferro é raro: dá armas e armaduras melhores.' },
+  mercado: { nome: 'Mercado', w: 3, h: 2, custo: { madeira: 60, pedra: 20 }, hp: 180, solido: true, mercado: true, desc: 'Permite comprar e vender recursos por ouro. Os preços mudam todo dia.' },
 };
 
 export const custoTexto = (c) => Object.entries(c).map(([k, v]) => `${v} ${NOMES_REC[k].toLowerCase()}`).join(', ') || 'grátis';
@@ -45,10 +51,11 @@ export function reconstruirSolidos(g) {
 export function inicializarRefugio(g) {
   const m = REGIOES[0];
   g.constr = []; g.nextConstrId = 1;
-  g.estoque = { madeira: 60, pedra: 15, comida: 30, ferro: 0, ouro: 20 };
+  g.estoque = { madeira: 60, pedra: 15, comida: 60, ferro: 0, ouro: 20 };
   g.carga = { madeira: 0, pedra: 0, comida: 0, ferro: 0, ouro: 0 };
   g.tiros = [];
   construirSem(g, 'forte', m.x - 1, m.y - 1);
+  const fz = construirSem(g, 'fazenda', m.x - 1, m.y + 4); fz.trab = 3;   // começa com uma fazenda funcionando
 }
 
 function construirSem(g, tipo, x, y) {

@@ -14,8 +14,8 @@ const f0 = (g) => R.forte(g);
 // 1. Começa com o forte e recursos
 {
   const g = novo();
-  ok(!!f0(g) && g.constr.length === 1, 'o jogo começa com o Forte de Madeira');
-  ok(g.estoque.madeira === 60 && g.estoque.comida === 30, 'estoque inicial: 60 madeira, 30 comida');
+  ok(!!f0(g) && g.constr.length === 2, 'o jogo começa com o Forte de Madeira e uma fazenda');
+  ok(g.estoque.madeira === 60 && g.estoque.comida === 60, 'estoque inicial: 60 madeira, 60 comida');
   ok(!walkable(g.world, f0(g).x + 1.5, f0(g).y + 1.5), 'o forte bloqueia a passagem');
 }
 
@@ -123,7 +123,7 @@ const f0 = (g) => R.forte(g);
   const g = rico(); const f = f0(g);
   R.construir(g, 'torre', f.x + 5, f.y + 4); g.estoque.ouro = 77;
   const h = fromSave(JSON.parse(JSON.stringify(toSave(g))));
-  ok(h.constr.length === 2 && h.estoque.ouro === 77 && !walkable(h.world, f.x + 5.5, f.y + 4.5), 'salvar/carregar preserva construções, estoque e colisão');
+  ok(h.constr.length === 3 && h.estoque.ouro === 77 && !walkable(h.world, f.x + 5.5, f.y + 4.5), 'salvar/carregar preserva construções, estoque e colisão');
 }
 
 // 12. Queda do forte = fim de jogo

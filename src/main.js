@@ -1,6 +1,7 @@
 import { newGame, step, toSave, fromSave, dayOf, seasonOf, fmtHora, hourOf, xpParaNivel, dormir, SAVE_KEY } from './sim/game.js';
 import { regionAt } from './sim/world.js';
 import * as R from './sim/refugio.js';
+import * as E from './sim/economia.js';
 import { drawWorld, renderMinimap, TS } from './render/draw.js';
 import { createInput } from './ui/input.js';
 import { carregarComoJogar } from './content.js';
@@ -38,18 +39,20 @@ function toast(msg) { const e = $('toast'); e.textContent = msg; e.classList.add
 
 // ---------- painel (Mapa / Construir / Como jogar / Menu) ----------
 let painelAberto = null, mapaBase = null;
-const abas = ['mapa', 'construir', 'como', 'menu'];
+const abas = ['mapa', 'reino', 'construir', 'como', 'menu'];
 function abrir(aba) {
   painelAberto = aba; $('painel').classList.add('on');
   for (const a of abas) { $('aba-' + a).classList.toggle('sel', a === aba); $('tab-' + a).hidden = a !== aba; }
   if (aba === 'mapa') desenharMapa();
   if (aba === 'construir') listaConstrucoes();
+  if (aba === 'reino') telaReino();
   if (aba === 'menu') $('menu-info').textContent = `Dia ${dayOf(game)} · semente ${game.seed} · mortes ${game.mortes}`;
 }
 function fechar() { painelAberto = null; $('painel').classList.remove('on'); }
 for (const a of abas) $('aba-' + a).addEventListener('click', () => abrir(a));
 $('btn-mapa').addEventListener('click', () => abrir('mapa'));
 $('btn-construir').addEventListener('click', () => abrir('construir'));
+$('btn-reino').addEventListener('click', () => abrir('reino'));
 $('btn-como').addEventListener('click', () => abrir('como'));
 $('btn-menu').addEventListener('click', () => abrir('menu'));
 $('fechar').addEventListener('click', fechar);
@@ -58,6 +61,7 @@ addEventListener('keydown', (e) => {
   if (k === 'escape') { if (colocando) sairColocar(); else painelAberto ? fechar() : abrir('menu'); }
   if (k === 'm') painelAberto === 'mapa' ? fechar() : abrir('mapa');
   if (k === 'b') painelAberto === 'construir' ? fechar() : abrir('construir');
+  if (k === 'r') painelAberto === 'reino' ? fechar() : abrir('reino');
   if (k === 'enter' && colocando) confirmarColocar();
 });
 
@@ -95,6 +99,49 @@ carregarComoJogar().then((c) => {
     box.appendChild(d);
   });
 });
+
+// ---------- reino (povo, trabalho, impostos, guerra, mercado) ----------
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
+function moralTxt(m) { return m >= 70 ? 'ótima' : m >= 50 ? 'boa' : m >= 30 ? 'baixa' : 'péssima'; }
+function telaReino() {
+  const box = $('reino-conteudo'); const rolagem = box.parentElement.scrollTop; box.innerHTML = '';
+  const cons = Math.ceil(game.pop * E.COME_POR_DIA * (game.guerra ? 1.3 : 1));
+  const dias = cons ? Math.floor(game.estoque.comida / cons) : 99;
+  const resumo = el('div', 'card', `<div class="info"><b>Povo</b>: ${game.pop} pessoas (${E.empregados(game)} trabalhando, ${E.ocioso(game)} livres) · moradias ${E.alojamento(game)}<div class="desc">Moral <b>${Math.round(game.moral)}</b> (${moralTxt(game.moral)}) — baixa corta a produção, péssima faz gente fugir.</div><div class="desc">Comida: ${game.estoque.comida} · o povo come ${cons}/dia · dá para <b>${dias}</b> dia(s).${dias <= 2 ? ' <span style="color:#ff7a6a">Perigo de fome!</span>' : ''}</div></div>`);
+  box.appendChild(resumo);
+  // relatório
+  const rel = el('div', 'card', `<div class="info"><b>Relatório do dia ${game.relatorio.dia || '-'}</b><div class="desc">${game.relatorio.linhas.map((l) => '• ' + l).join('<br>')}</div></div>`); box.appendChild(rel);
+  // trabalho
+  box.appendChild(el('h3', 'sec', 'Quem trabalha onde'));
+  const prod = E.produtores(game);
+  if (!prod.length) box.appendChild(el('p', 'mini', 'Nenhum prédio de produção. Construa uma Fazenda, Serraria, Pedreira ou Mina.'));
+  for (const b of prod) {
+    const c = R.CATALOGO[b.tipo], v = c.trabalho;
+    const card = el('div', 'card', `<div class="info"><b>${c.nome}</b> <span class="mini">(${NOMES[v.rec]}, ~${v.taxa}/pessoa/dia)</span><div class="desc">${b.trab || 0} de ${v.vagas} vagas${b.hp < b.hpMax * 0.5 ? ' · danificado: rende menos' : ''}</div></div>`);
+    const menos = el('button', '', '−'), mais = el('button', '', '+');
+    menos.addEventListener('click', () => { E.atribuir(game, b.id, -1); telaReino(); }); mais.addEventListener('click', () => { if (!E.atribuir(game, b.id, 1)) toast(E.ocioso(game) ? 'Sem vagas aqui.' : 'Ninguém livre. Construa casas para atrair gente.'); telaReino(); });
+    card.appendChild(menos); card.appendChild(mais); box.appendChild(card);
+  }
+  // impostos
+  box.appendChild(el('h3', 'sec', 'Impostos'));
+  const im = el('div', 'card'); const info = el('div', 'info', `<b>${E.IMPOSTOS[game.imposto].nome}</b><div class="desc">${E.IMPOSTOS[game.imposto].ouro} ouro por pessoa por dia · moral ${E.IMPOSTOS[game.imposto].moral >= 0 ? '+' : ''}${E.IMPOSTOS[game.imposto].moral}/dia</div>`); im.appendChild(info);
+  E.IMPOSTOS.forEach((_, i) => { const b = el('button', game.imposto === i ? 'sel' : '', String(i)); b.addEventListener('click', () => { E.definirImposto(game, i); telaReino(); }); im.appendChild(b); });
+  box.appendChild(im);
+  // economia de guerra
+  box.appendChild(el('h3', 'sec', 'Economia de guerra'));
+  const gu = el('div', 'card', `<div class="info"><b>${game.guerra ? 'LIGADA' : 'Desligada'}</b><div class="desc">Ligada: +25% de madeira, pedra e ferro, impostos +50%. Custa: o povo come 30% mais e a moral cai 4 por dia. Se a moral ou a comida acabar, ela colapsa.</div></div>`);
+  const bg = el('button', game.guerra ? 'sel' : '', game.guerra ? 'Desligar' : 'Ligar'); bg.addEventListener('click', () => { const e = E.definirGuerra(game, !game.guerra); if (e) toast(e); telaReino(); }); gu.appendChild(bg); box.appendChild(gu);
+  // mercado
+  box.appendChild(el('h3', 'sec', 'Mercado'));
+  if (!E.mercado(game)) box.appendChild(el('p', 'mini', 'Construa um Mercado para comprar e vender recursos.'));
+  else for (const r of ['madeira', 'pedra', 'comida', 'ferro']) {
+    const card = el('div', 'card', `<div class="info"><b>${NOMES[r]}</b> <span class="mini">(você tem ${game.estoque[r]})</span><div class="desc">comprar ${E.precoCompra(game, r)} · vender ${E.precoVenda(game, r)} ouro cada</div></div>`);
+    for (const [txt, fn, q] of [['Vender 10', E.vender, 10], ['Comprar 10', E.comprar, 10]]) { const b = el('button', '', txt); b.addEventListener('click', () => { const e = fn(game, r, q); if (e) toast(e); telaReino(); }); card.appendChild(b); }
+    box.appendChild(card);
+  }
+  box.parentElement.scrollTop = rolagem;
+}
+const NOMES = { madeira: 'Madeira', pedra: 'Pedra', comida: 'Comida', ferro: 'Ferro', ouro: 'Ouro' };
 
 // ---------- construir ----------
 let colocando = null;   // { tipo, modo: 'construir' | 'demolir' }
@@ -203,7 +250,7 @@ addEventListener('beforeunload', () => salvar(false));
 document.addEventListener('visibilitychange', () => { if (document.hidden) salvar(false); });
 
 // Para testes automáticos pelo navegador
-window.__jogo = { get game() { return game; }, step, abrir, fechar, TS, R };
+window.__jogo = { get game() { return game; }, step, abrir, fechar, TS, R, E, novo: () => novoJogo() };
 
 // PWA offline
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

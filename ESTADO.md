@@ -6,7 +6,7 @@
 1. [x] Esqueleto: loop, mapa da ilha (200x200, 9 regiões, estradas), rei andando, câmera, joystick/teclado, abas Mapa / Como jogar / Menu, save automático, PWA (manifest + service worker), pixel art em atlas. Testes de mundo no Node passam.
 2. [x] Rei e combate: golpe em arco, esquiva com invulnerabilidade, fôlego, nível/XP, bandidos e lobos com IA, morte = acorda no dia seguinte ferido (13 testes em tests/combate.mjs).
 3. [x] Refúgio: forte, casa, armazém, paliçada, muralha, portão (só o rei passa), torre que atira, fogueira; estoque com limite, carga que se perde se morrer, coletar madeira/pedra/ferro, reparar, dormir, invasões noturnas de teste (tests/refugio.mjs, 25 verificações)
-4. [ ] Economia e povo
+4. [x] Economia e povo: população e moradias, trabalhadores por prédio (fazenda, serraria, pedreira, mina), comida e fome, estações (inverno quase sem comida), impostos x moral, economia de guerra (colapsa), mercado com preço variável, relatório diário, aba Reino (tests/economia.mjs, 60 dias sem jogador estáveis)
 5. [ ] Soldados
 6. [ ] IA do Barão
 7. [ ] Magia e corrupção

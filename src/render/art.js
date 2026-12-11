@@ -303,8 +303,55 @@ function sprFogueira(fr) {
   dot(x, 8, H0 + 1 + fr, '#fff1a8');
   return c;
 }
+function sprFazenda() {
+  const c = cv(48, 32 + 6), x = c.getContext('2d'); const H0 = 6;
+  rect(x, 0, H0 + 2, 48, 30, '#6b4a2b');                                       // terra arada
+  for (let j = 0; j < 5; j++) { rect(x, 1, H0 + 4 + j * 6, 46, 2, '#4f351d'); for (let i = 0; i < 44; i += 4) { dot(x, 3 + i, H0 + 3 + j * 6, '#6fb04a'); dot(x, 3 + i, H0 + 2 + j * 6, '#8fd05a'); dot(x, 4 + i, H0 + 3 + j * 6, '#4f8a35'); } }
+  rect(x, 0, H0 + 2, 48, 1, '#8a6238'); rect(x, 0, H0 + 31, 48, 1, '#3d2916');
+  for (let i = 0; i < 48; i += 8) { rect(x, i, H0, 2, 6, '#7a5430'); } rect(x, 0, H0 + 2, 48, 1, '#9a6f43'); // cerquinha
+  rect(x, 40, H0 + 6, 2, 12, '#5a3b22'); rect(x, 38, H0 + 9, 6, 1, '#5a3b22'); rect(x, 39, H0 + 5, 4, 3, '#d9b866'); dot(x, 40, H0 + 6, '#222'); // espantalho
+  return c;
+}
+function sprSerraria() {
+  const c = cv(32, 32 + MARGEM), x = c.getContext('2d'); const H0 = MARGEM;
+  sombra(x, 32, 32 + MARGEM);
+  toras(x, 3, H0 + 14, 26, 15); palha(x, 0, H0 + 4, 32, 11, '#a98a3e', '#867028', '#c9a95a');
+  for (let i = 0; i < 4; i++) rect(x, 5 + i * 6, H0 + 24, 5, 4, i % 2 ? '#c9a066' : '#b98d52');         // pilha de tábuas
+  rect(x, 21, H0 + 17, 7, 11, '#2b1c10'); rect(x, 22, H0 + 18, 5, 10, '#4d3320');
+  rect(x, 25, H0 + 7, 4, 4, '#aaa'); dot(x, 26, H0 + 5, '#bbb');
+  return c;
+}
+function sprPedreira() {
+  const c = cv(32, 32 + MARGEM), x = c.getContext('2d'); const H0 = MARGEM;
+  sombra(x, 32, 32 + MARGEM);
+  for (const [px, py, w, h] of [[2, 16, 14, 14], [12, 10, 16, 18], [18, 18, 12, 11]]) { rect(x, px, H0 + py, w, h, '#8d8d96'); rect(x, px, H0 + py, w, 2, '#b8b8c2'); rect(x, px + w - 2, H0 + py + 2, 2, h - 2, '#5e5e68'); }
+  rect(x, 4, H0 + 24, 6, 5, '#6a4727'); rect(x, 4, H0 + 24, 6, 1, '#9a6f43'); rect(x, 6, H0 + 29, 2, 2, '#333'); rect(x, 8, H0 + 29, 2, 2, '#333'); // carrinho
+  rect(x, 24, H0 + 8, 1, 10, '#6a4727'); rect(x, 21, H0 + 8, 7, 2, '#8a8a92');                    // picareta
+  return c;
+}
+function sprMina() {
+  const c = cv(32, 32 + MARGEM), x = c.getContext('2d'); const H0 = MARGEM;
+  sombra(x, 32, 32 + MARGEM);
+  rect(x, 1, H0 + 8, 30, 22, '#6e6e78'); rect(x, 1, H0 + 8, 30, 3, '#9a9aa4'); for (let i = 3; i < 28; i += 5) dot(x, i, H0 + 14 + (i % 3) * 3, '#c8a050');
+  rect(x, 8, H0 + 14, 16, 16, '#1c140c'); rect(x, 8, H0 + 14, 3, 16, '#6a4727'); rect(x, 21, H0 + 14, 3, 16, '#6a4727'); rect(x, 8, H0 + 12, 16, 3, '#7a5430'); // entrada com vigas
+  rect(x, 11, H0 + 20, 10, 10, '#0a0705'); rect(x, 12, H0 + 28, 8, 1, '#8a8a92'); rect(x, 12, H0 + 30, 8, 1, '#8a8a92');
+  dot(x, 4, H0 + 9, '#d7e4ff'); dot(x, 27, H0 + 12, '#d7e4ff');
+  return c;
+}
+function sprMercado() {
+  const c = cv(48, 32 + 8), x = c.getContext('2d'); const H0 = 8;
+  sombra(x, 48, 40);
+  for (const px of [4, 40]) rect(x, px, H0 + 6, 3, 24, '#5a3b22');
+  for (let i = 0; i < 44; i++) rect(x, 2 + i, H0 + 1, 1, 8, (Math.floor(i / 5) % 2) ? '#b02a34' : '#e8dcc0'); rect(x, 2, H0 + 9, 44, 1, '#6b1a22'); // toldo listrado
+  rect(x, 6, H0 + 20, 36, 8, '#7d5733'); rect(x, 6, H0 + 20, 36, 1, '#a87c4e'); rect(x, 6, H0 + 27, 36, 1, '#4a3320');
+  for (const [px, cor] of [[8, '#d33'], [14, '#e8a42e'], [20, '#6fb04a'], [28, '#c9a066'], [34, '#9a6fc0']]) { rect(x, px, H0 + 16, 4, 4, cor); dot(x, px + 1, H0 + 15, '#fff6'); }
+  rect(x, 18, H0 + 28, 12, 4, '#c9b17a'); rect(x, 19, H0 + 28, 10, 1, '#e8dcb0');
+  return c;
+}
 export function buildBuildings() {
   return {
+    fazenda: { s: sprFazenda(), margem: 6 }, serraria: { s: sprSerraria(), margem: MARGEM }, pedreira: { s: sprPedreira(), margem: MARGEM },
+    mina: { s: sprMina(), margem: MARGEM }, mercado: { s: sprMercado(), margem: 8 },
     forte: { s: sprForte(), margem: MARGEM }, casa: { s: sprCasa(), margem: MARGEM }, armazem: { s: sprArmazem(), margem: MARGEM },
     palicada: { s: sprPalicada(), margem: 6 }, muralha: { s: sprMuralha(), margem: 6 }, portao: { s: sprPortao(), margem: 6 },
     torre: { s: sprTorre(), margem: MARGEM + 10 }, fogueira: { s: [sprFogueira(0), sprFogueira(1)], margem: 4 },
