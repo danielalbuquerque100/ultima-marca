@@ -114,6 +114,7 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
     ctx.globalCompositeOperation = 'source-over';
   }
   desenhaClima(ctx, g, vw, vh);
+  if (g.clima && g.clima.chuva && seasonOf(g) !== 'Inverno') drawChuva(ctx, g, vw, vh, tempo);
   return cam;
 }
 
@@ -212,6 +213,12 @@ function drawGhost(ctx, g, cam) {
   ctx.strokeStyle = c.ok ? '#7dff8f' : '#ff6a5a'; ctx.lineWidth = 2; ctx.strokeRect(px + 1, py + 1, cat.w * TS - 2, cat.h * TS - 2);
 }
 
+function drawChuva(ctx, g, vw, vh, tempo) {
+  ctx.fillStyle = 'rgba(20,30,50,0.22)'; ctx.fillRect(0, 0, vw, vh);
+  ctx.strokeStyle = 'rgba(190,210,235,0.55)'; ctx.lineWidth = 1; ctx.beginPath();
+  for (let i = 0; i < 110; i++) { const x = ((i * 97.3 + tempo * 140) % (vw + 40)) - 20, y = ((i * 61.7 + tempo * 520) % (vh + 40)) - 20; ctx.moveTo(x, y); ctx.lineTo(x - 3, y + 11); }
+  ctx.stroke();
+}
 function drawKing(ctx, g, cam) {
   const k = g.king;
   const px = Math.round(k.x * TS - cam.x), py = Math.round(k.y * TS - cam.y);

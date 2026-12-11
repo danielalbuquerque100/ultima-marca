@@ -1,0 +1,11 @@
+﻿import { newGame, step, toSave, fromSave } from "../src/sim/game.js"; import * as Cq from "../src/sim/conquistas.js";
+let falhas=0; const ok=(c,m)=>{console.log((c?"OK   ":"FALHA")+" "+m); if(!c) falhas++;};
+const g=newGame(3); g.semBarao=true; g.king.hp=g.king.hpMax=9999;
+for(let i=0;i<700;i++) step(g,{mx:0,my:0},0.1);
+ok(Cq.feitas(g)===0,"nenhuma conquista de graça no começo");
+g.king.nivel=5; g.baus[0].aberto=true; g.conqT=0; const o0=g.estoque.ouro; step(g,{mx:0,my:0},0.1);
+ok(g.conq.nivel5 && g.conq.primeiro_bau && g.estoque.ouro>o0,"conquistas disparam e pagam ouro");
+const n=Cq.feitas(g); g.conqT=0; step(g,{mx:0,my:0},0.1); ok(Cq.feitas(g)===n,"conquista não paga duas vezes");
+const h=fromSave(JSON.parse(JSON.stringify(toSave(g)))); ok(h.conq.nivel5===true,"conquistas sobrevivem ao save");
+ok(g.clima && typeof g.clima.chuva==="boolean","clima existe");
+console.log(falhas?`\n${falhas} FALHA(S)`:"\nTodos os testes de conquistas passaram"); process.exit(falhas?1:0);

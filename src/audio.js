@@ -112,6 +112,15 @@ function toca(t, dur) {
     if (p % 8 === 4) osc(busMusica, 'square', nota(esc[(p + 2) % esc.length] + 12), t, 0.01, dur * 3, 0.07);
   }
 }
+let chuvaGain = null, chuvaOn = false;
+export function chuva(on) {
+  if (!ac || on === chuvaOn) return; chuvaOn = on;
+  if (!chuvaGain) {
+    const s = ac.createBufferSource(); s.buffer = ruido; s.loop = true; const fi = ac.createBiquadFilter(); fi.type = 'highpass'; fi.frequency.value = 1500;
+    chuvaGain = ac.createGain(); chuvaGain.gain.value = 0; s.connect(fi); fi.connect(chuvaGain); chuvaGain.connect(busAmb); s.start();
+  }
+  chuvaGain.gain.cancelScheduledValues(ac.currentTime); chuvaGain.gain.linearRampToValueAtTime(on ? 0.22 : 0, ac.currentTime + 2);
+}
 export function modoMusica(m) { if (ESC[m]) alvoModo = m; }
 export const modoAtual = () => alvoModo;
 export const estado = () => (ac ? ac.state : 'sem');

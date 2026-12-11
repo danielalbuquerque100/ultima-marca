@@ -66,7 +66,11 @@ export function falar(g, a) {
   const L = falas(g, a);
   const nome = a.nome || nomeDe(a);
   const papel = a.viajante ? a.papel : a._vila ? `Morador de ${a._vila.nome}` : (a.tipo === 'aldeao' || a.tipo === 'aldeoa') ? (a.tipo === 'aldeoa' ? 'Aldeã do seu reino' : 'Aldeão do seu reino') : 'Soldado do seu reino';
-  const i = ((a.id | 0) * 7 + g.conversas) % L.length;
+  let i = ((a.id | 0) * 7 + g.conversas) % L.length;
+  if (a.viajante) {   // viajante vende um "mapa do tesouro": revela o baú fechado mais próximo no mapa
+    const ba = (g.baus || []).filter((b) => !b.aberto && !b.revelado).sort((p, q) => Math.hypot(p.x - g.king.x, p.y - g.king.y) - Math.hypot(q.x - g.king.x, q.y - g.king.y));
+    if (ba[0]) { ba[0].revelado = true; L.unshift(`Tome, majestade: marquei um tesouro no seu mapa (ponto dourado), a uns ${Math.round(Math.hypot(ba[0].x - g.king.x, ba[0].y - g.king.y))} passos daqui. Cuidado com quem o guarda.`); i = 0; }
+  }
   enfileira(g, { titulo: `${nome} (${papel})`, texto: `"${L[i]}"`, tipo: 'conversa', quando: 'conversa' });
   return nome;
 }

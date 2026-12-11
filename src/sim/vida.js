@@ -44,6 +44,8 @@ const LOOT = {
 
 export function passoVida(g, dt, hooks) {
   const k = g.king;
+  g.clima = g.clima || { chuva: false, t: 120 + g.rnd() * 200 }; g.clima.t -= dt;
+  if (g.clima.t <= 0) { g.clima.chuva = !g.clima.chuva && g.rnd() < 0.5; g.clima.t = g.clima.chuva ? 60 + g.rnd() * 90 : 100 + g.rnd() * 200; if (g.clima.chuva) hooks.msg(g, 'Começou a chover.'); }
   if (g.combo.t > 0) { g.combo.t -= dt; if (g.combo.t <= 0) g.combo.n = 0; }
   for (const b of g.baus) {
     if (b.aberto) continue;
@@ -85,7 +87,7 @@ export const abertos = (g) => g.baus.filter((b) => b.aberto).length;
 
 // combo de abates: mate rápido, ganhe bônus
 export function abate(g, hooks) {
-  const c = g.combo; c.n = c.t > 0 ? c.n + 1 : 1; c.t = 4.5; if (c.n > c.melhor) c.melhor = c.n;
+  g.abates = (g.abates || 0) + 1; const c = g.combo; c.n = c.t > 0 ? c.n + 1 : 1; c.t = 4.5; if (c.n > c.melhor) c.melhor = c.n;
   if (c.n >= 3) {
     const xp = c.n * 4; hooks.ganhaXp(g, xp); hooks.fx(g, g.king.x, g.king.y - 1.6, `COMBO x${c.n}  +${xp} xp`, '#ff9a3a');
     if (c.n % 5 === 0) { const o = c.n * 3; hooks.ganhaOuro(g, o); hooks.fx(g, g.king.x, g.king.y - 2.2, `+${o} ouro!`, '#ffd24a'); hooks.msg(g, `COMBO x${c.n}! Você ganhou ${o} de ouro de bônus.`); }
@@ -110,9 +112,10 @@ export function golpeViajantes(g, dano, hooks) {
 }
 
 export const famaTexto = (g) => (g.fama <= -20 ? 'Fora da lei' : g.fama <= -8 ? 'Mal visto' : g.fama >= 20 ? 'Herói do povo' : g.fama >= 8 ? 'Querido' : 'Neutra');
-export const serialize = (g) => ({ abertos: g.baus.filter((b) => b.aberto).map((b) => b.id), fama: g.fama, melhor: g.combo.melhor });
+export const serialize = (g) => ({ revelados: g.baus.filter((b) => b.revelado).map((b) => b.id), abertos: g.baus.filter((b) => b.aberto).map((b) => b.id), fama: g.fama, melhor: g.combo.melhor });
 export function restaurar(g, s) {
   if (!s) return; for (const id of s.abertos || []) { const b = g.baus[id]; if (b) { b.aberto = true; b.guardaNasceu = true; } }
+  for (const id of s.revelados || []) { const b = g.baus[id]; if (b) b.revelado = true; }
   g.fama = s.fama || 0; g.combo.melhor = s.melhor || 0;
 }
 
@@ -145,7 +148,7 @@ export function passoSocorro(g, hooks) {
   const s = g.socorro; if (!s) return;
   const vivos = g.ents.filter((e) => s.bandidos.includes(e.id) && e.hp > 0);
   const via = g.viajantes.find((v) => v.id === s.id);
-  if (!vivos.length) { g.socorro = null; if (via && via.hp > 0) { via.espera = 0; g.fama += 6; hooks.ganhaOuro(g, 45); hooks.ganhaXp(g, 80); hooks.fx(g, via.x, via.y - 1.2, '+45 ouro', '#ffd24a'); hooks.msg(g, `Você salvou ${via.nome}! +45 de ouro, +80 xp e a fama sobe (${g.fama}).`); } return; }
+  if (!vivos.length) { g.socorro = null; if (via && via.hp > 0) { via.espera = 0; g.salvos = (g.salvos || 0) + 1; g.fama += 6; hooks.ganhaOuro(g, 45); hooks.ganhaXp(g, 80); hooks.fx(g, via.x, via.y - 1.2, '+45 ouro', '#ffd24a'); hooks.msg(g, `Você salvou ${via.nome}! +45 de ouro, +80 xp e a fama sobe (${g.fama}).`); } return; }
   if (g.t > s.fim) { g.socorro = null; for (const e of vivos) { e.selv = true; } if (via) via.espera = 0; hooks.msg(g, 'Você demorou demais: a caravana fugiu.'); return; }
   if (via && via.hp > 0) { for (const e of vivos) { if (Math.hypot(e.x - via.x, e.y - via.y) < 1.4 && g.rnd() < 0.01) { via.hp -= 4; if (via.hp <= 0) { g.socorro = null; g.fama -= 2; hooks.msg(g, `${via.nome} não resistiu...`); } } } }
 }

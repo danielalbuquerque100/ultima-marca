@@ -12,6 +12,7 @@ import * as V from './sim/vilas.js';
 import * as Cv from './sim/conversa.js';
 import * as Vi from './sim/vida.js';
 import * as Hb from './sim/habilidades.js';
+import * as Cq from './sim/conquistas.js';
 import * as A from './audio.js';
 import { proximoObjetivo } from './sim/objetivos.js';
 import { carregarEventos, carregarFalas, carregarConteudo, carregarDicas } from './content.js';
@@ -56,7 +57,7 @@ function toast(msg) { const e = $('toast'); e.textContent = msg; e.classList.add
 
 // ---------- painel (Mapa / Construir / Como jogar / Menu) ----------
 let painelAberto = null, mapaBase = null;
-const abas = ['inicio', 'mapa', 'reino', 'exercito', 'habilidades', 'guerra', 'barao', 'caminho', 'missoes', 'mochila', 'construir', 'como', 'menu'];
+const abas = ['inicio', 'mapa', 'reino', 'exercito', 'habilidades', 'conquistas', 'guerra', 'barao', 'caminho', 'missoes', 'mochila', 'construir', 'como', 'menu'];
 function abrir(aba) {
   painelAberto = aba; $('painel').classList.add('on');
   for (const a of abas) { $('aba-' + a).classList.toggle('sel', a === aba); $('tab-' + a).hidden = a !== aba; }
@@ -67,6 +68,7 @@ function abrir(aba) {
   if (aba === 'reino') telaReino();
   if (aba === 'exercito') telaExercito();
   if (aba === 'habilidades') telaHabilidades();
+  if (aba === 'conquistas') telaConquistas();
   if (aba === 'barao') telaBarao();
   if (aba === 'guerra') telaGuerra();
   if (aba === 'caminho') telaCaminho();
@@ -75,11 +77,12 @@ function abrir(aba) {
   if (aba === 'menu') $('btn-restaurar').hidden = !localStorage.getItem(SAVE_KEY + '-backup');
   if (aba === 'menu') $('menu-info').textContent = `Dia ${dayOf(game)} · semente ${game.seed} · mortes ${game.mortes}`;
 }
-const TITULOS = { inicio: 'Menu', mapa: 'Mapa', reino: 'Povo e impostos', exercito: 'Soldados', habilidades: 'Habilidades', guerra: 'Guerra', barao: 'Inimigos', caminho: 'Objetivos e história', missoes: 'Missões', mochila: 'Mochila', construir: 'Construir', como: 'Ajuda', menu: 'Opções' };
+const TITULOS = { inicio: 'Menu', mapa: 'Mapa', reino: 'Povo e impostos', exercito: 'Soldados', habilidades: 'Habilidades', conquistas: 'Conquistas', guerra: 'Guerra', barao: 'Inimigos', caminho: 'Objetivos e história', missoes: 'Missões', mochila: 'Mochila', construir: 'Construir', como: 'Ajuda', menu: 'Opções' };
 const TILES = [
   ['construir', '🏰', 'Construir', 'Casas, fazendas, quartel, muros e torres.'],
   ['reino', '👥', 'Povo e impostos', 'Quantas pessoas, quem trabalha onde, comida e impostos.'],
   ['exercito', '⚔️', 'Soldados', 'Contrate e melhore soldados. Eles seguem você na batalha.'],
+  ['conquistas', '🏆', 'Conquistas', 'Metas que dão ouro e experiência.'],
   ['habilidades', '⭐', 'Habilidades', 'Gaste pontos para ficar mais forte.'],
   ['missoes', '📜', 'Missões', 'Trabalhos que dão ouro, itens e experiência.'],
   ['mochila', '🎒', 'Mochila', 'Armas, armaduras e poções.'],
@@ -140,6 +143,7 @@ function desenharMapa() {
   for (const r of game.magia.ruinas) if (r.vista && !r.usada) { x.fillStyle = '#c9a8ff'; x.beginPath(); x.moveTo(r.x * k, r.y * k - 5); x.lineTo(r.x * k + 4, r.y * k + 3); x.lineTo(r.x * k - 4, r.y * k + 3); x.fill(); }
   { const p = game.porto; x.fillStyle = p.derrotado ? '#ffd24a' : '#fff'; x.strokeStyle = '#000'; x.lineWidth = 1; x.beginPath(); x.arc(p.x * k, p.y * k, 5, 0, 7); x.fill(); x.stroke(); }
   for (const r of game.reinos) { x.fillStyle = r.derrotado ? '#777' : Re.def(r.id).cor; x.strokeStyle = '#000'; x.lineWidth = 1.5; x.fillRect(r.x * k - 6, r.y * k - 6, 12, 12); x.strokeRect(r.x * k - 6, r.y * k - 6, 12, 12); x.font = 'bold 10px Georgia'; x.fillStyle = '#fff'; const w = x.measureText(r.nome).width / 2 + 3, lx = Math.min(Math.max(r.x * k, w), s - w); x.strokeText(r.nome, lx, r.y * k + 20); x.fillText(r.nome, lx, r.y * k + 20); }
+  for (const b of game.baus) { if (b.aberto || !b.revelado) continue; x.fillStyle = '#ffd24a'; x.strokeStyle = '#000'; x.lineWidth = 1; x.fillRect(b.x * k - 3, b.y * k - 3, 6, 6); x.strokeRect(b.x * k - 3, b.y * k - 3, 6, 6); }
   for (const v of game.vilas) { x.fillStyle = v.estado === 'hostil' ? '#ff4a3a' : v.estado === 'neutra' ? '#f0f0f0' : '#5ad05a'; x.beginPath(); x.arc(v.x * k, v.y * k, 3.5, 0, 7); x.fill(); x.strokeStyle = '#000'; x.lineWidth = 1; x.stroke(); }
   for (const p of game.barao.postos) { x.fillStyle = p.tomado ? '#3a6ae0' : '#d03030'; x.fillRect(p.x * k - 4, p.y * k - 4, 8, 8); x.strokeStyle = '#000'; x.lineWidth = 1; x.strokeRect(p.x * k - 4, p.y * k - 4, 8, 8); }
   for (const e of game.ents) if (e.partida && e.hp > 0) { x.fillStyle = '#ff5a3a'; x.beginPath(); x.arc(e.x * k, e.y * k, 2.5, 0, 7); x.fill(); }
@@ -348,6 +352,11 @@ function telaBarao() {
   box.appendChild(el('div', 'card', `<div class="info">${b.noticias.length ? b.noticias.slice(0, 12).map((n) => `<div>Dia ${n.dia}: ${n.txt}</div>`).join('') : '<div class="desc">Nada ainda.</div>'}</div>`));
   box.parentElement.scrollTop = rolagem;
 }
+function telaConquistas() {
+  const box = $('conquistas-conteudo'); box.innerHTML = '';
+  box.appendChild(el('div', 'card', `<div class="info"><b>${Cq.feitas(game)} de ${Cq.total} conquistas</b><div class="desc">Cada conquista dá ouro e experiência na hora.</div></div>`));
+  for (const c of Cq.LISTA) { const f = game.conq && game.conq[c.id]; box.appendChild(el('div', 'card', `<div class="info"><b>${f ? '🏆' : '🔒'} ${c.nome}</b><div class="desc">${c.desc}${c.ouro || c.xp ? ` · Prêmio: ${c.ouro ? c.ouro + ' ouro ' : ''}${c.xp ? c.xp + ' xp' : ''}` : ''}</div></div>`)); }
+}
 function telaHabilidades() {
   const box = $('habilidades-conteudo'); box.innerHTML = ''; const k = game.king; const h = Hb.hab(game);
   box.appendChild(el('div', 'card', `<div class="info"><b>Nível ${k.nivel} · ${Hb.pontosLivres(game)} ponto(s) para gastar</b><div class="desc">Cada nível que você sobe dá 1 ponto. Mate inimigos, abra baús e salve viajantes para subir.</div></div>`));
@@ -532,6 +541,7 @@ function atualizaMini() {
   for (const r of game.magia.ruinas) if (r.vista && !r.usada) { x.fillStyle = '#c9a8ff'; x.fillRect(r.x * k - 1.5, r.y * k - 1.5, 3, 3); }
   for (const p of game.barao.postos) { x.fillStyle = p.tomado ? '#4a7af0' : '#e03030'; x.fillRect(p.x * k - 2, p.y * k - 2, 4, 4); }
   for (const r of game.reinos) { x.fillStyle = r.derrotado ? '#777' : Re.def(r.id).cor; x.fillRect(r.x * k - 3, r.y * k - 3, 6, 6); }
+  for (const b of game.baus) { if (!b.aberto && b.revelado) { x.fillStyle = '#ffd24a'; x.fillRect(b.x * k - 2, b.y * k - 2, 4, 4); } }
   for (const v of game.vilas) { x.fillStyle = v.estado === 'hostil' ? '#ff4a3a' : v.estado === 'neutra' ? '#f0f0f0' : '#5ad05a'; x.fillRect(v.x * k - 1, v.y * k - 1, 3, 3); }
   x.fillStyle = '#ffd24a'; x.fillRect(game.porto.x * k - 2, game.porto.y * k - 2, 4, 4);
   for (const e of game.ents) if (e.partida && e.hp > 0) { x.fillStyle = '#ff7a4a'; x.fillRect(e.x * k - 1, e.y * k - 1, 2, 2); }
@@ -595,7 +605,7 @@ function somDoFrame(dt) {
   const h = hourOf(game); if (h >= 20 || h < 5) modo = 'noite';
   if (perigo >= 1) modo = 'batalha'; if (chefe) modo = 'chefe';
   if (game.fimDeJogo) modo = 'noite';
-  A.modoMusica(modo);
+  A.modoMusica(modo); A.chuva(!!(game.clima && game.clima.chuva));
 }
 {
   const c = A.config(); const $s = (i) => document.getElementById(i);

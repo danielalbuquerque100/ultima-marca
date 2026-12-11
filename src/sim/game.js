@@ -14,6 +14,7 @@ import * as Re from './reinos.js';
 import * as V from './vilas.js';
 import * as Vi from './vida.js';
 import * as Hb from './habilidades.js';
+import * as Cq from './conquistas.js';
 const HK = { msg: (g, t) => msg(g, t), fx: (...a) => fx(...a), xp: (g, x) => ganhaXp(g, x) };
 
 export const DIA_SEG = 240;              // 1 dia de jogo = 240 s reais (a 1x)
@@ -36,6 +37,10 @@ export const TIPOS = {
   soldado: { nome: 'Soldado de Valmont', hp: 48, dano: 10, vel: 2.7, alcance: 1.15, aggro: 8, wind: 0.5, cd: 1.2, xp: 14, r: 0.34, ouro: 6 },
   brutamontes: { nome: 'Brutamontes', hp: 120, dano: 19, vel: 2.0, alcance: 1.3, aggro: 7, wind: 0.75, cd: 1.7, xp: 32, r: 0.42, ouro: 15, cerco: 2.2, escala: 1.35 },
   // Reinos rivais
+  cultista: { nome: 'Cultista do Pântano', hp: 46, dano: 11, vel: 2.9, alcance: 1.1, aggro: 8, wind: 0.5, cd: 1.1, xp: 15, r: 0.33, ouro: 7 },
+  nomade: { nome: 'Nômade do Deserto', hp: 34, dano: 9, vel: 4.0, alcance: 1.05, aggro: 9, wind: 0.35, cd: 0.9, xp: 12, r: 0.32, ouro: 6 },
+  cacador: { nome: 'Caçador do Gelo', hp: 58, dano: 13, vel: 3.1, alcance: 1.15, aggro: 9, wind: 0.5, cd: 1.1, xp: 17, r: 0.34, ouro: 7 },
+  minerador: { nome: 'Minerador Rebelde', hp: 64, dano: 12, vel: 2.6, alcance: 1.15, aggro: 7, wind: 0.6, cd: 1.2, xp: 16, r: 0.35, ouro: 8 },
   karzano: { nome: 'Guerreiro de Karzan', hp: 40, dano: 10, vel: 3.7, alcance: 1.05, aggro: 8, wind: 0.4, cd: 1.0, xp: 13, r: 0.32, ouro: 6 },
   nordico: { nome: 'Guerreiro do Gelo', hp: 78, dano: 14, vel: 2.5, alcance: 1.2, aggro: 8, wind: 0.6, cd: 1.3, xp: 20, r: 0.36, ouro: 8 },
   morvano: { nome: 'Soldado de Morvane', hp: 52, dano: 12, vel: 3.0, alcance: 1.1, aggro: 8, wind: 0.5, cd: 1.1, xp: 16, r: 0.34, ouro: 7 },
@@ -134,7 +139,7 @@ function mover(world, o, dx, dy, raio, inimigo = false) {
 
 const ganhaOuro = (g, n) => { g.estoque.ouro = Math.min(R.capacidade(g), g.estoque.ouro + n); };
 const dirNome4 = (a, b) => { const dx = b[0] - a.x, dy = b[1] - a.y; return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'leste' : 'oeste') : (dy > 0 ? 'sul' : 'norte'); };
-const HKV = { refugio: (g, x, y) => R.dentroDoRefugio(g, x, y), dir: dirNome4, spawn: (...a) => novoInimigo(...a), msg: (...a) => msg(...a), escala: (g) => escalaDia(g), ganhaOuro, ganhaXp: (...a) => ganhaXp(...a), fx: (...a) => fx(...a), cap: (g) => R.capacidade(g), contaBaus: () => {} };
+const HKV = { som: (g, n) => som(g, n), refugio: (g, x, y) => R.dentroDoRefugio(g, x, y), dir: dirNome4, spawn: (...a) => novoInimigo(...a), msg: (...a) => msg(...a), escala: (g) => escalaDia(g), ganhaOuro, ganhaXp: (...a) => ganhaXp(...a), fx: (...a) => fx(...a), cap: (g) => R.capacidade(g), contaBaus: () => {} };
 export const som = (g, n) => { if (g.som.length < 14) g.som.push(n); };
 const fx = (g, x, y, txt, cor) => {
   g.fx.push({ x, y, txt, cor, t: 0 }); if (g.fx.length > 40) g.fx.shift();
@@ -409,9 +414,9 @@ function faunaSelvagem(g, dt) {
     const a = g.rnd() * 6.283, d = 24 + g.rnd() * 14; const x = k.x + Math.cos(a) * d, y = k.y + Math.sin(a) * d;
     if (!walkable(g.world, x, y) || (f && Math.hypot(x - f.x, y - f.y) < R.raioRefugio(g) + 6)) continue;
     const reg = regionAt(g.world, x, y).id; const gelo = reg === 'tundra_gelada' || reg === 'montanhas_nevadas';
-    const r = g.rnd(); const tipo = r < 0.4 ? 'lobo' : (dia >= 14 && r > 0.85 ? 'soldado' : 'bandido');
+    const r = g.rnd(); const REG = { pantano_cinza: 'cultista', charneca_sombria: 'cultista', salinas: 'nomade', tundra_gelada: 'cacador', montanhas_nevadas: 'cacador', colinas_ferro: 'minerador' }; const tipo = r < 0.3 ? 'lobo' : (REG[reg] && r < 0.8 ? REG[reg] : (dia >= 14 && r > 0.85 ? 'soldado' : 'bandido'));
     const n = tipo === 'lobo' ? 2 + Math.floor(g.rnd() * 2) : 1 + Math.floor(g.rnd() * 2);
-    for (let i = 0; i < n; i++) novoInimigo(g, gelo && tipo === 'bandido' ? 'nordico' : tipo, x + i * 0.8, y, { selv: true, escala: escalaDia(g) });
+    for (let i = 0; i < n; i++) novoInimigo(g, tipo, x + i * 0.8, y, { selv: true, escala: escalaDia(g) });
     break;
   }
 }
@@ -541,7 +546,7 @@ export function step(g, input, dt) {
   B.passoPartidas(g, dt, { aviso: msg, dia: dayOf });
   B.passoPostos(g, dt, { spawn: novoInimigo, tomou: tomouPosto });
   Gu.passoPorto(g, dt, { spawn: novoInimigo, msg, fala: B.falaBatalha });
-  Mi.passo(g, dt, HK); chefesIlha(g, dt); faunaSelvagem(g, dt); Vi.passoVida(g, dt, HKV); if (!g.semBarao) { Vi.passoEventos(g, dt, HKV); Vi.passoSocorro(g, HKV); }
+  Mi.passo(g, dt, HK); chefesIlha(g, dt); faunaSelvagem(g, dt); Vi.passoVida(g, dt, HKV); Cq.checa(g, HKV); if (!g.semBarao) { Vi.passoEventos(g, dt, HKV); Vi.passoSocorro(g, HKV); }
   Re.passoReinos(g, dt, { spawn: novoInimigo, msg, dia: dayOf, escala: escalaDia });
   V.passo(g, dt, { spawn: novoInimigo, msg, dia: dayOf, escala: escalaDia, xp: ganhaXp });
   M.passoMagia(g, dt, { dano: (gg, e, d) => danoNoInimigo(gg, e, d, true) });
@@ -553,7 +558,7 @@ export function step(g, input, dt) {
 }
 
 export function toSave(g) {
-  return { fim: !!g.fimDeJogo, v: 4, seed: g.seed, t: g.t, king: g.king, ents: g.ents.filter((e) => !e.cap && !e.vila), reinos: Re.serialize(g), vida: Vi.serialize(g), cavalo: g.cavalo || null, vilas: V.serialize(g), nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g), exercito: S.serialize(g), barao: B.serialize(g), magia: M.serialize(g), guerra: Gu.serialize(g), eventos: Ev.serialize(g), mi: Mi.serialize(g) };
+  return { fim: !!g.fimDeJogo, v: 4, seed: g.seed, t: g.t, king: g.king, ents: g.ents.filter((e) => !e.cap && !e.vila), reinos: Re.serialize(g), vida: Vi.serialize(g), cavalo: g.cavalo || null, conq: Cq.serialize(g), abates: g.abates || 0, salvos: g.salvos || 0, vilas: V.serialize(g), nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g), exercito: S.serialize(g), barao: B.serialize(g), magia: M.serialize(g), guerra: Gu.serialize(g), eventos: Ev.serialize(g), mi: Mi.serialize(g) };
 }
 export function fromSave(s) {
   if (!s || s.v < 4) throw new Error('save de versão antiga');   // mundo mudou de tamanho: save velho não serve
@@ -568,7 +573,7 @@ export function fromSave(s) {
   B.restaurar(g, s.barao);
   M.restaurar(g, s.magia);
   Gu.restaurar(g, s.guerra);
-  Ev.restaurar(g, s.eventos); Mi.restaurar(g, s.mi); Re.restaurar(g, s.reinos); Vi.restaurar(g, s.vida); if (s.cavalo) g.cavalo = s.cavalo;
+  Ev.restaurar(g, s.eventos); Mi.restaurar(g, s.mi); Re.restaurar(g, s.reinos); Vi.restaurar(g, s.vida); if (s.cavalo) g.cavalo = s.cavalo; Cq.restaurar(g, s.conq); g.abates = s.abates || 0; g.salvos = s.salvos || 0;
   if (!s.vida && !g.soldados.length) { const f0 = R.forte(g); S.darSoldado(g, 'milicia', f0.x + 1.8, f0.y + 4.4); S.darSoldado(g, 'milicia', f0.x + 3.4, f0.y + 4.4); msg(g, 'Dois milicianos leais se juntaram a você.'); } V.restaurar(g, s.vilas);
   return g;
 }
