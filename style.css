@@ -158,4 +158,10 @@ html, body { overscroll-behavior: none; touch-action: none; height: 100dvh; }
 @media (pointer: coarse) { #status { min-width: 0; } #mini { display: none; } }#cmd { position: absolute; left: 50%; transform: translateX(-50%); bottom: 10px; display: flex; gap: 6px; z-index: 2; }
 #cmd button { padding: 10px 12px; font-size: 13px; min-width: 62px; } #cmd button.sel { background: linear-gradient(#8a6a2c, #5a4418); border-color: var(--ouro); color: #fff4d0; }
 #cmd #cmd-rec { background: linear-gradient(#3a6a3a, #1f3f22); }
-@media (max-width: 700px) { #cmd { bottom: 6px; gap: 4px; } #cmd button { padding: 9px 6px; min-width: 50px; font-size: 12px; } }
+@media (max-width: 700px) { #cmd { bottom: 6px; gap: 4px; } #cmd button { padding: 9px 6px; min-width: 50px; font-size: 12px; } }#paleta { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; gap: 6px; overflow-x: auto; z-index: 4; padding: 6px; background: rgba(20,17,15,.88); border: 1px solid var(--ouro-esc); border-radius: 12px; touch-action: pan-x; }
+#paleta button { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 7px 10px; min-width: 108px; text-align: left; }
+#paleta button b { font-size: 13px; color: var(--ouro); } #paleta button span { font-size: 10px; opacity: .8; white-space: normal; max-width: 120px; }
+#paleta button.sel { background: linear-gradient(#8a6a2c, #5a4418); border-color: var(--ouro); } #paleta button.off { opacity: .5; } #paleta button.sair { background: linear-gradient(#3a6a3a, #1f3f22); }
+body.construindo #cmd, body.construindo #acoes, body.construindo #magias, body.construindo #joy, body.construindo #objetivo { display: none !important; }
+body.construindo #joy-zona { pointer-events: none; }
+body.construindo #colocar { bottom: 84px; }

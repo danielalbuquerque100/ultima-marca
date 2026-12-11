@@ -3,7 +3,8 @@ import { W, H, T, tileAt, REGIOES } from './world.js';
 
 export const RECURSOS = ['madeira', 'pedra', 'comida', 'ferro', 'ouro'];
 export const NOMES_REC = { madeira: 'Madeira', pedra: 'Pedra', comida: 'Comida', ferro: 'Ferro', ouro: 'Ouro', essencia: 'Essência' };
-export const RAIO_REFUGIO = 11;            // dentro disto o que você carrega é guardado e você está "em casa"
+export const RAIO_REFUGIO = 11;
+export const raioRefugio = (g) => RAIO_REFUGIO + Math.min(13, Math.floor((g.constr ? g.constr.length : 0) / 3));   // o reino cresce com as construções            // dentro disto o que você carrega é guardado e você está "em casa"
 export const CAP_BASE = 100;               // capacidade de cada recurso sem armazém
 export const CARGA_MAX = 30;               // quanto o rei carrega fora de casa
 
@@ -36,7 +37,7 @@ export function capacidade(g) {
 }
 export const cargaTotal = (g) => RECURSOS.reduce((s, r) => s + (g.carga[r] || 0), 0);
 export const forte = (g) => g.constr.find((b) => b.tipo === 'forte');
-export const dentroDoRefugio = (g, x, y) => { const f = forte(g); return !!f && Math.hypot(x - (f.x + 1.5), y - (f.y + 1.5)) <= RAIO_REFUGIO; };
+export const dentroDoRefugio = (g, x, y) => { const f = forte(g); return !!f && Math.hypot(x - (f.x + 1.5), y - (f.y + 1.5)) <= raioRefugio(g); };
 
 // ---- mapa de sólidos (não é salvo; reconstruído a partir da lista de construções) ----
 export function reconstruirSolidos(g) {
@@ -76,7 +77,7 @@ export function motivoNaoPode(g, tipo, x, y) {
     if (tx < 0 || ty < 0 || tx >= W || ty >= H) return 'Fora do mapa.';
     const t = tileAt(g.world, tx, ty);
     if (t === T.DEEP || t === T.SHALLOW || t === T.MOUNTAIN || t === T.SWAMP) return 'Terreno ruim aqui.';
-    if (Math.hypot(tx - (f.x + 1.5), ty - (f.y + 1.5)) > RAIO_REFUGIO) return 'Longe demais do forte.';
+    if (Math.hypot(tx - (f.x + 1.5), ty - (f.y + 1.5)) > raioRefugio(g)) return 'Longe demais do forte.';
     for (const b of g.constr) {
       const bc = CATALOGO[b.tipo];
       if (tx >= b.x && tx < b.x + bc.w && ty >= b.y && ty < b.y + bc.h) return 'Já tem algo aqui.';

@@ -8,7 +8,7 @@ import * as Magia from './sim/magia.js';
 import * as Gu from './sim/guerra.js';
 import { proximoObjetivo } from './sim/objetivos.js';
 import { carregarEventos, carregarFalas, carregarConteudo, carregarDicas } from './content.js';
-import { drawWorld, renderMinimap, TS } from './render/draw.js';
+import { drawWorld, renderMinimap, camera, TS } from './render/draw.js';
 import { createInput } from './ui/input.js';
 import { imgIcone } from './render/ui.js';
 import { carregarComoJogar } from './content.js';
@@ -374,41 +374,77 @@ function listaConstrucoes() {
   const bd = document.createElement('button'); bd.textContent = 'Demolir'; bd.addEventListener('click', () => iniciarColocar('palicada', 'demolir'));
   dem.appendChild(bd); box.appendChild(dem);
 }
-function iniciarColocar(tipo, modo) {
-  colocando = { tipo, modo }; fechar();
-  $('colocar').hidden = false; $('col-ok').textContent = modo === 'demolir' ? 'Demolir' : 'Colocar';
-  toast(modo === 'demolir' ? 'Fique de frente para a construção e toque em Demolir.' : 'Ande para escolher o lugar (verde = pode). Toque em Colocar.');
-}
-function sairColocar() { colocando = null; game.colocando = null; $('colocar').hidden = true; }
-function confirmarColocar() {
-  if (!colocando) return;
-  const c = game.colocando; if (!c) return;
-  if (colocando.modo === 'demolir') {
-    if (c.alvo && R.demolir(game, c.alvo.id)) toast('Construção demolida.'); else toast('Nada para demolir aqui (o forte não pode ser demolido).');
-    return;
+const MURO = (t) => { const c = R.CATALOGO[t]; return !!c && c.w === 1 && c.h === 1; };
+function montaPaleta() {
+  const box = $('paleta'); box.innerHTML = '';
+  for (const [id, c] of Object.entries(R.CATALOGO)) {
+    if (c.unico) continue;
+    const pode = R.podePagar(game, c.custo);
+    const b = el('button', (colocando && colocando.modo === 'construir' && colocando.tipo === id ? 'sel ' : '') + (pode ? '' : 'off'), `<b>${c.nome}</b><span>${R.custoTexto(c.custo) || 'grátis'}</span>`);
+    b.addEventListener('click', () => { colocando = { tipo: id, modo: 'construir', alvo: null }; game.colocando = null; montaPaleta(); atualizaModoColocar(); });
+    box.appendChild(b);
   }
+  const d = el('button', colocando && colocando.modo === 'demolir' ? 'sel' : '', '<b>Demolir</b><span>arraste sobre o que quer remover</span>');
+  d.addEventListener('click', () => { colocando = { tipo: 'palicada', modo: 'demolir', alvo: null }; montaPaleta(); atualizaModoColocar(); });
+  box.appendChild(d);
+  const s = el('button', 'sair', '<b>Pronto</b><span>sair da construção</span>'); s.addEventListener('click', sairColocar); box.appendChild(s);
+}
+function atualizaModoColocar() {
+  const arrasta = colocando && (colocando.modo === 'demolir' || MURO(colocando.tipo));
+  $('col-ok').hidden = !colocando || arrasta;
+  $('col-ok').textContent = 'Construir aqui';
+  $('colocar-txt').textContent = !colocando ? '' : colocando.modo === 'demolir' ? 'Arraste o dedo sobre o que quer demolir (devolve metade do material).' : arrasta ? `${R.CATALOGO[colocando.tipo].nome}: arraste o dedo para desenhar uma linha. Cada peça gasta material.` : 'Toque no mapa onde quer construir (verde = pode). Depois toque em Construir aqui.';
+}
+function iniciarColocar(tipo, modo) {
+  colocando = { tipo, modo, alvo: null }; fechar(); document.body.classList.add('construindo');
+  $('colocar').hidden = false; $('paleta').hidden = false; montaPaleta(); atualizaModoColocar();
+}
+function sairColocar() { colocando = null; game.colocando = null; $('colocar').hidden = true; $('paleta').hidden = true; document.body.classList.remove('construindo'); }
+function confirmarColocar() {
+  if (!colocando || colocando.modo !== 'construir') return;
+  const c = game.colocando; if (!c || !c.ok) { toast(c && c.motivo ? c.motivo : 'Toque no mapa para escolher o lugar.'); return; }
   const r = R.construir(game, colocando.tipo, c.x, c.y);
-  if (r.ok) { toast(R.CATALOGO[colocando.tipo].nome + ' construída.'); if (!R.podePagar(game, R.CATALOGO[colocando.tipo].custo)) sairColocar(); }
+  if (r.ok) { toast(R.CATALOGO[colocando.tipo].nome + ' construída.'); colocando.alvo = null; montaPaleta(); }
   else toast(r.motivo);
 }
 $('col-ok').addEventListener('click', confirmarColocar);
 $('col-cancel').addEventListener('click', sairColocar);
 
+// toque/arraste direto no mapa
+let pintando = false, tocando = false, ultTile = null;
+const tileDoToque = (e) => { const cam = camera(game, vw, vh); return { x: Math.floor((e.clientX + cam.x) / TS), y: Math.floor((e.clientY + cam.y) / TS) }; };
+function linhaDeTiles(a, b) { const out = []; let x = a.x, y = a.y; const dx = Math.abs(b.x - a.x), dy = Math.abs(b.y - a.y), sx = a.x < b.x ? 1 : -1, sy = a.y < b.y ? 1 : -1; let er = dx - dy; for (let n = 0; n < 200; n++) { out.push({ x, y }); if (x === b.x && y === b.y) break; const e2 = 2 * er; if (e2 > -dy) { er -= dy; x += sx; } if (e2 < dx) { er += dx; y += sy; } } return out; }
+function aplicaTile(t) {
+  if (colocando.modo === 'demolir') { const b = R.construcaoEm(game, t.x, t.y); if (b && b.tipo !== 'forte' && R.demolir(game, b.id)) return 1; return 0; }
+  const r = R.construir(game, colocando.tipo, t.x, t.y);
+  if (r.ok) return 1;
+  if (/Faltam/.test(r.motivo || '')) { toast(r.motivo); pintando = false; }
+  return 0;
+}
+canvas.addEventListener('pointerdown', (e) => {
+  if (!colocando) return; e.preventDefault(); tocando = true; const t = tileDoToque(e); ultTile = t;
+  if (colocando.modo === 'demolir' || MURO(colocando.tipo)) { pintando = true; aplicaTile(t); }
+  else { const c = R.CATALOGO[colocando.tipo]; colocando.alvo = { x: t.x - Math.floor(c.w / 2), y: t.y - Math.floor(c.h / 2) }; }
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (!colocando) return; const t = tileDoToque(e);
+  if (pintando && ultTile) { let n = 0; for (const p of linhaDeTiles(ultTile, t)) n += aplicaTile(p); ultTile = t; if (n) montaPaleta(); }
+  else if (tocando && colocando.modo === 'construir') { const c = R.CATALOGO[colocando.tipo]; colocando.alvo = { x: t.x - Math.floor(c.w / 2), y: t.y - Math.floor(c.h / 2) }; }
+  else if (colocando.modo === 'demolir') colocando.hover = t;
+});
+const fimToque = () => { if (pintando) montaPaleta(); pintando = false; tocando = false; };
+canvas.addEventListener('pointerup', fimToque); canvas.addEventListener('pointercancel', fimToque);
+
 function atualizaColocar() {
   if (!colocando) return;
   const k = game.king, cat = R.CATALOGO[colocando.tipo];
-  if (colocando.modo === 'demolir') {
-    const alvo = R.construcaoEm(game, Math.floor(k.x + Math.cos(k.face) * 1.2), Math.floor(k.y + Math.sin(k.face) * 1.2));
-    game.colocando = { tipo: colocando.tipo, modo: 'demolir', alvo: alvo && alvo.tipo !== 'forte' ? alvo : null, x: 0, y: 0 };
-    $('colocar-txt').textContent = game.colocando.alvo ? `Demolir: ${R.CATALOGO[game.colocando.alvo.tipo].nome}` : 'Fique de frente para uma construção.';
-    return;
-  }
-  const fx = k.x + Math.cos(k.face) * (0.9 + cat.w / 2), fy = k.y + Math.sin(k.face) * (0.9 + cat.h / 2);
-  const x = Math.round(fx - cat.w / 2), y = Math.round(fy - cat.h / 2);
+  if (colocando.modo === 'demolir' || MURO(colocando.tipo)) { game.colocando = null; return; }
+  let x, y;
+  if (colocando.alvo) { x = colocando.alvo.x; y = colocando.alvo.y; }
+  else { const fx = k.x + Math.cos(k.face) * (0.9 + cat.w / 2), fy = k.y + Math.sin(k.face) * (0.9 + cat.h / 2); x = Math.round(fx - cat.w / 2); y = Math.round(fy - cat.h / 2); }
   const motivo = R.motivoNaoPode(game, colocando.tipo, x, y);
   const falta = !R.podePagar(game, cat.custo);
-  game.colocando = { tipo: colocando.tipo, modo: 'construir', x, y, ok: !motivo && !falta };
-  $('colocar-txt').textContent = `${cat.nome} · custo: ${R.custoTexto(cat.custo)}` + (motivo ? ` · ${motivo}` : falta ? ' · faltam recursos' : '');
+  game.colocando = { tipo: colocando.tipo, modo: 'construir', x, y, ok: !motivo && !falta, motivo: motivo || (falta ? 'Faltam recursos: ' + R.custoTexto(cat.custo) : '') };
 }
 
 // ---------- dormir ----------
