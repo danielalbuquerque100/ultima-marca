@@ -184,7 +184,10 @@ function checaMarcos(g, h, dia) {
     const m = marcoAtual(g, t); if (!m) continue;
     if (!s.marcos[m.id]) {
       const idx = marcosDaTrilha(t).indexOf(m);
-      if (idx > 0 || dia >= DIA_ABRE[t]) { s.marcos[m.id] = 'aberto'; enfileira(g, { titulo: m.titulo, texto: m.carta_abertura, tipo: 'historia', quando: 'marco' }); }
+      if (idx > 0 || dia >= DIA_ABRE[t]) {
+        const fp = PRED[m.id];
+        if (fp && fp(g)) { s.marcos[m.id] = 'feito'; g.estoque.ouro = Math.min(R.capacidade(g), g.estoque.ouro + 12 * (idx + 1)); h.xp(g, 40 * (idx + 1)); continue; }   // já estava cumprido: conta em silêncio, sem aviso
+        s.marcos[m.id] = 'aberto'; enfileira(g, { titulo: m.titulo, texto: m.carta_abertura, tipo: 'historia', quando: 'marco' }); }
       continue;
     }
     const f = PRED[m.id];

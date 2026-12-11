@@ -49,10 +49,12 @@ function toast(msg) { const e = $('toast'); e.textContent = msg; e.classList.add
 
 // ---------- painel (Mapa / Construir / Como jogar / Menu) ----------
 let painelAberto = null, mapaBase = null;
-const abas = ['mapa', 'reino', 'exercito', 'guerra', 'barao', 'caminho', 'missoes', 'mochila', 'construir', 'como', 'menu'];
+const abas = ['inicio', 'mapa', 'reino', 'exercito', 'guerra', 'barao', 'caminho', 'missoes', 'mochila', 'construir', 'como', 'menu'];
 function abrir(aba) {
   painelAberto = aba; $('painel').classList.add('on');
   for (const a of abas) { $('aba-' + a).classList.toggle('sel', a === aba); $('tab-' + a).hidden = a !== aba; }
+  $('painel-titulo').textContent = TITULOS[aba] || ''; $('voltar').hidden = aba === 'inicio';
+  if (aba === 'inicio') montaInicio();
   if (aba === 'mapa') desenharMapa();
   if (aba === 'construir') listaConstrucoes();
   if (aba === 'reino') telaReino();
@@ -65,21 +67,35 @@ function abrir(aba) {
   if (aba === 'menu') $('btn-restaurar').hidden = !localStorage.getItem(SAVE_KEY + '-backup');
   if (aba === 'menu') $('menu-info').textContent = `Dia ${dayOf(game)} · semente ${game.seed} · mortes ${game.mortes}`;
 }
+const TITULOS = { inicio: 'Menu', mapa: 'Mapa', reino: 'Povo e impostos', exercito: 'Soldados', guerra: 'Guerra', barao: 'Inimigos', caminho: 'Objetivos e história', missoes: 'Missões', mochila: 'Mochila', construir: 'Construir', como: 'Ajuda', menu: 'Opções' };
+const TILES = [
+  ['construir', '🏰', 'Construir', 'Casas, fazendas, quartel, muros e torres.'],
+  ['reino', '👥', 'Povo e impostos', 'Quantas pessoas, quem trabalha onde, comida e impostos.'],
+  ['exercito', '⚔️', 'Soldados', 'Contrate e melhore soldados. Eles seguem você na batalha.'],
+  ['missoes', '📜', 'Missões', 'Trabalhos que dão ouro, itens e experiência.'],
+  ['mochila', '🎒', 'Mochila', 'Armas, armaduras e poções.'],
+  ['mapa', '🗺️', 'Mapa', 'Onde você está e onde estão os inimigos.'],
+  ['guerra', '🚩', 'Guerra', 'Leve seu exército contra o reino inimigo.'],
+  ['barao', '👑', 'Inimigos', 'O que o Barão faz e quanto poder ele tem.'],
+  ['caminho', '🧭', 'Objetivos', 'O que fazer agora e a história.'],
+  ['como', '❓', 'Ajuda', 'Como jogar, em poucas linhas.'],
+  ['menu', '⚙️', 'Opções', 'Salvar, jogo novo.'],
+];
+function montaInicio() {
+  const box = $('inicio-grade'); box.innerHTML = '';
+  for (const [id, ic, nome, desc] of TILES) { const b = el('button', '', `<span class="t-ic">${ic}</span><b>${nome}</b><span class="d">${desc}</span>`); b.addEventListener('click', () => abrir(id)); box.appendChild(b); }
+  if (document.documentElement.requestFullscreen) { const b = el('button', '', `<span class="t-ic">⛶</span><b>Tela cheia</b><span class="d">Esconde a barra do navegador.</span>`); b.addEventListener('click', () => { telaCheia(); fechar(); }); box.appendChild(b); }
+}
 function fechar() { painelAberto = null; $('painel').classList.remove('on'); }
 for (const a of abas) $('aba-' + a).addEventListener('click', () => abrir(a));
-$('btn-mapa').addEventListener('click', () => abrir('mapa'));
-$('btn-missoes').addEventListener('click', () => abrir('missoes'));
-$('btn-construir').addEventListener('click', () => abrir('construir'));
-$('btn-reino').addEventListener('click', () => abrir('reino'));
-$('btn-exercito').addEventListener('click', () => abrir('exercito'));
+$('btn-hamb').addEventListener('click', () => abrir('inicio'));
+$('voltar').addEventListener('click', () => abrir('inicio'));
 $('btn-ordem').addEventListener('click', () => { const i = (S.ORDENS.indexOf(game.ordem) + 1) % S.ORDENS.length; S.darOrdem(game, S.ORDENS[i]); toast(`Ordem: ${S.NOME_ORDEM[game.ordem]}. ${S.DESC_ORDEM[game.ordem]}`); });
-$('btn-como').addEventListener('click', () => abrir('como'));
 $('btn-vitoria-ok').addEventListener('click', () => { game.vitoria = false; game.vitoriaVista = true; });
-$('btn-menu').addEventListener('click', () => abrir('menu'));
 $('fechar').addEventListener('click', fechar);
 addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
-  if (k === 'escape') { if (colocando) sairColocar(); else painelAberto ? fechar() : abrir('menu'); }
+  if (k === 'escape') { if (colocando) sairColocar(); else painelAberto ? fechar() : abrir('inicio'); }
   if (k === 'm') painelAberto === 'mapa' ? fechar() : abrir('mapa');
   if (k === 'b') painelAberto === 'construir' ? fechar() : abrir('construir');
   if (k === 'r') painelAberto === 'reino' ? fechar() : abrir('reino');
@@ -514,3 +530,17 @@ window.__jogo = { get game() { return game; }, step, abrir, fechar, TS, R, E, no
 
 // PWA offline
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// ---------- tela cheia (só celular) ----------
+const ehToque = matchMedia('(pointer: coarse)').matches;
+function telaCheia() {
+  const d = document.documentElement;
+  try { if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen({ navigationUI: 'hide' }).then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch { /* sem trava de giro */ } }).catch(() => {}); } catch { /* sem tela cheia */ }
+}
+const standalone = matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+if (ehToque && !standalone) {
+  $('inicio-tela').hidden = false;
+  $('btn-jogar').addEventListener('click', () => { telaCheia(); $('inicio-tela').hidden = true; });
+}
+document.addEventListener('fullscreenchange', () => { $('btn-tela').hidden = !(ehToque && !standalone && !document.fullscreenElement && $('inicio-tela').hidden); });
+$('btn-tela').addEventListener('click', telaCheia);

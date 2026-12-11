@@ -25,7 +25,8 @@ export const TIPOS = {
   ironar: { nome: 'Ironar, Sentinela da Mina', hp: 380, dano: 24, vel: 1.9, alcance: 1.6, aggro: 9, wind: 0.85, cd: 1.9, xp: 210, r: 0.46, escala: 1.8, chefeIlha: 'ironar' },
   velkan: { nome: 'Velkan, o Devorado pela Cinza', hp: 320, dano: 19, vel: 3.2, alcance: 1.4, aggro: 11, wind: 0.45, cd: 1.0, xp: 230, r: 0.4, escala: 1.5, chefeIlha: 'velkan' },
   alvar: { nome: 'Alvar, o Capitão Afogado', hp: 300, dano: 21, vel: 3.3, alcance: 1.5, aggro: 10, wind: 0.5, cd: 1.15, xp: 230, r: 0.4, escala: 1.5, chefeIlha: 'alvar' },
-  // Tropas do Barão  saqueador: { nome: 'Saqueador', hp: 22, dano: 7, vel: 3.5, alcance: 1.0, aggro: 7, wind: 0.35, cd: 1.0, xp: 8, r: 0.32, ouro: 4, rouba: true },
+  // Tropas do Barão
+  saqueador: { nome: 'Saqueador', hp: 22, dano: 7, vel: 3.5, alcance: 1.0, aggro: 7, wind: 0.35, cd: 1.0, xp: 8, r: 0.32, ouro: 4, rouba: true },
   barao: { nome: 'Barão Gaerik de Valmont', hp: 420, dano: 20, vel: 2.9, alcance: 1.4, aggro: 14, wind: 0.55, cd: 1.1, xp: 250, r: 0.4, ouro: 0, escala: 1.4, chefe: true },
   soldado: { nome: 'Soldado de Valmont', hp: 48, dano: 10, vel: 2.7, alcance: 1.15, aggro: 8, wind: 0.5, cd: 1.2, xp: 14, r: 0.34, ouro: 6 },
   brutamontes: { nome: 'Brutamontes', hp: 120, dano: 19, vel: 2.0, alcance: 1.3, aggro: 7, wind: 0.75, cd: 1.7, xp: 32, r: 0.42, ouro: 15, cerco: 2.2, escala: 1.35 },
@@ -158,7 +159,7 @@ export function morrer(g) {
 function danoNoInimigo(g, e, dano, porRei) {
   const tp = TIPOS[e.tipo];
   if (e.hp <= 0) return;
-  e.hp -= dano; e.flash = 0.12;
+  e.hp -= dano; e.flash = 0.12; if (porRei) e.furia = 14;       // quem apanha persegue sem limite
   fx(g, e.x, e.y - 0.8, String(dano), '#ffffff');
   if (e.hp <= 0) {
     Gu.aoMorrer(g, e, { msg }); if (tp.chefe) B.carta(g, 'derrota_barao', dayOf(g), true);
@@ -244,9 +245,12 @@ function passoInimigo(g, e, dt) {
     return;
   }
   // alvo: o rei ou um soldado, o que estiver mais perto dentro do alcance de visão
-  let al = k.hp > 0 && Math.hypot(k.x - e.x, k.y - e.y) <= tp.aggro ? { x: k.x, y: k.y, s: null, d: Math.hypot(k.x - e.x, k.y - e.y) } : null;
-  for (const s of g.soldados) { const sd = Math.hypot(s.x - e.x, s.y - e.y); if (s.hp > 0 && sd <= tp.aggro && (!al || sd < al.d - 0.5)) al = { x: s.x, y: s.y, s, d: sd }; }
-  if (e.ancora && Math.hypot(e.x - e.ancora.x, e.y - e.ancora.y) > 14) al = null;   // guarnição não persegue longe do posto
+  if (e.furia > 0) e.furia -= dt;
+  if (tp.chefeIlha && e.cd <= 0 && !e.wind) { const dd = Math.hypot(k.x - e.x, k.y - e.y); if (e.dashT > 0) { e.dashT -= dt; const a = Math.atan2(k.y - e.y, k.x - e.x); mover(w, e, Math.cos(a) * tp.vel * 3.2 * dt, Math.sin(a) * tp.vel * 3.2 * dt, tp.r, true); e.face = a; return; } if (dd > tp.alcance + 1.2 && dd < 9 && k.hp > 0 && (e.dashCd = (e.dashCd || 0) - dt) <= 0) { e.dashT = 0.45; e.dashCd = 4 + g.rnd() * 2; return; } }
+  const aggro = e.furia > 0 ? tp.aggro * 2.5 : tp.aggro;
+  let al = k.hp > 0 && Math.hypot(k.x - e.x, k.y - e.y) <= aggro ? { x: k.x, y: k.y, s: null, d: Math.hypot(k.x - e.x, k.y - e.y) } : null;
+  for (const s of g.soldados) { const sd = Math.hypot(s.x - e.x, s.y - e.y); if (s.hp > 0 && sd <= aggro && (!al || sd < al.d - 0.5)) al = { x: s.x, y: s.y, s, d: sd }; }
+  if (e.ancora && !(e.furia > 0) && Math.hypot(e.x - e.ancora.x, e.y - e.ancora.y) > (tp.chefeIlha ? 40 : 14)) al = null;   // guarnição não persegue longe do posto
   const dx = (al ? al.x : k.x) - e.x, dy = (al ? al.y : k.y) - e.y, d = Math.hypot(dx, dy) || 0.001;
   if (e.cd > 0) e.cd -= dt;
   if (e.wind > 0) {

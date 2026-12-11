@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#14110f">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Última Marca</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -24,15 +26,7 @@
       <div id="st-nivel">Nível 1</div>
       <div id="st-rec"></div>
     </div>
-    <div id="topo-btns">
-      <button id="btn-reino">Reino</button>
-      <button id="btn-exercito">Exército</button>
-      <button id="btn-construir">Construir</button>
-      <button id="btn-missoes">Missões</button>
-    <button id="btn-mapa">Mapa</button>
-      <button id="btn-como">Como jogar</button>
-      <button id="btn-menu">Menu</button>
-    </div>
+    <button id="btn-hamb" aria-label="Menu">&#9776;</button>
   </div>
 
   <canvas id="mini" width="150" height="150" title="Mapa (M)"></canvas>
@@ -48,6 +42,7 @@
   </div>
 
   <div id="magias" hidden></div>
+  <div id="joy-zona"></div>
   <div id="joy"><div id="joy-knob"></div></div>
   <div id="acoes">
     <button id="btn-ordem" hidden>Seguir</button>
@@ -59,6 +54,8 @@
 </div>
 
 <div id="toast"></div>
+<div id="inicio-tela" hidden><div id="inicio-caixa"><h1>Última Marca</h1><p>Toque na tela para jogar em <b>tela cheia</b>.<br><span class="mini">No iPhone: Compartilhar &rarr; Adicionar à Tela de Início, para abrir sem barra.</span></p><button id="btn-jogar" class="grande">Jogar</button></div></div>
+<button id="btn-tela" hidden aria-label="Tela cheia">&#9974;</button>
 
 <div id="sono" hidden><div>Zzz… o tempo passa.</div><button id="btn-acordar">Acordar</button></div>
 <div id="evento" hidden><div id="evento-caixa"><h2 id="ev-titulo"></h2><p id="ev-texto"></p><div id="ev-escolhas"></div><p id="ev-resultado" hidden></p><button id="ev-ok" class="grande" hidden>Continuar</button></div></div>
@@ -67,7 +64,9 @@
 
 <div id="painel">
   <div id="painel-caixa">
+    <div id="painel-topo"><button id="voltar" aria-label="Voltar ao menu">&larr; Menu</button><b id="painel-titulo"></b><button id="fechar" aria-label="Fechar">&#10005;</button></div>
     <div id="abas">
+      <button id="aba-inicio">Menu</button>
       <button id="aba-mapa">Mapa</button>
       <button id="aba-reino">Reino</button>
       <button id="aba-exercito">Exército</button>
@@ -79,8 +78,8 @@
       <button id="aba-construir">Construir</button>
       <button id="aba-como">Como jogar</button>
       <button id="aba-menu">Menu</button>
-      <button id="fechar" aria-label="Fechar">✕</button>
     </div>
+    <div id="tab-inicio" hidden><div id="inicio-grade"></div></div>
     <div id="tab-mapa" hidden><canvas id="mapa-canvas"></canvas></div>
     <div id="tab-reino" hidden><div id="reino-conteudo"></div></div>
     <div id="tab-guerra" hidden><div id="guerra-conteudo"></div></div>

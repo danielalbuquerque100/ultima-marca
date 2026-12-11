@@ -18,21 +18,24 @@ export function createInput() {
   addEventListener('keyup', (e) => { const k = e.key.toLowerCase(); keys.delete(k); if (k === 'e') coletarTecla = false; });
   addEventListener('blur', () => { keys.clear(); coletarTecla = false; });
 
-  const base = document.getElementById('joy'), knob = document.getElementById('joy-knob');
-  let pid = null;
+  // joystick flutuante: a base aparece onde o dedo encosta, em qualquer ponto da metade esquerda da tela
+  const base = document.getElementById('joy'), knob = document.getElementById('joy-knob'), zona = document.getElementById('joy-zona');
+  let pid = null, ox = 0, oy = 0; const MAX = 60;
   function mover(e) {
-    const r = base.getBoundingClientRect();
-    const cx = r.left + r.width / 2, cy = r.top + r.height / 2, max = r.width / 2;
-    let dx = e.clientX - cx, dy = e.clientY - cy; const l = Math.hypot(dx, dy);
-    if (l > max) { dx = dx / l * max; dy = dy / l * max; }
-    joy.x = dx / max; joy.y = dy / max;
+    let dx = e.clientX - ox, dy = e.clientY - oy; const l = Math.hypot(dx, dy);
+    if (l > MAX) { dx = dx / l * MAX; dy = dy / l * MAX; }
+    joy.x = dx / MAX; joy.y = dy / MAX;
     knob.style.transform = `translate(${dx}px,${dy}px)`;
   }
-  base.addEventListener('pointerdown', (e) => { pid = e.pointerId; base.setPointerCapture(pid); mover(e); e.preventDefault(); });
-  base.addEventListener('pointermove', (e) => { if (e.pointerId === pid) mover(e); });
-  const solta = (e) => { if (e.pointerId !== pid) return; pid = null; joy.x = joy.y = 0; knob.style.transform = ''; };
-  base.addEventListener('pointerup', solta); base.addEventListener('pointercancel', solta);
-
+  zona.addEventListener('pointerdown', (e) => {
+    if (pid !== null) return; pid = e.pointerId; try { zona.setPointerCapture(pid); } catch { /* sem captura */ } e.preventDefault();
+    ox = e.clientX; oy = e.clientY;
+    base.style.left = (ox - base.offsetWidth / 2) + 'px'; base.style.top = (oy - base.offsetHeight / 2) + 'px'; base.style.bottom = 'auto'; base.classList.add('ativo');
+    mover(e);
+  });
+  zona.addEventListener('pointermove', (e) => { if (e.pointerId === pid) mover(e); });
+  const solta = (e) => { if (e.pointerId !== pid) return; pid = null; joy.x = joy.y = 0; knob.style.transform = ''; base.classList.remove('ativo'); base.style.left = ''; base.style.top = ''; base.style.bottom = ''; };
+  zona.addEventListener('pointerup', solta); zona.addEventListener('pointercancel', solta);
   const botao = (id, down, up) => {
     const b = document.getElementById(id);
     b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); down(); b.classList.add('on'); });
