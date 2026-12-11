@@ -1,12 +1,12 @@
 // Desenho do mundo no canvas (só leitura do estado). Usa o atlas de pixel art de art.js.
 import { T, W, H } from '../sim/world.js';
 import { hash2 } from '../sim/rng.js';
-import { noite } from '../sim/game.js';
-import { buildAtlas, buildKing, buildTrees, PX, ESCALA } from './art.js';
+import { noite, TIPOS } from '../sim/game.js';
+import { buildAtlas, buildKing, buildTrees, buildMobs, PX, ESCALA } from './art.js';
 
 export const TS = PX * ESCALA;     // 32 px na tela
 const COR_MINI = ['#1c3f5c', '#2f7090', '#d6c48c', '#5f8c3b', '#2f6330', '#8f9a54', '#7a7a86', '#4a5a38', '#9c7d52'];
-let atlas = null, rei = null, treeSprites = null;
+let atlas = null, rei = null, treeSprites = null, mobs = null;
 
 export function camera(g, vw, vh) {
   const cx = g.king.x * TS - vw / 2, cy = g.king.y * TS - vh / 2;
@@ -16,9 +16,9 @@ export function camera(g, vw, vh) {
 let passo = 0, ultX = null, ultY = null;
 
 export function drawWorld(ctx, g, vw, vh, tempo) {
-  if (!atlas) { atlas = buildAtlas(); rei = buildKing(); treeSprites = buildTrees(); }
+  if (!atlas) { atlas = buildAtlas(); rei = buildKing(); treeSprites = buildTrees(); mobs = buildMobs(); }
   ctx.imageSmoothingEnabled = false;
-  const cam = camera(g, vw, vh);
+  const cam = camera(g, vw, vh); cam.vw = vw; cam.vh = vh;
   ctx.fillStyle = COR_MINI[0]; ctx.fillRect(0, 0, vw, vh);
   const x0 = Math.max(0, Math.floor(cam.x / TS)), y0 = Math.max(0, Math.floor(cam.y / TS));
   const x1 = Math.min(W - 1, Math.floor((cam.x + vw) / TS)), y1 = Math.min(H - 1, Math.floor((cam.y + vh) / TS));
@@ -49,10 +49,13 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
     ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(Math.round(a.x - cam.x - 10), Math.round(a.y - cam.y + 8), 20, 5);
     ctx.drawImage(treeSprites[a.s], Math.round(a.x - cam.x - TS / 2), Math.round(a.y - cam.y - TS + 4), TS, TS * 18 / 16);
   };
-  let i = 0;
-  for (; i < arvores.length && arvores[i].y <= kyPx; i++) desenhaArvore(arvores[i]);
-  drawKing(ctx, g, cam);
-  for (; i < arvores.length; i++) desenhaArvore(arvores[i]);
+  // objetos que se ordenam por profundidade (y): árvores, inimigos e o rei
+  const itens = arvores.map((a) => ({ y: a.y, f: () => desenhaArvore(a) }));
+  for (const e of g.ents) itens.push({ y: e.y * TS, f: () => drawMob(ctx, e, cam, tempo) });
+  itens.push({ y: kyPx, f: () => drawKing(ctx, g, cam) });
+  itens.sort((a, b) => a.y - b.y);
+  for (const it of itens) it.f();
+  drawFx(ctx, g, cam);
   const n = noite(g);
   if (n > 0) { ctx.fillStyle = `rgba(8,12,38,${(n * 0.55).toFixed(3)})`; ctx.fillRect(0, 0, vw, vh); }
   return cam;
@@ -79,6 +82,37 @@ function drawKing(ctx, g, cam) {
   ctx.drawImage(spr, -12, -14 + bob * ESCALA, 12 * ESCALA, 17 * ESCALA);
   ctx.restore();
   if (vista !== 'cima') espada(ctx, g, px, py);
+}
+
+function drawMob(ctx, e, cam, tempo) {
+  const px = Math.round(e.x * TS - cam.x), py = Math.round(e.y * TS - cam.y);
+  if (px < -40 || py < -40 || px > cam.vw + 40 || py > cam.vh + 40) return;
+  const s = mobs[e.tipo], tp = TIPOS[e.tipo];
+  const w = s.w * ESCALA, h = s.h * ESCALA;
+  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(px, py + 6, w * 0.4, 4, 0, 0, 7); ctx.fill();
+  const espelha = Math.cos(e.face) < 0;
+  const bob = e.wind > 0 ? 0 : Math.abs(Math.sin(tempo * 9 + e.id)) * -2;
+  ctx.save(); ctx.translate(px, py + 4 + bob);
+  if (espelha) ctx.scale(-1, 1);
+  if (e.wind > 0) ctx.translate(Math.sin(tempo * 60) * 1.2, 0); // treme antes de golpear
+  ctx.drawImage(e.flash > 0 ? s.f : s.n, -w / 2, -h, w, h);
+  ctx.restore();
+  if (e.wind > 0) { ctx.fillStyle = '#ff3b2f'; ctx.fillRect(px - 2, py - h - 14, 4, 9); ctx.fillRect(px - 2, py - h - 3, 4, 3); } // "!"
+  if (e.hp < tp.hp) { // barra de vida só depois de ferido
+    ctx.fillStyle = '#000'; ctx.fillRect(px - 14, py - h - 6 + 14, 28, 5);
+    ctx.fillStyle = '#c33'; ctx.fillRect(px - 13, py - h - 5 + 14, 26 * Math.max(0, e.hp / tp.hp), 3);
+  }
+}
+
+function drawFx(ctx, g, cam) {
+  ctx.font = 'bold 15px Georgia'; ctx.textAlign = 'center';
+  for (const f of g.fx) {
+    const px = f.x * TS - cam.x, py = f.y * TS - cam.y - f.t * 38;
+    ctx.globalAlpha = Math.max(0, 1 - f.t / 0.9);
+    ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(f.txt, px, py);
+    ctx.fillStyle = f.cor; ctx.fillText(f.txt, px, py);
+  }
+  ctx.globalAlpha = 1;
 }
 
 function espada(ctx, g, px, py) {

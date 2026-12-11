@@ -9,7 +9,8 @@ canvas#game { position: fixed; inset: 0; display: block; }
 #st-regiao { color: #d9b866; font-style: italic; }
 .barra { height: 7px; background: #000; border-radius: 4px; margin-top: 4px; overflow: hidden; }
 .barra i { display: block; height: 100%; }
-.barra.hp i { background: #c03030; } .barra.fo i { background: #d9b030; }
+.barra.hp i { background: #c03030; } .barra.fo i { background: #d9b030; } .barra.xp { height: 4px; } .barra.xp i { background: #4f9fe0; }
+#st-nivel { font-size: 11px; opacity: .8; margin-top: 3px; }
 #topo-btns { display: flex; gap: 6px; }
 button { font-family: inherit; color: #efe6d2; background: rgba(40,32,24,.9); border: 1px solid #7a6540; border-radius: 8px; padding: 9px 12px; font-size: 14px; cursor: pointer; }
 button:active, button.on { background: #6b5530; }

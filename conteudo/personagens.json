@@ -1,0 +1,714 @@
+{
+  "personagens": [
+    {
+      "id": "barao_gaerik",
+      "nome": "Gaerik de Valmont",
+      "titulo": "O Senhor de Ferro",
+      "faccao": "barao",
+      "regiao": "feudo_valmont",
+      "papel": "inimigo_principal",
+      "descricao": "Um senhor feudal que transformou suas terras em uma potência militar. Acredita que Aldermar só sobreviverá sob uma única coroa. Considera o jovem rei da Marca um obstáculo à sobrevivência da ilha.",
+      "personalidade": "Calculista, disciplinado e cruel quando considera necessário.",
+      "segredo": "Seus celeiros estão quase vazios, e ele teme que seus próprios soldados se voltem contra ele.",
+      "falas": {
+        "primeiro_encontro": [
+          "Uma coroa não faz de ti um rei.",
+          "Entrega tuas terras e teu povo terá comida."
+        ],
+        "amistoso": [
+          "Aldermar precisa de ordem, não de sonhos.",
+          "Talvez ainda exista um lugar para ti sob meu governo."
+        ],
+        "hostil": [
+          "Cada aldeia que conquisto é uma boca a menos sob tua responsabilidade.",
+          "Quando o inverno chegar, compreenderás minhas escolhas.",
+          "Não confundas minha paciência com fraqueza."
+        ],
+        "vitoria": [
+          "Tua coragem jamais compensou tua ignorância.",
+          "Enterrem os mortos e tomem os celeiros."
+        ],
+        "derrota": [
+          "Então carrega tu o peso desta ilha.",
+          "Acende o farol e descobre o que existe além da Névoa.",
+          "Espero que sejas um rei melhor do que eu."
+        ]
+      }
+    },
+    {
+      "id": "conselheiro_aldric",
+      "nome": "Aldric",
+      "titulo": "Marechal da Marca",
+      "faccao": "reino",
+      "regiao": "marca",
+      "papel": "conselheiro",
+      "descricao": "Um veterano de muitas batalhas que jurou proteger a coroa. Conhece o preço da guerra e treina pessoalmente os primeiros soldados do reino.",
+      "personalidade": "Leal, severo e disposto a contrariar o rei.",
+      "segredo": "Abandonou o exército de Valmont após receber uma ordem para executar camponeses.",
+      "falas": {
+        "primeiro_encontro": [
+          "Temos poucos homens e muralhas de madeira.",
+          "Mas ainda temos algo pelo qual lutar."
+        ],
+        "amistoso": [
+          "Treine ao lado dos soldados, majestade.",
+          "Homens seguem reis que conhecem o peso de uma espada.",
+          "Uma retirada inteligente vale mais que uma morte gloriosa."
+        ],
+        "hostil": [
+          "Não confundirei lealdade com obediência cega.",
+          "Se continuar assim, enterrará todos os nossos homens."
+        ],
+        "vitoria": [
+          "Conte os sobreviventes antes de celebrar.",
+          "Hoje conquistamos mais do que terras."
+        ],
+        "derrota": [
+          "Enquanto respirarmos, podemos reconstruir.",
+          "Reúna os sobreviventes e abandone o que não podemos defender."
+        ]
+      }
+    },
+    {
+      "id": "conselheira_helena",
+      "nome": "Helena",
+      "titulo": "Intendente da Coroa",
+      "faccao": "reino",
+      "regiao": "marca",
+      "papel": "conselheiro",
+      "descricao": "Responsável pelos estoques, trabalhadores e registros da Marca. Entende que um reino pode morrer de fome muito antes de perder uma batalha.",
+      "personalidade": "Pragmática, organizada e inflexível diante do desperdício.",
+      "segredo": "Mantém uma pequena reserva pessoal para alimentar crianças caso os celeiros reais sejam destruídos.",
+      "falas": {
+        "primeiro_encontro": [
+          "Uma vila, um forte e recursos insuficientes.",
+          "Precisaremos trabalhar antes de sonhar com conquistas."
+        ],
+        "amistoso": [
+          "Reserve comida antes de recrutar mais soldados.",
+          "O inverno não respeita coroas.",
+          "Um trabalhador vivo vale mais que uma muralha vazia."
+        ],
+        "hostil": [
+          "Não posso alimentar promessas.",
+          "Se desperdiçar nossas reservas, terá de explicar isso às famílias."
+        ],
+        "vitoria": [
+          "Agora podemos alimentar mais pessoas.",
+          "Não desperdice o que conquistamos."
+        ],
+        "derrota": [
+          "Perdemos recursos que levaram meses para reunir.",
+          "Precisamos reduzir o consumo imediatamente."
+        ]
+      }
+    },
+    {
+      "id": "madre_seraphine",
+      "nome": "Seraphine",
+      "titulo": "Superiora da Irmandade da Cinza",
+      "faccao": "irmandade",
+      "regiao": "monte_mosteiro",
+      "papel": "mentor",
+      "descricao": "Guardiã dos antigos ensinamentos sobre a essência. Lidera os monges que vigiam os limites entre o poder e a corrupção. Recusa ensinar magia a quem busca apenas dominar os outros.",
+      "personalidade": "Serena, enigmática e implacável com aprendizes irresponsáveis.",
+      "segredo": "Utilizou magia proibida para salvar o mosteiro e carrega uma corrupção que avança lentamente.",
+      "falas": {
+        "primeiro_encontro": [
+          "A essência reconhece tua presença.",
+          "Isso não significa que estejas preparado."
+        ],
+        "amistoso": [
+          "Domina primeiro tua vontade.",
+          "Todo poder exige que algo seja entregue.",
+          "A corrupção começa quando esquecemos o preço."
+        ],
+        "hostil": [
+          "Não permitirei que profanes nossos ensinamentos.",
+          "Teu desejo por poder já começa a consumir-te."
+        ],
+        "vitoria": [
+          "Superaste uma prova, não teus limites.",
+          "Descansa antes de tocar novamente a essência."
+        ],
+        "derrota": [
+          "Até os mais fortes podem ser consumidos.",
+          "Aprende com minha queda, não com meus erros."
+        ]
+      }
+    },
+    {
+      "id": "bruxa_morana",
+      "nome": "Morana",
+      "titulo": "A Bruxa das Águas Mortas",
+      "faccao": "cla_pantano",
+      "regiao": "pantano_cinza",
+      "papel": "mentor",
+      "descricao": "Uma curandeira exilada que vive entre raízes, ossos e águas escuras. Conhece formas de manipular a essência que a Irmandade considera perigosas.",
+      "personalidade": "Sarcástica, desconfiada e curiosamente compassiva.",
+      "segredo": "Foi discípula de Seraphine antes de ser expulsa por tentar reverter a corrupção de um monge.",
+      "falas": {
+        "primeiro_encontro": [
+          "Outro rei procurando milagres.",
+          "Trouxeste algo além de arrogância?"
+        ],
+        "amistoso": [
+          "Os monges escondem aquilo que temem.",
+          "Posso ensinar-te, mas não posso salvar-te de ti mesmo.",
+          "Nunca recolhas essência sem conhecer sua origem."
+        ],
+        "hostil": [
+          "O pântano já engoliu homens melhores.",
+          "Continua, e descobrirás por que vivo sozinha."
+        ],
+        "vitoria": [
+          "Sobreviveste ao que deveria ter-te matado.",
+          "Agora observa o preço que pagaste."
+        ],
+        "derrota": [
+          "A terra finalmente cobra sua dívida.",
+          "Não repitas os erros que me trouxeram até aqui."
+        ]
+      }
+    },
+    {
+      "id": "capitao_roderick",
+      "nome": "Roderick",
+      "titulo": "Capitão dos Corvos",
+      "faccao": "corvos",
+      "regiao": "floresta_corvina",
+      "papel": "aliado",
+      "descricao": "Comanda uma companhia de desertores, mercenários e antigos criminosos. Vende seus serviços, mas exige que seus homens sejam tratados com respeito.",
+      "personalidade": "Oportunista, corajoso e fiel aos acordos que considera justos.",
+      "segredo": "Recusou uma oferta de Valmont para assassinar o rei da Marca porque não recebeu garantias para seus homens.",
+      "falas": {
+        "primeiro_encontro": [
+          "Não somos heróis, majestade.",
+          "Mas sabemos vencer batalhas."
+        ],
+        "amistoso": [
+          "Pague meus homens e terá nossas espadas.",
+          "Conhecemos caminhos que Valmont jamais encontrou.",
+          "Prefiro servir um rei pobre a um senhor desonesto."
+        ],
+        "hostil": [
+          "Ninguém quebra um acordo com os Corvos.",
+          "A floresta esconderá nossos homens, não os teus."
+        ],
+        "vitoria": [
+          "Os Corvos sempre encontram uma saída.",
+          "Agora acertemos nossa parte do pagamento."
+        ],
+        "derrota": [
+          "Meus homens não precisam morrer comigo.",
+          "Poupe-os e minha espada será tua."
+        ]
+      }
+    },
+    {
+      "id": "mestre_borislav",
+      "nome": "Borislav",
+      "titulo": "Mestre das Colinas",
+      "faccao": "mineiros",
+      "regiao": "colinas_ferro",
+      "papel": "aliado",
+      "descricao": "Representante das famílias que trabalham nas minas de ferro. Organizou os mineiros para resistir às cobranças abusivas de Valmont.",
+      "personalidade": "Teimoso, trabalhador e profundamente protetor de sua comunidade.",
+      "segredo": "Conhece uma rica jazida de ferro que permanece escondida dos cobradores do Barão.",
+      "falas": {
+        "primeiro_encontro": [
+          "Se veio buscar ferro, terá de merecê-lo.",
+          "Estamos cansados de senhores que apenas exigem."
+        ],
+        "amistoso": [
+          "Proteja nossas famílias e manteremos suas forjas acesas.",
+          "A montanha recompensa homens pacientes."
+        ],
+        "hostil": [
+          "Não trocaremos um tirano por outro.",
+          "Fecharemos as minas antes de trabalhar para ti."
+        ],
+        "vitoria": [
+          "Finalmente trabalharemos sem correntes.",
+          "O ferro das Colinas honrará nosso acordo."
+        ],
+        "derrota": [
+          "Levaram nossas ferramentas e nossa esperança.",
+          "Mas ainda conhecemos os segredos da montanha."
+        ]
+      }
+    },
+    {
+      "id": "mercador_tobias",
+      "nome": "Tobias",
+      "titulo": "Mercador das Estradas",
+      "faccao": "neutro",
+      "regiao": "vale_dourado",
+      "papel": "mercador",
+      "descricao": "Viaja entre aldeias carregando mercadorias e notícias. Conhece as mudanças de preço, as rotas perigosas e os rumores de quase toda Aldermar.",
+      "personalidade": "Observador, cauteloso e habilidoso em negociações.",
+      "segredo": "Esconde mapas antigos que mostram uma rota comercial entre Aldermar e o continente.",
+      "falas": {
+        "primeiro_encontro": [
+          "Ouro compra mercadorias, majestade.",
+          "Mas informação pode salvar um reino."
+        ],
+        "amistoso": [
+          "Trouxe produtos que dificilmente encontrará por aqui.",
+          "As estradas estão perigosas ultimamente.",
+          "Há rumores de movimentação no nordeste."
+        ],
+        "hostil": [
+          "Não negocio com quem ameaça minha vida.",
+          "Outros mercadores saberão como fui recebido."
+        ],
+        "vitoria": [
+          "Estradas seguras significam negócios melhores.",
+          "Talvez Aldermar volte a prosperar."
+        ],
+        "derrota": [
+          "Perdi quase toda minha mercadoria.",
+          "Precisarei começar novamente."
+        ]
+      }
+    },
+    {
+      "id": "espiao_cinza",
+      "nome": "Edwin",
+      "titulo": "O Escrivão Errante",
+      "faccao": "barao",
+      "regiao": "marca",
+      "papel": "espiao",
+      "descricao": "Um viajante instruído que oferece ajuda com registros e inventários. Sua aparência humilde esconde uma habilidade incomum para obter informações.",
+      "personalidade": "Educado, discreto e extremamente paciente.",
+      "segredo": "Envia informações sobre as defesas e os estoques da Marca a Gaerik, que mantém sua família sob vigilância.",
+      "falas": {
+        "primeiro_encontro": [
+          "Se precisar de alguém que saiba escrever, estou disponível.",
+          "Peço apenas alimento e um lugar para dormir."
+        ],
+        "amistoso": [
+          "Quantos homens protegem o forte atualmente?",
+          "Posso organizar os registros dos celeiros.",
+          "É admirável o que está construindo aqui."
+        ],
+        "hostil": [
+          "Não sabes o que está em jogo.",
+          "Minha família morrerá se eu falhar."
+        ],
+        "vitoria": [
+          "O Barão sempre soube onde procurar.",
+          "Lamento que tenha confiado tanto em mim."
+        ],
+        "derrota": [
+          "Posso revelar os planos que conheço.",
+          "Peço apenas que não condene minha família."
+        ]
+      }
+    },
+    {
+      "id": "chefe_ulfgar",
+      "nome": "Ulfgar",
+      "titulo": "O Urso Corvino",
+      "faccao": "neutro",
+      "regiao": "floresta_corvina",
+      "papel": "chefe_opcional",
+      "descricao": "Um guerreiro gigantesco que abandonou a civilização após perder sua família. Protege as ruínas druídicas e ataca qualquer um que tente profaná-las.",
+      "personalidade": "Territorial, brutal e guiado por um antigo código de honra.",
+      "segredo": "As ruínas guardam os túmulos de seus filhos, mortos durante uma incursão de Valmont.",
+      "falas": {
+        "primeiro_encontro": [
+          "Volta pelo caminho que vieste.",
+          "Estas pedras não pertencem aos vivos."
+        ],
+        "amistoso": [
+          "Poucos respeitam os mortos.",
+          "Talvez possas caminhar por esta floresta."
+        ],
+        "hostil": [
+          "Já enterrei pessoas demais.",
+          "Se desejas lutar, a terra receberá mais um corpo."
+        ],
+        "vitoria": [
+          "Mais uma espada inútil.",
+          "Leva teus feridos e nunca retornes."
+        ],
+        "derrota": [
+          "Há muito tempo ninguém me fazia ajoelhar.",
+          "Promete que deixarás meus filhos descansarem."
+        ]
+      }
+    },
+    {
+      "id": "chefe_ironar",
+      "nome": "Ironar",
+      "titulo": "O Sentinela da Mina Profunda",
+      "faccao": "neutro",
+      "regiao": "colinas_ferro",
+      "papel": "chefe_opcional",
+      "descricao": "Uma criatura antiga formada por pedra, ferro e essência corrompida. Despertou quando os mineiros romperam uma câmara selada sob a montanha.",
+      "personalidade": "Implacável e preso ao dever de proteger a câmara.",
+      "segredo": "Seu núcleo contém o último fragmento consciente de um antigo guardião humano.",
+      "falas": {
+        "primeiro_encontro": [
+          "O selo foi rompido.",
+          "Nenhum intruso deve passar."
+        ],
+        "amistoso": [
+          "Reconheço a marca dos guardiões.",
+          "Aproxime-se sem profanar."
+        ],
+        "hostil": [
+          "A ordem permanece.",
+          "Toda ameaça será destruída."
+        ],
+        "vitoria": [
+          "Intrusão encerrada.",
+          "A câmara permanece protegida."
+        ],
+        "derrota": [
+          "Meu dever finalmente termina.",
+          "Não desperte aquilo que mantive adormecido."
+        ]
+      }
+    },
+    {
+      "id": "chefe_velkan",
+      "nome": "Velkan",
+      "titulo": "O Devorado pela Cinza",
+      "faccao": "irmandade",
+      "regiao": "pantano_cinza",
+      "papel": "chefe_opcional",
+      "descricao": "Um antigo mestre da Irmandade que absorveu essência além de seus limites. Seu corpo foi deformado pela corrupção, e sua consciência desaparece aos poucos.",
+      "personalidade": "Instável, atormentado e obcecado pela própria sobrevivência.",
+      "segredo": "Ainda mantém momentos de lucidez nos quais deseja que alguém encerre seu sofrimento.",
+      "falas": {
+        "primeiro_encontro": [
+          "Consigo ouvir tua essência.",
+          "Afasta-te enquanto ainda posso pedir."
+        ],
+        "amistoso": [
+          "Eu já fui como tu.",
+          "Não deixes que o poder silencie tua consciência."
+        ],
+        "hostil": [
+          "A fome não termina!",
+          "Preciso de mais!",
+          "Não consigo controlar minhas mãos!"
+        ],
+        "vitoria": [
+          "Mais uma chama dentro de mim.",
+          "E ainda sinto fome."
+        ],
+        "derrota": [
+          "Finalmente consigo ouvir o silêncio.",
+          "Diz a Seraphine que tentei resistir."
+        ]
+      }
+    },
+    {
+      "id": "chefe_alvar",
+      "nome": "Alvar",
+      "titulo": "O Capitão Afogado",
+      "faccao": "neutro",
+      "regiao": "costa_naufragos",
+      "papel": "chefe_opcional",
+      "descricao": "Um antigo capitão que retornou sozinho de uma expedição através da Névoa. Enlouquecido e marcado pela essência, guarda os destroços de sua embarcação.",
+      "personalidade": "Paranoico, melancólico e ferozmente protetor de seu navio.",
+      "segredo": "Alcançou o continente e retornou carregando uma mensagem que jamais conseguiu entregar.",
+      "falas": {
+        "primeiro_encontro": [
+          "Minha tripulação ainda não retornou.",
+          "Ninguém tocará no navio."
+        ],
+        "amistoso": [
+          "Existem terras além da Névoa.",
+          "O farol conhece o caminho.",
+          "Nunca navegues quando sua luz estiver apagada."
+        ],
+        "hostil": [
+          "Não levarás meu último abrigo!",
+          "O mar já tomou tudo de mim."
+        ],
+        "vitoria": [
+          "A tripulação está segura.",
+          "Ninguém mais partirá sem minha ordem."
+        ],
+        "derrota": [
+          "Acho que finalmente posso voltar para casa.",
+          "Encontra a carta em meus aposentos."
+        ]
+      }
+    },
+    {
+      "id": "guardiao_farol",
+      "nome": "Sir Godfrey",
+      "titulo": "Guardião do Porto Grilhão",
+      "faccao": "barao",
+      "regiao": "porto_grilhao",
+      "papel": "outro",
+      "descricao": "Um cavaleiro veterano encarregado de proteger o farol e impedir travessias não autorizadas. Sua lealdade a Valmont nasce do medo de que a abertura do canal traga perigos maiores.",
+      "personalidade": "Honrado, reservado e absolutamente comprometido com seu juramento.",
+      "segredo": "Presenciou o retorno de uma embarcação continental carregando sobreviventes de uma guerra desconhecida.",
+      "falas": {
+        "primeiro_encontro": [
+          "O farol permanece fechado por ordem de Valmont.",
+          "Nenhuma embarcação atravessará a Névoa."
+        ],
+        "amistoso": [
+          "Meu juramento não foi feito por ouro.",
+          "Existem coisas além desta ilha que não compreendemos."
+        ],
+        "hostil": [
+          "Enquanto eu respirar, este portão permanecerá fechado.",
+          "Mostra-me se tua determinação vale mais que meu juramento."
+        ],
+        "vitoria": [
+          "O farol continuará apagado.",
+          "Ainda não estamos preparados para o que existe lá fora."
+        ],
+        "derrota": [
+          "Cumpri meu juramento até onde pude.",
+          "Quando Valmont cair, a luz poderá retornar.",
+          "Que Aldermar esteja preparada para aquilo que encontrará."
+        ]
+      }
+    },
+    {
+      "id": "ancia_marta",
+      "nome": "Marta",
+      "titulo": "Matriarca do Vale",
+      "faccao": "aldeoes",
+      "regiao": "vale_dourado",
+      "papel": "aliado",
+      "descricao": "Representa várias aldeias agrícolas do Vale Dourado. Busca proteção contra saqueadores sem entregar a liberdade de seu povo a outro senhor.",
+      "personalidade": "Maternal, firme e desconfiada de nobres.",
+      "segredo": "Organiza esconderijos de alimentos para evitar que os cobradores de Valmont levem toda a colheita.",
+      "falas": {
+        "primeiro_encontro": [
+          "Já vimos muitos homens usando coroas.",
+          "Nenhum deles plantou conosco."
+        ],
+        "amistoso": [
+          "Proteja nossas colheitas e dividiremos nossos frutos.",
+          "Meu povo começa a acreditar em seu reinado."
+        ],
+        "hostil": [
+          "Não entregaremos nossas crianças à fome.",
+          "Pode tomar nossas terras, mas não nossa vontade."
+        ],
+        "vitoria": [
+          "Hoje nossas crianças dormirão alimentadas.",
+          "Que a próxima colheita seja nossa."
+        ],
+        "derrota": [
+          "Escondam o que restou da comida.",
+          "Precisamos manter as famílias unidas."
+        ]
+      }
+    },
+    {
+      "id": "ferreiro_garran",
+      "nome": "Garran",
+      "titulo": "Mestre da Forja",
+      "faccao": "reino",
+      "regiao": "marca",
+      "papel": "mercador",
+      "descricao": "Um ferreiro experiente que chegou à Marca após perder sua oficina. Sonha em construir uma forja capaz de produzir armas dignas de uma guarda real.",
+      "personalidade": "Resmungão, perfeccionista e orgulhoso de seu trabalho.",
+      "segredo": "Conhece uma técnica esquecida de reforço do aço, mas necessita de ferramentas raras para utilizá-la.",
+      "falas": {
+        "primeiro_encontro": [
+          "Posso fazer espadas, se houver ferro.",
+          "Não espere milagres de uma forja fria."
+        ],
+        "amistoso": [
+          "Uma boa lâmina pode sobreviver a seu dono.",
+          "Traga minério de qualidade e farei algo melhor.",
+          "Cuide de sua armadura antes da próxima batalha."
+        ],
+        "hostil": [
+          "Não trabalho sob ameaças.",
+          "Procure outro homem para consertar suas espadas."
+        ],
+        "vitoria": [
+          "Minhas lâminas fizeram seu trabalho.",
+          "Agora preciso de ferro para substituir as quebradas."
+        ],
+        "derrota": [
+          "Uma forja pode ser reconstruída.",
+          "Um homem morto, não."
+        ]
+      }
+    },
+    {
+      "id": "cacadora_lysa",
+      "nome": "Lysa",
+      "titulo": "Olhos da Floresta",
+      "faccao": "neutro",
+      "regiao": "floresta_corvina",
+      "papel": "mentor",
+      "descricao": "Uma caçadora que conhece os animais, trilhas e perigos da floresta. Sobrevive sozinha e aceita ensinar aqueles que demonstram paciência.",
+      "personalidade": "Independente, silenciosa e extremamente observadora.",
+      "segredo": "Presenciou soldados de Valmont saqueando aldeias enquanto usavam os símbolos da Companhia dos Corvos.",
+      "falas": {
+        "primeiro_encontro": [
+          "Fazes barulho demais para alguém que deseja sobreviver.",
+          "A floresta ouviu teus passos antes de mim."
+        ],
+        "amistoso": [
+          "Observa o chão antes de olhar o horizonte.",
+          "Aprende a reconhecer rastros recentes.",
+          "Nem toda batalha precisa acontecer."
+        ],
+        "hostil": [
+          "Não sabes onde estou.",
+          "E essa será tua maior desvantagem."
+        ],
+        "vitoria": [
+          "Paciência vence força quando a força é descuidada.",
+          "Lembra-te disso."
+        ],
+        "derrota": [
+          "Subestimei tua habilidade.",
+          "Ainda tenho muito a aprender."
+        ]
+      }
+    },
+    {
+      "id": "irma_oswin",
+      "nome": "Oswin",
+      "titulo": "Monge das Chamas Pálidas",
+      "faccao": "irmandade",
+      "regiao": "monte_mosteiro",
+      "papel": "mentor",
+      "descricao": "Um jovem monge dedicado ao estudo das manifestações da essência. Ajuda iniciantes a reconhecer os primeiros sinais da corrupção.",
+      "personalidade": "Curioso, humilde e disciplinado.",
+      "segredo": "Descobriu registros indicando que a Névoa pode ter sido criada por uma antiga ordem de praticantes de magia.",
+      "falas": {
+        "primeiro_encontro": [
+          "Não temas a essência antes de compreendê-la.",
+          "Mas jamais deixes de respeitá-la."
+        ],
+        "amistoso": [
+          "O descanso ajuda a recuperar teu corpo.",
+          "A corrupção exige cuidados diferentes.",
+          "Se ouvires vozes durante o sono, procura-nos."
+        ],
+        "hostil": [
+          "Não usarei meus conhecimentos para satisfazer tua ambição.",
+          "Afasta-te dos nossos livros."
+        ],
+        "vitoria": [
+          "O controle importa mais que a força.",
+          "Guarda essa lição."
+        ],
+        "derrota": [
+          "Meus conhecimentos ainda são insuficientes.",
+          "Que os próximos aprendizes tenham mais sabedoria."
+        ]
+      }
+    },
+    {
+      "id": "chefe_cla_hakon",
+      "nome": "Hakon",
+      "titulo": "Senhor das Palafitas",
+      "faccao": "cla_pantano",
+      "regiao": "pantano_cinza",
+      "papel": "aliado",
+      "descricao": "Líder das comunidades que aprenderam a sobreviver nas águas do Pântano de Cinza. Seus guerreiros conhecem caminhos que permanecem seguros mesmo durante as grandes chuvas.",
+      "personalidade": "Desconfiado, paciente e rigorosamente fiel às tradições.",
+      "segredo": "Protege um santuário submerso cuja essência impede que parte do pântano seja consumida pela corrupção.",
+      "falas": {
+        "primeiro_encontro": [
+          "Aqui tua coroa não significa nada.",
+          "Mostra respeito e talvez permaneças vivo."
+        ],
+        "amistoso": [
+          "Nossos caminhos agora estão abertos para ti.",
+          "Protege nossas águas e terás nossa confiança."
+        ],
+        "hostil": [
+          "O pântano não aceita conquistadores.",
+          "Teus homens jamais encontrarão todos os nossos caminhos."
+        ],
+        "vitoria": [
+          "O clã permanece de pé.",
+          "Nossos ancestrais testemunharam este dia."
+        ],
+        "derrota": [
+          "Protejam as crianças e os anciãos.",
+          "Que nossos costumes sobrevivam à minha queda."
+        ]
+      }
+    },
+    {
+      "id": "comandante_reinhart",
+      "nome": "Reinhart",
+      "titulo": "A Espada de Valmont",
+      "faccao": "barao",
+      "regiao": "feudo_valmont",
+      "papel": "outro",
+      "descricao": "O comandante mais experiente do exército de Gaerik. Lidera incursões contra a Marca e adapta seus planos conforme observa as defesas inimigas.",
+      "personalidade": "Metódico, impiedoso em batalha e respeitoso com adversários competentes.",
+      "segredo": "Considera Gaerik um governante necessário, mas planeja abandoná-lo caso suas decisões condenem o próprio exército.",
+      "falas": {
+        "primeiro_encontro": [
+          "Recebi ordens para medir tua força.",
+          "Esperava encontrar algo mais impressionante."
+        ],
+        "amistoso": [
+          "Um bom comandante conhece seus próprios limites.",
+          "Ainda podes negociar antes que nossas perdas aumentem."
+        ],
+        "hostil": [
+          "Estudamos tuas defesas.",
+          "Não repetiremos os erros da última batalha.",
+          "Teus soldados pagarão por tua arrogância."
+        ],
+        "vitoria": [
+          "Reúnam os prisioneiros.",
+          "Tomem os suprimentos e preparem o retorno."
+        ],
+        "derrota": [
+          "Calculaste melhor do que eu.",
+          "Meus homens não merecem morrer por minha falha."
+        ]
+      }
+    },
+    {
+      "id": "mensageira_elara",
+      "nome": "Elara",
+      "titulo": "A Andarilha da Névoa",
+      "faccao": "neutro",
+      "regiao": "costa_naufragos",
+      "papel": "outro",
+      "descricao": "Uma jovem encontrada inconsciente entre destroços na costa. Carrega objetos desconhecidos e possui lembranças fragmentadas de terras que ninguém em Aldermar reconhece.",
+      "personalidade": "Reservada, determinada e inquieta diante da Névoa.",
+      "segredo": "Nasceu no continente e carrega o símbolo de uma ordem que procura antigas fontes de essência.",
+      "falas": {
+        "primeiro_encontro": [
+          "Esta ilha se chama Aldermar?",
+          "Preciso descobrir quanto tempo fiquei perdida."
+        ],
+        "amistoso": [
+          "As montanhas da minha terra são diferentes.",
+          "Lembro-me de cidades maiores que todos os feudos desta ilha.",
+          "Se o farol voltar a brilhar, talvez eu consiga retornar."
+        ],
+        "hostil": [
+          "Não sobrevivi à travessia para morrer acorrentada.",
+          "Não conhece os perigos que está atraindo."
+        ],
+        "vitoria": [
+          "A luz finalmente atravessa a Névoa.",
+          "Existe um mundo inteiro esperando além dela."
+        ],
+        "derrota": [
+          "Não deixes minha mensagem desaparecer.",
+          "Aldermar é apenas o começo."
+        ]
+      }
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { newGame, step, toSave, fromSave, dayOf, seasonOf, fmtHora, SAVE_KEY } from './sim/game.js';
+import { newGame, step, toSave, fromSave, dayOf, seasonOf, fmtHora, xpParaNivel, SAVE_KEY } from './sim/game.js';
 import { regionAt } from './sim/world.js';
 import { drawWorld, renderMinimap, TS } from './render/draw.js';
 import { createInput } from './ui/input.js';
@@ -32,7 +32,7 @@ const input = createInput();
 
 // ---------- toast ----------
 let toastT = 0;
-function toast(msg) { const e = $('toast'); e.textContent = msg; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2600); }
+function toast(msg) { const e = $('toast'); e.textContent = msg; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 4200); }
 
 // ---------- painel (Mapa / Como jogar / Menu) ----------
 let painelAberto = null, mapaBase = null;
@@ -96,6 +96,9 @@ function hud() {
   $('st-regiao').textContent = r.nome;
   $('barra-hp').style.width = (k.hp / k.hpMax * 100) + '%';
   $('barra-fo').style.width = (k.stam / k.stamMax * 100) + '%';
+  $('barra-xp').style.width = (k.xp / xpParaNivel(k.nivel) * 100) + '%';
+  $('st-nivel').textContent = `Nível ${k.nivel} · Vida ${Math.ceil(k.hp)}/${k.hpMax}`;
+  while (game.msgs.length) toast(game.msgs.shift());
 }
 
 // ---------- loop ----------

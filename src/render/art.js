@@ -200,9 +200,29 @@ const PERNAS_LADO = [
   ['...oTTooTo..', '...obbo.bbo.', '...ooo..ooo.'],
   ['...oTooTTo..', '..obbo.bbo..', '..ooo..ooo..'],
 ];
-function grade(x, linhas, ox, oy) {
-  linhas.forEach((l, j) => [...l].forEach((ch, i) => { if (ch !== '.') dot(x, ox + i, oy + j, PAL[ch]); }));
+function grade(x, linhas, ox, oy, pal = PAL) {
+  linhas.forEach((l, j) => [...l].forEach((ch, i) => { if (ch !== '.' && pal[ch]) dot(x, ox + i, oy + j, pal[ch]); }));
 }
+// ---------- inimigos ----------
+const PAL_MOB = { ...PAL, k: '#4a5238', K: '#343a27', d: '#6b4a2e', D: '#4d3320', G: '#7d7f88', g: '#565862', l: '#aeb1bb', e: '#e8d44a', W: '#ffffff', m: '#3a3a42' };
+const BANDIDO = [
+  '...oooooo...', '..okkkkkko..', '.okkkkkkkko.', '.okksssskko.', '.okssosossko'.slice(0, 12), '..oSssssSo..', '..oKKKKKKo..',
+  '.oddddddddoo', 'oddDdddDddowo', 'odDdddddDdowW', 'odDddggddDo.w', '.oddddddddo.', '.odDdoodDdo.', '..obbooobbo.', '..obb..bbo..', '..ooo..ooo..',
+].map((l) => l.slice(0, 13));
+const LOBO = [
+  '...........o.o..', '......oooooGGGo.', '..ooooGGGGGGGGGo', '.oGGGGGGGGGGGGeo', 'oGGlGGGGGGGGGGwo', 'ogGGGGGGGGGGGGo.',
+  '.ogGGGGGGGGGGgo.', '..oGgoooooGgo...', '..ogo.....ogo...', '..ooo.....ooo...',
+];
+function silhueta(c) { // versão toda branca (para o flash de dano)
+  const f = cv(c.width, c.height), x = f.getContext('2d');
+  x.drawImage(c, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  return f;
+}
+export function buildMobs() {
+  const faz = (g, w, h) => { const c = cv(w, h); grade(c.getContext('2d'), g, 0, 0, PAL_MOB); return { n: c, f: silhueta(c), w, h }; };
+  return { bandido: faz(BANDIDO, 13, 16), lobo: faz(LOBO, 16, 10) };
+}
+
 export function buildKing() {
   const vistas = { baixo: FRENTE, cima: COSTAS, lado: LADO };
   const out = {};
