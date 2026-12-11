@@ -48,6 +48,14 @@ export async function carregarConteudo() {
   return { missoes: m && m.missoes, itens: i && i.itens, historia: h, personagens: p && p.personagens, unid: u };
 }
 
+export async function carregarDicas() {
+  try {
+    const r = await fetch('conteudo/como_jogar_chatgpt.json', { cache: 'no-cache' }); if (!r.ok) throw new Error('sem arquivo'); const j = await r.json();
+    const ruim = /Bloquear|Aldric e Helena|quatro chefes|curandeiro|Carroceiros/i;
+    return { dicas: (j.dicas_carregamento || []).filter((t) => !ruim.test(t)), inverno: (j.avisos_inverno || []).filter((t) => !ruim.test(t)) };
+  } catch { return { dicas: [], inverno: [] }; }
+}
+
 export async function carregarFalas() {
   try { const r = await fetch('conteudo/barao_ia_falas.json', { cache: 'no-cache' }); if (!r.ok) throw new Error('sem arquivo'); const j = await r.json(); return Array.isArray(j.mensagens) ? j.mensagens : []; } catch { return []; }
 }

@@ -7,7 +7,7 @@ import * as B from './sim/barao.js';
 import * as Magia from './sim/magia.js';
 import * as Gu from './sim/guerra.js';
 import { proximoObjetivo } from './sim/objetivos.js';
-import { carregarEventos, carregarFalas, carregarConteudo } from './content.js';
+import { carregarEventos, carregarFalas, carregarConteudo, carregarDicas } from './content.js';
 import { drawWorld, renderMinimap, TS } from './render/draw.js';
 import { createInput } from './ui/input.js';
 import { imgIcone } from './render/ui.js';
@@ -191,6 +191,9 @@ function telaCaminho() {
     box.appendChild(el('div', 'card', `<div class="info"><b>${tr.toUpperCase()} · ${mc.titulo}</b> <span class="mini">${Mi.marcosFeitos(game, tr)}/${total}</span>${barra(Mi.marcosFeitos(game, tr) / total)}${aberto ? `<div class="desc">${mc.carta_abertura}</div>${mc.objetivos.map((ob) => `<div class="mini">• ${ob.texto} <i>${ob.dica}</i></div>`).join('')}` : '<div class="desc">Ainda não começou.</div>'}</div>`));
   }
 }
+const ALIAS_CONSTR = { torre: 'torre_vigia', mina: 'mina_ferro' };
+function dicaConstr(id) { const i = Mi.infoConstrucao(ALIAS_CONSTR[id] || id); return i ? `<div class="mini">${i.dica_uso}</div>` : ''; }
+function dicaUnid(id) { const i = Mi.infoUnidade(id); return i ? `<div class="mini">Forte: ${i.forca_texto} Fraco: ${i.fraqueza_texto}</div>` : ''; }
 const RAR = { comum: '#cfc6b0', incomum: '#7fd36a', raro: '#6aa8ff', lendario: '#ffb347' };
 const SLOT_NOME = { arma: 'Arma', armadura: 'Armadura', escudo: 'Escudo', amuleto: 'Amuleto' };
 const hkMsg = { msg: (g, t) => toast(t) };
@@ -314,7 +317,7 @@ function telaExercito() {
   box.appendChild(el('h3', 'sec', 'Recrutar'));
   for (const [id, t] of Object.entries(S.TIPOS_SOL)) {
     const motivo = S.motivoNaoRecruta(game, id);
-    const card = el('div', 'card' + (motivo ? ' off' : ''), `<div class="info"><b>${t.nome}</b> <span class="mini">vida ${t.hp} · dano ${t.dano}${t.ranged ? ' · à distância' : ''}</span><div class="desc">${t.desc}</div><div class="custo">${R.custoTexto(t.custo)} + 1 camponês${motivo ? ` <span class="falta">· ${motivo}</span>` : ''}</div></div>`);
+    const card = el('div', 'card' + (motivo ? ' off' : ''), `<div class="info"><b>${t.nome}</b> <span class="mini">vida ${t.hp} · dano ${t.dano}${t.ranged ? ' · à distância' : ''}</span><div class="desc">${t.desc}</div>${dicaUnid(id)}<div class="custo">${R.custoTexto(t.custo)} + 1 camponês${motivo ? ` <span class="falta">· ${motivo}</span>` : ''}</div></div>`);
     const b = el('button', '', 'Recrutar'); b.addEventListener('click', () => { const e = S.recrutar(game, id); if (e) toast(e); else toast(t.nome + ' recrutado.'); telaExercito(); });
     card.appendChild(b); box.appendChild(card);
   }
@@ -344,7 +347,7 @@ function listaConstrucoes() {
     const pode = R.podePagar(game, c.custo);
     const card = document.createElement('div'); card.className = 'card' + (pode ? '' : ' off');
     const custos = Object.entries(c.custo).map(([r, v]) => `<span class="${(game.estoque[r] || 0) >= v ? 'ok' : 'falta'}">${v} ${R.NOMES_REC[r].toLowerCase()}</span>`).join(' · ') || 'grátis';
-    card.innerHTML = `<div class="info"><b>${c.nome}</b> <span class="mini">(${c.w}×${c.h})</span><div class="desc">${c.desc}</div><div class="custo">Custo: ${custos}</div></div>`;
+    card.innerHTML = `<div class="info"><b>${c.nome}</b> <span class="mini">(${c.w}×${c.h})</span><div class="desc">${c.desc}</div>${dicaConstr(id)}<div class="custo">Custo: ${custos}</div></div>`;
     const b = document.createElement('button'); b.textContent = 'Construir';
     b.addEventListener('click', () => { if (!pode) { toast('Faltam recursos para ' + c.nome.toLowerCase() + '.'); return; } iniciarColocar(id, 'construir'); });
     card.appendChild(b); box.appendChild(card);
@@ -413,7 +416,7 @@ function hud() {
   const mhtml = (mg.aprendidos.length || mg.essencia) ? `<span>${imgIcone('essencia')}${mg.essencia}</span>` + (mg.corrupcao > 0 ? `<span class="st-corr">${imgIcone('corrupcao')}${Math.round(mg.corrupcao)}</span>` : '') : '';
   const tudo = html + mhtml;
   if (tudo !== ultRec) { $('st-rec').innerHTML = tudo; ultRec = tudo; }
-  atualizaMagias(); atualizaObjetivo(); atualizaEvento(); atualizaMini();
+  atualizaMagias(); atualizaObjetivo(); atualizaEvento(); atualizaMini(); dicasDoDia();
   $('vitoria').hidden = !game.vitoria;
   while (game.msgs.length) toast(game.msgs.shift());
   const noiteAgora = hourOf(game) >= 18 || hourOf(game) < 5;
@@ -424,6 +427,12 @@ function hud() {
   atualizaColocar();
 }
 
+let DICAS = { dicas: [], inverno: [] }, dicaDia = 0; carregarDicas().then((d) => { DICAS = d; });
+function dicasDoDia() {
+  const d = dayOf(game); if (d === dicaDia || painelAberto) return; dicaDia = d;
+  if (seasonOf(game) === 'Inverno' && d % 3 === 0 && DICAS.inverno.length) return toast('Inverno: ' + DICAS.inverno[(d / 3) % DICAS.inverno.length | 0]);
+  if (d % 4 === 0 && DICAS.dicas.length) toast('Dica: ' + DICAS.dicas[(d / 4) % DICAS.dicas.length | 0]);
+}
 let miniT = 0, miniBase = null;
 function atualizaMini() {
   const c = $('mini'); if (!c || getComputedStyle(c).display === 'none') return;
