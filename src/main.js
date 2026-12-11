@@ -4,6 +4,7 @@ import * as R from './sim/refugio.js';
 import * as E from './sim/economia.js';
 import * as S from './sim/soldados.js';
 import * as B from './sim/barao.js';
+import * as Magia from './sim/magia.js';
 import { drawWorld, renderMinimap, TS } from './render/draw.js';
 import { createInput } from './ui/input.js';
 import { carregarComoJogar } from './content.js';
@@ -88,6 +89,7 @@ function desenharMapa() {
     x.strokeText(r.nome, r.x * k, r.y * k - 6); x.fillText(r.nome, r.x * k, r.y * k - 6);
     x.beginPath(); x.arc(r.x * k, r.y * k, 3, 0, 7); x.fill();
   }
+  for (const r of game.magia.ruinas) if (r.vista && !r.usada) { x.fillStyle = '#c9a8ff'; x.beginPath(); x.moveTo(r.x * k, r.y * k - 5); x.lineTo(r.x * k + 4, r.y * k + 3); x.lineTo(r.x * k - 4, r.y * k + 3); x.fill(); }
   for (const p of game.barao.postos) { x.fillStyle = p.tomado ? '#3a6ae0' : '#d03030'; x.fillRect(p.x * k - 4, p.y * k - 4, 8, 8); x.strokeStyle = '#000'; x.lineWidth = 1; x.strokeRect(p.x * k - 4, p.y * k - 4, 8, 8); }
   for (const e of game.ents) if (e.partida && e.hp > 0) { x.fillStyle = '#ff5a3a'; x.beginPath(); x.arc(e.x * k, e.y * k, 2.5, 0, 7); x.fill(); }
   x.fillStyle = '#fff'; x.strokeStyle = '#e03030'; x.lineWidth = 3;
@@ -266,7 +268,7 @@ $('btn-acordar').addEventListener('click', () => { game.dormindo = false; });
 
 // ---------- HUD ----------
 const ICONE = { madeira: '🪵', pedra: '🪨', comida: '🌾', ferro: '⛏', ouro: '🪙' };
-let ultRec = '';
+let ultRec = '', ultMagia = '';
 function hud() {
   const k = game.king; const r = regionAt(game.world, k.x, k.y);
   const emCasa = R.dentroDoRefugio(game, k.x, k.y);
@@ -278,7 +280,11 @@ function hud() {
   $('st-nivel').textContent = `Nível ${k.nivel} · Vida ${Math.ceil(k.hp)}/${k.hpMax}`;
   const cap = R.capacidade(game), ct = R.cargaTotal(game);
   const html = R.RECURSOS.map((rc) => `<span class="${game.estoque[rc] >= cap ? 'cheio' : ''}">${ICONE[rc]} ${game.estoque[rc]}</span>`).join('') + `<span class="carga">🎒 ${ct}/${R.CARGA_MAX}</span>`;
-  if (html !== ultRec) { $('st-rec').innerHTML = html; ultRec = html; }
+  const mg = game.magia;
+  const mhtml = (mg.aprendidos.length || mg.essencia) ? `<span>✨ ${mg.essencia}</span>` + (mg.corrupcao > 0 ? `<span class="st-corr">☠ ${Math.round(mg.corrupcao)}</span>` : '') : '';
+  const tudo = html + mhtml;
+  if (tudo !== ultRec) { $('st-rec').innerHTML = tudo; ultRec = tudo; }
+  atualizaMagias();
   while (game.msgs.length) toast(game.msgs.shift());
   const noiteAgora = hourOf(game) >= 18 || hourOf(game) < 5;
   $('btn-dormir').hidden = !(emCasa && noiteAgora && !game.dormindo);
@@ -286,6 +292,22 @@ function hud() {
   $('sono').hidden = !game.dormindo;
   $('fim').hidden = !game.fimDeJogo;
   atualizaColocar();
+}
+
+function atualizaMagias() {
+  const mg = game.magia, box = $('magias');
+  box.hidden = !mg.aprendidos.length;
+  const chave = mg.aprendidos.join() + '|' + mg.essencia + '|' + Math.round(mg.corrupcao);
+  if (chave === ultMagia) return; ultMagia = chave;
+  box.innerHTML = '';
+  for (const id of Magia.ORDEM) {
+    if (!mg.aprendidos.includes(id)) continue;
+    const f = Magia.FEITICOS[id];
+    const b = document.createElement('button');
+    b.textContent = `${Magia.ORDEM.indexOf(id) + 1} · ${f.nome} (${f.custo}✨)`; b.title = f.desc; b.disabled = !!Magia.podeLancar(game, id);
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); input.lancar(id); });
+    box.appendChild(b);
+  }
 }
 
 // ---------- loop ----------

@@ -2,7 +2,8 @@
 export function createInput() {
   const keys = new Set();
   const joy = { x: 0, y: 0 };
-  let atacar = false, esquivar = false, coletarTecla = false, coletarBtn = false;
+  let atacar = false, esquivar = false, coletarTecla = false, coletarBtn = false, feitico = null;
+  const TECLAS_FEITICO = { '1': 'cura', '2': 'lamina', '3': 'barreira', '4': 'tempestade' };
 
   addEventListener('keydown', (e) => {
     if (e.target.tagName === 'INPUT') return;
@@ -11,6 +12,7 @@ export function createInput() {
     if (k === ' ' || k === 'j') atacar = true;
     if (k === 'shift' || k === 'k') esquivar = true;
     if (k === 'e') coletarTecla = true;
+    if (TECLAS_FEITICO[k]) feitico = TECLAS_FEITICO[k];
     keys.add(k);
   });
   addEventListener('keyup', (e) => { const k = e.key.toLowerCase(); keys.delete(k); if (k === 'e') coletarTecla = false; });
@@ -48,10 +50,11 @@ export function createInput() {
       if (keys.has('d') || keys.has('arrowright')) mx += 1;
       if (keys.has('w') || keys.has('arrowup')) my -= 1;
       if (keys.has('s') || keys.has('arrowdown')) my += 1;
-      const r = { mx, my, atacar, esquivar, coletar: coletarTecla || coletarBtn };
-      atacar = false; esquivar = false;
+      const r = { mx, my, atacar, esquivar, feitico, coletar: coletarTecla || coletarBtn };
+      atacar = false; esquivar = false; feitico = null;
       return r;
     },
+    lancar(id) { feitico = id; },
     keys,
   };
 }

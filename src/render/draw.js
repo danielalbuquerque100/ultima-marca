@@ -54,6 +54,7 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
   const itens = arvores.map((a) => ({ y: a.y, f: () => desenhaArvore(a) }));
   for (const e of g.ents) itens.push({ y: e.y * TS, f: () => drawMob(ctx, e, cam, tempo) });
   for (const p of g.barao.postos) { const px = p.x * TS - cam.x, py = p.y * TS - cam.y; if (px < -80 || py < -80 || px > vw + 80 || py > vh + 80) continue; itens.push({ y: (p.y + 1.5) * TS, f: () => ctx.drawImage(p.tomado ? postosSpr.meu : postosSpr.inimigo, Math.round(px - 64), Math.round(py - 64 + 30), 128, 120) }); }
+  for (const r of g.magia.ruinas) itens.push({ y: r.y * TS + 8, f: () => drawRuina(ctx, r, cam, tempo) });
   for (const s of g.soldados) itens.push({ y: s.y * TS, f: () => drawSoldado(ctx, s, cam, tempo) });
   for (const b of g.constr) {
     const c = CATALOGO[b.tipo];
@@ -69,6 +70,7 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
     const ang = Math.atan2(t.y1 - t.y0, t.x1 - t.x0);
     ctx.strokeStyle = '#e8dcc0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ax - Math.cos(ang) * 8, ay - Math.sin(ang) * 8); ctx.lineTo(ax, ay); ctx.stroke();
   }
+  drawMagia(ctx, g, cam, tempo);
   drawFx(ctx, g, cam);
   drawAlertas(ctx, g, cam, vw, vh);
   const n = noite(g);
@@ -88,6 +90,32 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
     ctx.globalCompositeOperation = 'source-over';
   }
   return cam;
+}
+
+function drawRuina(ctx, r, cam, tempo) {
+  const px = Math.round(r.x * TS - cam.x), py = Math.round(r.y * TS - cam.y);
+  if (px < -60 || py < -60 || px > cam.vw + 60 || py > cam.vh + 60) return;
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(px, py + 8, 26, 8, 0, 0, 7); ctx.fill();
+  const pedra = (x, y, w, h, c) => { ctx.fillStyle = '#2a2a33'; ctx.fillRect(px + x - 1, py + y - 1, w + 2, h + 2); ctx.fillStyle = c; ctx.fillRect(px + x, py + y, w, h); ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(px + x, py + y, w, 2); };
+  pedra(-24, -6, 8, 20, '#7d7d8a'); pedra(-14, -22, 9, 36, '#8a8a98'); pedra(6, -16, 9, 30, '#777784'); pedra(17, -4, 8, 18, '#8a8a98'); pedra(-8, 8, 16, 7, '#6a6a76');
+  if (r.usada) { ctx.fillStyle = '#3a3a46'; ctx.fillRect(px - 3, py - 2, 6, 6); return; }
+  const pulso = 0.6 + 0.4 * Math.sin(tempo * 3 + r.x);
+  const gr = ctx.createRadialGradient(px, py - 6, 2, px, py - 6, 34 + pulso * 8);
+  gr.addColorStop(0, `rgba(190,140,255,${(0.75 * pulso).toFixed(2)})`); gr.addColorStop(1, 'rgba(120,70,220,0)');
+  ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = gr; ctx.fillRect(px - 50, py - 50, 100, 90); ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = '#e9d9ff'; ctx.fillRect(px - 3, py - 10 - Math.round(pulso * 3), 6, 6);
+  if (r.prog > 0) { ctx.fillStyle = '#000'; ctx.fillRect(px - 22, py - 44, 44, 6); ctx.fillStyle = '#c9a8ff'; ctx.fillRect(px - 21, py - 43, 42 * Math.min(1, r.prog / 3), 4); }
+}
+
+function drawMagia(ctx, g, cam, tempo) {
+  const m = g.magia, k = g.king; const px = k.x * TS - cam.x, py = k.y * TS - cam.y;
+  if (m.barreira > 0) { ctx.strokeStyle = `rgba(150,210,255,${(0.5 + 0.3 * Math.sin(tempo * 12)).toFixed(2)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(px, py - 4, 24 + Math.sin(tempo * 8) * 2, 0, 7); ctx.stroke(); }
+  if (m.lamina > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(255,120,30,.28)'; ctx.beginPath(); ctx.arc(px, py - 4, 20 + Math.sin(tempo * 10) * 2, 0, 7); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
+  for (const r of m.raios) {
+    const x = r.x * TS - cam.x, y = r.y * TS - cam.y; ctx.strokeStyle = '#f2eaff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + 6, y - 240);
+    for (let i = 1; i <= 6; i++) ctx.lineTo(x + ((i * 37 + r.x * 13) % 14) - 7, y - 240 + i * 40); ctx.stroke();
+    ctx.fillStyle = `rgba(210,190,255,${(0.6 - r.t).toFixed(2)})`; ctx.beginPath(); ctx.arc(x, y, 22, 0, 7); ctx.fill();
+  }
 }
 
 function drawBuilding(ctx, b, c, cam, tempo) {

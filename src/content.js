@@ -12,13 +12,33 @@ export const COMO_JOGAR_PADRAO = {
       'Atacar: golpe de espada na direção em que você olha. Esquivar: um pulo rápido para o lado, gasta fôlego.'],
       dicas: ['Esquivar no último instante evita muito dano.'] },
     { id: 'controles_teclado', titulo: 'Controles no computador', paragrafos: [
-      'Andar: W A S D ou setas. Atacar: Espaço ou J. Esquivar: Shift ou K. Mapa: M. Menu: Esc.'] },
+      'Andar: W A S D ou setas. Atacar: Espaço ou J. Esquivar: Shift ou K. Coletar/consertar/absorver: segure E.',
+      'Painéis: R Reino, X Exército, V Barão, B Construir, M Mapa, Esc Menu. O: muda a ordem dos soldados. 1 a 4: feitiços.'] },
+    { id: 'refugio', titulo: 'O Refúgio (sua base)', paragrafos: [
+      'Construa na aba Construir: casas, fazenda, serraria, pedreira, mina, mercado, quartel, forja, paliçada, muralha, portão e torres. Torres atiram sozinhas; portões deixam você passar e barram inimigos.',
+      'Colete madeira (floresta), pedra (colinas) e ferro (montanha) segurando Coletar, e volte ao refúgio para guardar. Se o rei morrer, perde o que carregava. Segurar Coletar de frente para um prédio ferido conserta (gasta madeira).',
+      'Dentro do refúgio você dorme (a partir das 18h) e se cura perto da fogueira.'],
+      dicas: ['Armazém maior = mais capacidade. Estoque cheio desperdiça produção.'] },
+    { id: 'reino', titulo: 'Povo, comida e impostos', paragrafos: [
+      'Cada casa e o forte alojam gente. Quem não trabalha é desperdício: a aba Reino mostra quantos estão em cada prédio. Todo mundo come todo dia, e seus soldados comem mais.',
+      'Impostos dão ouro, mas derrubam a moral. A Economia de Guerra acelera tudo e cobra um preço alto: só aguenta por pouco tempo. O mercado compra e vende, e os preços mudam.',
+      'No inverno quase nada cresce. Guarde comida antes dele.'] },
+    { id: 'exercito', titulo: 'Exército', paragrafos: [
+      'O quartel recruta milícia, lanceiros, arqueiros e cavaleiros. A forja melhora armas e armaduras. Soldados sobem de nível lutando; soldado morto não volta, e feridos se curam no refúgio.',
+      'Botão de ordem: Seguir, Manter posição, Atacar ou Recuar.'] },
+    { id: 'barao', titulo: 'O Barão de Valmont', paragrafos: [
+      'O Barão joga limpo: tem economia própria, gasta o que ganha e só sabe o que espionou. Ele manda saqueadores atrás do seu estoque, espiões para incendiar prédios, brutamontes para derrubar muros e cercos quando se acha forte.',
+      'Ele tem 4 postos pela ilha (vermelhos no mapa). Derrote a guarnição e fique 4 segundos no centro para tomar um: ele perde a renda e fica mais fraco. Setas vermelhas nas bordas da tela apontam tropas dele chegando.',
+      'A aba Barão mostra o que você sabe dele. Capturar um espião revela a força dele.'],
+      dicas: ['Mate o saqueador que foge: ele leva o seu estoque junto.'] },
+    { id: 'magia', titulo: 'Magia (rara e perigosa)', paragrafos: [
+      'A essência (✨) só existe em ruínas antigas, que brilham em roxo. Segure Coletar perto de uma por 3 segundos: cada ruína dá essência uma única vez e algumas ensinam um feitiço. Ficam em lugares perigosos: o mapa mostra as que você já viu.',
+      'Feitiços: Cura (1), Lâmina em brasa (1), Barreira (2) e Tempestade (3). Cada um gasta essência e suja você com corrupção (☠).',
+      'Corrupção alta deixa o corpo fraco: você leva mais dano e perde fôlego. Ela baixa um pouco por dia, e mais se você dormir no refúgio. Com ☠ perto de 100 nenhum feitiço pode ser lançado.'],
+      dicas: ['São só 11 essências na ilha inteira. Guarde para os momentos que decidem a luta.'] },
     { id: 'dia_noite', titulo: 'Dia, noite e estações', paragrafos: [
-      'Cada dia dura alguns minutos. À noite fica escuro e perigoso. A cada 15 dias muda a estação.',
-      'O inverno é duro: nada cresce e a fome mata. Chegue ao inverno com comida guardada.'] },
-    { id: 'em_breve', titulo: 'O que vem por aí', paragrafos: [
-      'Construção do Refúgio, soldados, economia, magia e o Barão chegam nas próximas etapas. Esta aba cresce junto com o jogo.'] },
-  ],
+      'Cada dia dura 4 minutos. À noite fica escuro e perigoso. A cada 15 dias muda a estação.',
+      'O inverno é duro: nada cresce e a fome mata. Chegue ao inverno com comida guardada.'] },  ],
   dicas_carregamento: ['Soldado morto não volta. Cuide dos seus.'], avisos_inverno: [],
 };
 

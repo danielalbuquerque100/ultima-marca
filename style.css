@@ -41,6 +41,10 @@ button:active, button.on { background: #6b5530; }
 h3.sec { margin: 14px 0 6px; color: #d9b866; font-size: 15px; }
 #acoes #btn-ordem { width: 66px; height: 66px; background: rgba(40,70,120,.85); font-size: 11px; line-height: 1.1; }
 #tab-reino, #tab-exercito, #tab-construir, #tab-como { overflow-y: auto; max-height: calc(100vh - 150px); }
+#magias { position: absolute; right: 12px; bottom: 150px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; pointer-events: auto; }
+#magias button { background: rgba(60,30,100,.88); color: #e6d8ff; border: 1px solid #a98be0; border-radius: 10px; padding: 7px 11px; font: bold 13px Georgia, serif; min-width: 120px; text-align: left; }
+#magias button[disabled] { opacity: .45; }
+.st-corr { color: #d38bff; }
 #toast { position: fixed; left: 50%; bottom: 245px; max-width: 92vw; text-align: center; transform: translateX(-50%); background: rgba(0,0,0,.85); padding: 8px 14px; border-radius: 6px; opacity: 0; transition: opacity .25s; pointer-events: none; font-size: 14px; }
 #toast.on { opacity: 1; }
 #painel { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: none; align-items: center; justify-content: center; padding: 10px; touch-action: auto; }

@@ -5,6 +5,7 @@ import * as R from './refugio.js';
 import * as E from './economia.js';
 import * as S from './soldados.js';
 import * as B from './barao.js';
+import * as M from './magia.js';
 
 export const DIA_SEG = 240;              // 1 dia de jogo = 240 s reais (a 1x)
 export const DIAS_ESTACAO = 15;
@@ -58,7 +59,7 @@ export function newGame(seed = 1337) {
   };
   g.rnd = mulberry32(seed + 77);
   R.inicializarRefugio(g);
-  E.iniciarEconomia(g); g.diaEco = 1; S.iniciarSoldados(g); B.iniciarBarao(g);
+  E.iniciarEconomia(g); g.diaEco = 1; S.iniciarSoldados(g); B.iniciarBarao(g); M.iniciarMagia(g);
   spawnInicial(g);
   return g;
 }
@@ -100,6 +101,7 @@ function ganhaXp(g, xp) {
 export function ferirRei(g, dano, de) {
   const k = g.king;
   if (k.dodgeT > 0 || k.hurtT > 0 || k.hp <= 0) return false;
+  dano = Math.round(dano * M.fatorDanoSofrido(g));
   k.hp -= dano; k.hurtT = 0.45;
   fx(g, k.x, k.y - 0.8, '-' + Math.round(dano), '#ff5a4a');
   if (de) { const a = Math.atan2(k.y - de.y, k.x - de.x); k.vx = Math.cos(a) * 5; k.vy = Math.sin(a) * 5; k.kbT = 0.12; }
@@ -148,7 +150,7 @@ function golpeDoRei(g) {
     let da = Math.abs(a - k.face); if (da > Math.PI) da = 2 * Math.PI - da;
     if (da > 1.15) continue;                     // fora do arco (~66° para cada lado)
     e.kb = 0.14; e.kx = Math.cos(a) * 7; e.ky = Math.sin(a) * 7; e.wind = 0;
-    danoNoInimigo(g, e, k.dano, true);
+    danoNoInimigo(g, e, Math.round(k.dano * M.fatorDanoCausado(g)), true);
   }
   g.ents = g.ents.filter((e) => e.hp > 0);
 }
@@ -385,16 +387,17 @@ export function step(g, input, dt) {
     for (const e of g.ents) { const d = Math.hypot(e.x - k.x, e.y - k.y); if (d < md) { md = d; alvo = e; } }
     if (alvo) k.face = Math.atan2(alvo.y - k.y, alvo.x - k.x);
   }
+  if (input.feitico) { const er = M.lancar(g, input.feitico, { fx, msg }); if (er) msg(g, er); }
   if (k.atkT > 0 && !k.atkHit && k.atkT <= 0.16) { k.atkHit = true; golpeDoRei(g); }
 
   const coletando = input.coletar && k.atkT <= 0 && k.dodgeT <= 0 && k.hp > 0 && !g.dormindo;
-  if (coletando) coletar(g, dt); else { k.coletando = false; k.coleta = 0; }
+  if (coletando) { if (M.colher(g, dt, { fx, msg })) k.coletando = true; else coletar(g, dt); } else { k.coletando = false; k.coleta = 0; }
 
   if (k.hp > 0) {
     if (k.kbT > 0 || k.dodgeT > 0) mover(g.world, k, k.vx * dt, k.vy * dt, 0.32);
     else { const sp = 4.2 * speedAt(g.world, k.x, k.y) * (k.atkT > 0 ? 0.45 : 1) * (coletando && k.coletando ? 0.2 : 1); mover(g.world, k, mx * sp * dt, my * sp * dt, 0.32); }
   }
-  if (k.regenT <= 0) k.stam = Math.min(k.stamMax, k.stam + 22 * dt);
+  if (k.regenT <= 0) k.stam = Math.min(k.stamMax, k.stam + 22 * M.fatorFolego(g) * dt);
 
   // refúgio: guardar carga e curar perto da fogueira
   if (R.dentroDoRefugio(g, k.x, k.y)) {
@@ -406,6 +409,7 @@ export function step(g, input, dt) {
   // economia: relatório do dia às 06:00
   if (g.diaEco < dayOf(g) && hourOf(g) >= 6) {
     g.diaEco = dayOf(g);
+    const limpou = M.tickDia(g, R.dentroDoRefugio(g, k.x, k.y)); if (limpou > 0) msg(g, 'A corrupção em você diminuiu.');
     const est = ESTACOES.indexOf(seasonOf(g));
     const L = E.tickDia(g, g.diaEco, est < 0 ? 0 : est);
     msg(g, `Dia ${g.diaEco}: ${L.slice(0, 2).join(' · ')}`);
@@ -422,6 +426,7 @@ export function step(g, input, dt) {
   S.passoSoldados(g, dt, TIPOS);
   B.passoPartidas(g, dt, { aviso: msg, dia: dayOf });
   B.passoPostos(g, dt, { spawn: novoInimigo, tomou: tomouPosto });
+  M.passoMagia(g, dt, { dano: (gg, e, d) => danoNoInimigo(gg, e, d, true) });
   R.passoTorres(g, dt, (e, d) => danoNoInimigo(g, e, d, false));
   g.ents = g.ents.filter((e) => e.hp > 0);
   for (const f of g.fx) f.t += dt;
@@ -430,7 +435,7 @@ export function step(g, input, dt) {
 }
 
 export function toSave(g) {
-  return { v: 3, seed: g.seed, t: g.t, king: g.king, ents: g.ents, nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g), exercito: S.serialize(g), barao: B.serialize(g) };
+  return { v: 3, seed: g.seed, t: g.t, king: g.king, ents: g.ents, nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g), exercito: S.serialize(g), barao: B.serialize(g), magia: M.serialize(g) };
 }
 export function fromSave(s) {
   const g = newGame(s.seed);
@@ -441,6 +446,7 @@ export function fromSave(s) {
   E.restaurar(g, s.economia);
   S.restaurar(g, s.exercito);
   B.restaurar(g, s.barao);
+  M.restaurar(g, s.magia);
   return g;
 }
 
