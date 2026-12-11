@@ -16,7 +16,7 @@
 ## Conteúdo do ChatGPT
 Prompt em `conteudo/PROMPT-CHATGPT.md` (blocos 0 a 8). O Claude manda os blocos pelo Chrome do Daniel (ChatGPT logado) e grava as respostas em `conteudo/`.
 - Recebido e validado: `personagens.json` (21 personagens).
-- Recebido e validado: `historia.json` (prólogo 5, 24 marcos, epílogo 3). `missoes.json` (40 missões). Em andamento: eventos.json. Faltam: itens, construcoes_unidades_feiticos, como_jogar, barao_ia_falas.
+- Recebido e validado: `historia.json` (prólogo 5, 24 marcos, epílogo 3). `missoes.json` (40 missões). `eventos.json` (65). Em andamento: itens.json. Faltam: itens, construcoes_unidades_feiticos, como_jogar, barao_ia_falas.
 - O jogo funciona sem eles (usa textos provisórios). Os JSON ainda não são lidos pelo jogo (integração na etapa 8).
 - Método: clipboard do Windows (copiar bloco -> colar -> botão Copiar da resposta -> script limpa o markdown e valida o JSON).
 

@@ -1,0 +1,1259 @@
+{
+  "eventos": [
+    {
+      "id": "febre_na_vila",
+      "titulo": "Febre na Vila",
+      "estacao": "qualquer",
+      "gatilho": "dia",
+      "texto": "Uma febre atingiu várias famílias da Marca. Os curandeiros pedem alimento e recursos para tratar os doentes. Helena teme que a doença alcance os trabalhadores.",
+      "escolhas": [
+        {
+          "texto": "Fornecer tratamento aos doentes.",
+          "efeito_texto": "As famílias recebem cuidados, mas o tratamento consome reservas.",
+          "efeitos": {"comida": -15, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -10, "essencia": 0, "moral": 6, "corrupcao": 0, "reputacao_faccao": {"reino": 3}}
+        },
+        {
+          "texto": "Isolar os doentes e limitar os gastos.",
+          "efeito_texto": "O tratamento fica restrito aos casos graves. A população teme ser abandonada.",
+          "efeitos": {"comida": -5, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": -6, "corrupcao": 0, "reputacao_faccao": {"reino": -3}}
+        }
+      ]
+    },
+    {
+      "id": "soldados_desertores",
+      "titulo": "Homens sem Bandeira",
+      "estacao": "qualquer",
+      "gatilho": "moral_baixa",
+      "texto": "Alguns soldados tentaram abandonar o forte durante a madrugada. Alegam que suas famílias passam fome enquanto servem à coroa. Aldric aguarda sua decisão.",
+      "escolhas": [
+        {
+          "texto": "Perdoar os desertores e alimentar suas famílias.",
+          "efeito_texto": "A confiança dos soldados melhora, mas o celeiro perde parte de suas reservas.",
+          "efeitos": {"comida": -20, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": 7, "corrupcao": 0, "reputacao_faccao": {"reino": 2}}
+        },
+        {
+          "texto": "Confiscar seus soldos e puni-los.",
+          "efeito_texto": "Parte do ouro retorna aos cofres. O ressentimento cresce entre os soldados.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 10, "essencia": 0, "moral": -7, "corrupcao": 0, "reputacao_faccao": {"reino": -2}}
+        }
+      ]
+    },
+    {
+      "id": "mercador_de_ferro",
+      "titulo": "Ferro sobre Rodas",
+      "estacao": "qualquer",
+      "gatilho": "caravana",
+      "texto": "Tobias trouxe um carregamento de ferro das Colinas. O caminho até a Marca custou caro. Ele exige pagamento imediato antes de seguir viagem.",
+      "escolhas": [
+        {
+          "texto": "Comprar o carregamento.",
+          "efeito_texto": "A forja recebe ferro suficiente para continuar trabalhando. Os cofres diminuem.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 25, "ouro": -30, "essencia": 0, "moral": 1, "corrupcao": 0, "reputacao_faccao": {"neutro": 2}}
+        },
+        {
+          "texto": "Trocar alimentos por parte do ferro.",
+          "efeito_texto": "Você preserva o ouro, mas compromete parte das reservas de comida.",
+          "efeitos": {"comida": -25, "madeira": 0, "pedra": 0, "ferro": 15, "ouro": 0, "essencia": 0, "moral": -1, "corrupcao": 0, "reputacao_faccao": {"neutro": 1}}
+        }
+      ]
+    },
+    {
+      "id": "pedagio_dos_bandidos",
+      "titulo": "O Preço da Estrada",
+      "estacao": "qualquer",
+      "gatilho": "caravana",
+      "texto": "Bandidos bloquearam uma estrada utilizada pelos mercadores. Exigem pagamento para permitir a passagem. Os comerciantes ameaçam abandonar a região.",
+      "escolhas": [
+        {
+          "texto": "Pagar pela passagem.",
+          "efeito_texto": "O comércio continua, mas pagar criminosos desagrada aos moradores.",
+          "efeitos": {"comida": 15, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -20, "essencia": 0, "moral": -3, "corrupcao": 0, "reputacao_faccao": {"neutro": 3}}
+        },
+        {
+          "texto": "Contratar os Corvos para limpar a estrada.",
+          "efeito_texto": "Os mercenários enfrentam os bandidos em troca de mantimentos e pagamento.",
+          "efeitos": {"comida": -10, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -15, "essencia": 0, "moral": 4, "corrupcao": 0, "reputacao_faccao": {"corvos": 4}}
+        }
+      ]
+    },
+    {
+      "id": "tempestade_sobre_a_marca",
+      "titulo": "Céus Partidos",
+      "estacao": "verao",
+      "gatilho": "noite",
+      "texto": "Uma tempestade violenta atingiu a Marca. Telhados foram arrancados e parte dos depósitos ficou exposta. Não há material suficiente para reparar tudo.",
+      "escolhas": [
+        {
+          "texto": "Priorizar as casas dos moradores.",
+          "efeito_texto": "As famílias recebem abrigo, mas parte dos alimentos armazenados se perde.",
+          "efeitos": {"comida": -15, "madeira": -20, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": 5, "corrupcao": 0, "reputacao_faccao": {"reino": 2}}
+        },
+        {
+          "texto": "Reparar os depósitos primeiro.",
+          "efeito_texto": "As reservas são protegidas, mas algumas famílias passam a noite desabrigadas.",
+          "efeitos": {"comida": 0, "madeira": -15, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": -5, "corrupcao": 0, "reputacao_faccao": {"reino": -2}}
+        }
+      ]
+    },
+    {
+      "id": "nevasca_implacavel",
+      "titulo": "O Inverno Branco",
+      "estacao": "inverno",
+      "gatilho": "noite",
+      "texto": "A neve cobriu as estradas e bloqueou várias casas. O frio tornou-se insuportável. Os moradores pedem acesso às reservas de madeira do forte.",
+      "escolhas": [
+        {
+          "texto": "Distribuir a madeira reservada.",
+          "efeito_texto": "As famílias sobrevivem à noite, mas sobram poucos materiais para construções.",
+          "efeitos": {"comida": -5, "madeira": -30, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": 8, "corrupcao": 0, "reputacao_faccao": {"reino": 3}}
+        },
+        {
+          "texto": "Concentrar os moradores em abrigos comuns.",
+          "efeito_texto": "Menos madeira é consumida, mas a aglomeração aumenta o desconforto.",
+          "efeitos": {"comida": -10, "madeira": -10, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": -3, "corrupcao": 0, "reputacao_faccao": {}}
+        }
+      ]
+    },
+    {
+      "id": "rumores_de_valmont",
+      "titulo": "Sussurros do Nordeste",
+      "estacao": "qualquer",
+      "gatilho": "guerra",
+      "texto": "Viajantes afirmam que Gaerik está reunindo novos soldados. Outros dizem que seu exército enfrenta uma grave escassez de alimentos. Nenhum relato foi confirmado.",
+      "escolhas": [
+        {
+          "texto": "Pagar informantes para investigar.",
+          "efeito_texto": "Relatos mais confiáveis tranquilizam os soldados, mas os informantes exigem pagamento.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -15, "essencia": 0, "moral": 4, "corrupcao": 0, "reputacao_faccao": {"corvos": 2}}
+        },
+        {
+          "texto": "Manter os recursos e aguardar.",
+          "efeito_texto": "Nenhum recurso é gasto. A incerteza alimenta o medo entre os moradores.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": -4, "corrupcao": 0, "reputacao_faccao": {}}
+        }
+      ]
+    },
+    {
+      "id": "pedra_que_respira",
+      "titulo": "A Pedra que Respira",
+      "estacao": "qualquer",
+      "gatilho": "noite",
+      "texto": "Um trabalhador encontrou uma pedra pulsante sob as raízes de uma árvore. Ela emite calor mesmo durante a madrugada. Quem a toca ouve vozes distantes.",
+      "escolhas": [
+        {
+          "texto": "Extrair a essência da pedra.",
+          "efeito_texto": "Você obtém uma pequena quantidade de essência, mas sua corrupção aumenta.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 1, "moral": -2, "corrupcao": 6, "reputacao_faccao": {"irmandade": -2}}
+        },
+        {
+          "texto": "Entregar a pedra à Irmandade.",
+          "efeito_texto": "Os monges recolhem o objeto. Você paga pelo transporte e renuncia à essência.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -8, "essencia": 0, "moral": 1, "corrupcao": 0, "reputacao_faccao": {"irmandade": 5}}
+        }
+      ]
+    },
+    {
+      "id": "colheita_abundante",
+      "titulo": "Terra Generosa",
+      "estacao": "outono",
+      "gatilho": "colheita",
+      "texto": "A colheita superou as expectativas de Helena. Os agricultores pedem uma parte maior do que produziram. O reino também precisa reforçar suas reservas.",
+      "escolhas": [
+        {
+          "texto": "Armazenar a maior parte da colheita.",
+          "efeito_texto": "Os celeiros recebem mais alimentos, mas os agricultores consideram a divisão injusta.",
+          "efeitos": {"comida": 30, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": -4, "corrupcao": 0, "reputacao_faccao": {"reino": -2}}
+        },
+        {
+          "texto": "Recompensar os agricultores.",
+          "efeito_texto": "Uma parte da colheita é armazenada. O pagamento aos trabalhadores reduz o tesouro.",
+          "efeitos": {"comida": 15, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -10, "essencia": 0, "moral": 7, "corrupcao": 0, "reputacao_faccao": {"reino": 4}}
+        }
+      ]
+    },
+    {
+      "id": "recusa_dos_tributos",
+      "titulo": "O Peso da Coroa",
+      "estacao": "qualquer",
+      "gatilho": "imposto_alto",
+      "texto": "Vários moradores recusam pagar os tributos exigidos. Alegam que suas famílias mal conseguem comprar alimento. Helena alerta que a situação pode provocar uma revolta.",
+      "escolhas": [
+        {
+          "texto": "Cobrar os tributos atrasados.",
+          "efeito_texto": "O tesouro recebe ouro, mas a população passa a desconfiar da coroa.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 25, "essencia": 0, "moral": -8, "corrupcao": 0, "reputacao_faccao": {"reino": -4}}
+        },
+        {
+          "texto": "Devolver parte dos tributos.",
+          "efeito_texto": "A tensão diminui, mas os projetos do reino perdem financiamento.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -20, "essencia": 0, "moral": 8, "corrupcao": 0, "reputacao_faccao": {"reino": 4}}
+        }
+      ]
+    },
+    {
+      "id": "familias_na_estrada",
+      "titulo": "Os Sem-Terra",
+      "estacao": "qualquer",
+      "gatilho": "dia",
+      "texto": "Refugiados chegaram às portas da Marca. Suas aldeias foram tomadas pelos homens de Valmont. Pedem alimento e um lugar para descansar.",
+      "escolhas": [
+        {
+          "texto": "Oferecer abrigo e mantimentos.",
+          "efeito_texto": "Sua reputação cresce, mas sustentar os refugiados consome recursos.",
+          "efeitos": {"comida": -25, "madeira": -10, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": 5, "corrupcao": 0, "reputacao_faccao": {"aldeoes": 5, "reino": 2}}
+        },
+        {
+          "texto": "Recusar a entrada para preservar as reservas.",
+          "efeito_texto": "Os recursos permanecem intactos, mas os refugiados espalham relatos de sua recusa.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": -5, "corrupcao": 0, "reputacao_faccao": {"aldeoes": -5}}
+        }
+      ]
+    },
+    {
+      "id": "incendio_no_celeiro",
+      "titulo": "Chamas no Celeiro",
+      "estacao": "verao",
+      "gatilho": "noite",
+      "texto": "Um incêndio começou dentro de um depósito de alimentos. O vento ameaça levar as chamas para as casas próximas. Os moradores esperam ordens.",
+      "escolhas": [
+        {
+          "texto": "Salvar os alimentos armazenados.",
+          "efeito_texto": "Parte da comida é recuperada, mas casas próximas precisam de reparos.",
+          "efeitos": {"comida": -10, "madeira": -25, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": -3, "corrupcao": 0, "reputacao_faccao": {}}
+        },
+        {
+          "texto": "Concentrar esforços na proteção das casas.",
+          "efeito_texto": "Os moradores permanecem seguros, mas grande parte dos alimentos é destruída.",
+          "efeitos": {"comida": -30, "madeira": -5, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": 4, "corrupcao": 0, "reputacao_faccao": {"reino": 2}}
+        }
+      ]
+    },
+    {
+      "id": "o_ferreiro_exausto",
+      "titulo": "Martelos Cansados",
+      "estacao": "qualquer",
+      "gatilho": "guerra",
+      "texto": "Garran afirma que seus ajudantes estão trabalhando além de seus limites. A produção de armas tornou-se uma tarefa exaustiva. Os soldados ainda precisam de equipamentos.",
+      "escolhas": [
+        {
+          "texto": "Conceder descanso e pagamento adicional.",
+          "efeito_texto": "Os trabalhadores recuperam suas forças, mas a coroa assume novos gastos.",
+          "efeitos": {"comida": -5, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -15, "essencia": 0, "moral": 6, "corrupcao": 0, "reputacao_faccao": {"reino": 3}}
+        },
+        {
+          "texto": "Manter a produção intensiva.",
+          "efeito_texto": "A forja recupera mais ferro utilizável. O desgaste dos trabalhadores aumenta.",
+          "efeitos": {"comida": 0, "madeira": -10, "pedra": 0, "ferro": 15, "ouro": 0, "essencia": 0, "moral": -6, "corrupcao": 0, "reputacao_faccao": {"reino": -2}}
+        }
+      ]
+    },
+    {
+      "id": "carne_estragada",
+      "titulo": "Alimento Impuro",
+      "estacao": "verao",
+      "gatilho": "fome",
+      "texto": "Parte da carne armazenada começou a apodrecer. Algumas famílias pedem que ela seja aproveitada mesmo assim. Os curandeiros alertam para o risco de doença.",
+      "escolhas": [
+        {
+          "texto": "Descartar toda a carne comprometida.",
+          "efeito_texto": "O risco de doença diminui, mas as reservas de comida sofrem uma perda.",
+          "efeitos": {"comida": -25, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": -3, "corrupcao": 0, "reputacao_faccao": {}}
+        },
+        {
+          "texto": "Separar o alimento ainda aproveitável e comprar reposição.",
+          "efeito_texto": "Parte da reserva é preservada, mas a reposição custa ouro.",
+          "efeitos": {"comida": -10, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -15, "essencia": 0, "moral": 2, "corrupcao": 0, "reputacao_faccao": {"neutro": 1}}
+        }
+      ]
+    },
+    {
+      "id": "oferta_dos_corvos",
+      "titulo": "Espadas à Venda",
+      "estacao": "qualquer",
+      "gatilho": "guerra",
+      "texto": "Roderick chegou com uma proposta comercial. Seus homens recuperaram armas e ferro de um grupo de saqueadores. Ele aceita vender os materiais ou trocá-los por provisões.",
+      "escolhas": [
+        {
+          "texto": "Comprar os materiais recuperados.",
+          "efeito_texto": "O estoque de ferro aumenta, mas o tesouro financia os mercenários.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 25, "ouro": -25, "essencia": 0, "moral": 1, "corrupcao": 0, "reputacao_faccao": {"corvos": 4}}
+        },
+        {
+          "texto": "Trocar provisões pelos materiais.",
+          "efeito_texto": "O reino recebe ferro sem gastar ouro, mas perde alimentos.",
+          "efeitos": {"comida": -25, "madeira": 0, "pedra": 0, "ferro": 20, "ouro": 0, "essencia": 0, "moral": -2, "corrupcao": 0, "reputacao_faccao": {"corvos": 3}}
+        }
+      ]
+    },
+    {
+      "id": "o_enforcado_da_estrada",
+      "titulo": "A Advertência de Valmont",
+      "estacao": "qualquer",
+      "gatilho": "guerra",
+      "texto": "Um viajante foi encontrado morto próximo à fronteira. Uma mensagem de Gaerik foi deixada junto ao corpo. O Barão promete punir aqueles que desafiarem sua autoridade.",
+      "escolhas": [
+        {
+          "texto": "Sepultar o viajante com honras.",
+          "efeito_texto": "A cerimônia fortalece a união dos moradores, mas desafia publicamente Valmont.",
+          "efeitos": {"comida": -5, "madeira": -5, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": 6, "corrupcao": 0, "reputacao_faccao": {"aldeoes": 4, "barao": -5}}
+        },
+        {
+          "texto": "Realizar um sepultamento discreto.",
+          "efeito_texto": "A coroa evita uma provocação pública, mas o medo permanece entre os moradores.",
+          "efeitos": {"comida": 0, "madeira": -2, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": -4, "corrupcao": 0, "reputacao_faccao": {"aldeoes": -1}}
+        }
+      ]
+    },
+    {
+      "id": "ponte_arrastada",
+      "titulo": "A Ponte Perdida",
+      "estacao": "primavera",
+      "gatilho": "dia",
+      "texto": "As chuvas elevaram o nível do rio. Uma ponte utilizada pelos trabalhadores foi destruída. Mercadores e agricultores agora precisam percorrer caminhos mais longos.",
+      "escolhas": [
+        {
+          "texto": "Financiar a reconstrução.",
+          "efeito_texto": "A passagem é restaurada e a confiança dos trabalhadores aumenta.",
+          "efeitos": {"comida": 0, "madeira": -25, "pedra": -10, "ferro": 0, "ouro": 0, "essencia": 0, "moral": 5, "corrupcao": 0, "reputacao_faccao": {"aldeoes": 3}}
+        },
+        {
+          "texto": "Recuperar a madeira e utilizar o caminho alternativo.",
+          "efeito_texto": "Alguns materiais são recuperados, mas os atrasos prejudicam o abastecimento.",
+          "efeitos": {"comida": -10, "madeira": 10, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": -4, "corrupcao": 0, "reputacao_faccao": {"neutro": -2}}
+        }
+      ]
+    },
+    {
+      "id": "monge_ferido",
+      "titulo": "O Peregrino Ferido",
+      "estacao": "qualquer",
+      "gatilho": "dia",
+      "texto": "Um monge da Irmandade foi encontrado ferido na estrada. Carrega manuscritos que não permite que ninguém examine. Precisa de abrigo e tratamento.",
+      "escolhas": [
+        {
+          "texto": "Tratá-lo sem exigir explicações.",
+          "efeito_texto": "O monge recupera suas forças. A Irmandade reconhece a generosidade da Marca.",
+          "efeitos": {"comida": -10, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -5, "essencia": 0, "moral": 3, "corrupcao": 0, "reputacao_faccao": {"irmandade": 5}}
+        },
+        {
+          "texto": "Confiscar os manuscritos e vendê-los.",
+          "efeito_texto": "Um comprador paga pelos escritos. A Irmandade condena sua conduta.",
+          "efeitos": {"comida": -5, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 20, "essencia": 0, "moral": -3, "corrupcao": 0, "reputacao_faccao": {"irmandade": -7}}
+        }
+      ]
+    },
+    {
+      "id": "praga_nas_plantacoes",
+      "titulo": "A Terra Devorada",
+      "estacao": "primavera",
+      "gatilho": "colheita",
+      "texto": "Insetos começaram a destruir as plantações da Marca. Os agricultores afirmam que parte dos campos não poderá ser salva. Helena pede uma decisão antes que a infestação avance.",
+      "escolhas": [
+        {
+          "texto": "Destruir as plantações infestadas.",
+          "efeito_texto": "A infestação é contida, mas parte da produção é sacrificada.",
+          "efeitos": {"comida": -20, "madeira": -5, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": -2, "corrupcao": 0, "reputacao_faccao": {}}
+        },
+        {
+          "texto": "Contratar agricultores experientes do Vale.",
+          "efeito_texto": "Parte das plantações é recuperada, mas o tratamento exige pagamento.",
+          "efeitos": {"comida": -8, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -20, "essencia": 0, "moral": 3, "corrupcao": 0, "reputacao_faccao": {"aldeoes": 3}}
+        }
+      ]
+    },
+    {
+      "id": "mensagem_do_barao",
+      "titulo": "A Oferta de Gaerik",
+      "estacao": "qualquer",
+      "gatilho": "guerra",
+      "texto": "Um mensageiro de Valmont chegou ao forte. Gaerik oferece mantimentos em troca de um tributo e de uma declaração pública de submissão. Seus conselheiros discordam sobre a resposta.",
+      "escolhas": [
+        {
+          "texto": "Aceitar a oferta de Gaerik.",
+          "efeito_texto": "Os celeiros recebem alimento, mas a submissão enfraquece o prestígio da coroa.",
+          "efeitos": {"comida": 30, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -15, "essencia": 0, "moral": -7, "corrupcao": 0, "reputacao_faccao": {"barao": 5, "reino": -4}}
+        },
+        {
+          "texto": "Recusar e preparar uma resposta militar.",
+          "efeito_texto": "Sua independência é reafirmada. A mobilização consome suprimentos e agrava a rivalidade.",
+          "efeitos": {"comida": -10, "madeira": 0, "pedra": 0, "ferro": -5, "ouro": 0, "essencia": 0, "moral": 5, "corrupcao": 0, "reputacao_faccao": {"barao": -6, "reino": 3}}
+        }
+      ]
+    },
+    {
+      "id": "desabamento_na_pedreira",
+      "titulo": "Sob as Pedras",
+      "estacao": "qualquer",
+      "gatilho": "dia",
+      "texto": "Uma encosta desabou durante a extração de pedra. Trabalhadores ficaram feridos e ferramentas foram soterradas. As famílias exigem medidas de segurança.",
+      "escolhas": [
+        {
+          "texto": "Financiar o resgate e os reparos.",
+          "efeito_texto": "Os trabalhadores recebem assistência, mas os reparos consomem recursos.",
+          "efeitos": {"comida": -10, "madeira": -15, "pedra": 0, "ferro": 0, "ouro": -10, "essencia": 0, "moral": 7, "corrupcao": 0, "reputacao_faccao": {"reino": 3}}
+        },
+        {
+          "texto": "Socorrer os feridos e recuperar o material extraído.",
+          "efeito_texto": "Parte da pedra é recuperada, mas a falta de reparos revolta os trabalhadores.",
+          "efeitos": {"comida": -5, "madeira": 0, "pedra": 20, "ferro": 0, "ouro": 0, "essencia": 0, "moral": -6, "corrupcao": 0, "reputacao_faccao": {"reino": -3}}
+        }
+      ]
+    },
+    {
+      "id": "a_moeda_falsa",
+      "titulo": "Ouro sem Valor",
+      "estacao": "qualquer",
+      "gatilho": "caravana",
+      "texto": "Tobias descobriu moedas falsas misturadas aos pagamentos do reino. Os comerciantes ameaçam recusar todo o ouro da Marca. É preciso restaurar sua confiança.",
+      "escolhas": [
+        {
+          "texto": "Compensar os comerciantes prejudicados.",
+          "efeito_texto": "O tesouro sofre uma perda, mas os comerciantes recuperam a confiança.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -25, "essencia": 0, "moral": 3, "corrupcao": 0, "reputacao_faccao": {"neutro": 5}}
+        },
+        {
+          "texto": "Recusar a responsabilidade pelas moedas.",
+          "efeito_texto": "O ouro permanece nos cofres, mas a reputação comercial do reino sofre.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": -2, "corrupcao": 0, "reputacao_faccao": {"neutro": -6}}
+        }
+      ]
+    },
+    {
+      "id": "inverno_sem_pao",
+      "titulo": "O Último Pão",
+      "estacao": "inverno",
+      "gatilho": "fome",
+      "texto": "As reservas de alimento estão perigosamente baixas. Os soldados recebem rações maiores que os trabalhadores. Algumas famílias começaram a protestar diante do forte.",
+      "escolhas": [
+        {
+          "texto": "Dividir igualmente as reservas.",
+          "efeito_texto": "As famílias recebem mais alimento, mas a reserva destinada ao exército diminui.",
+          "efeitos": {"comida": -20, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": 5, "corrupcao": 0, "reputacao_faccao": {"reino": 3}}
+        },
+        {
+          "texto": "Manter as rações militares prioritárias.",
+          "efeito_texto": "Mais alimento permanece reservado à defesa. Os trabalhadores consideram a divisão injusta.",
+          "efeitos": {"comida": -5, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": -8, "corrupcao": 0, "reputacao_faccao": {"reino": -4}}
+        }
+      ]
+    },
+    {
+      "id": "sinos_na_floresta",
+      "titulo": "Sinos entre as Árvores",
+      "estacao": "qualquer",
+      "gatilho": "noite",
+      "texto": "Guardas ouviram sinos vindos da Floresta Corvina. Uma luz incomum apareceu entre as árvores. Pela manhã, encontraram uma relíquia envolvida por raízes escuras.",
+      "escolhas": [
+        {
+          "texto": "Absorver a essência da relíquia.",
+          "efeito_texto": "A relíquia concede essência, mas deixa marcas profundas de corrupção.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 2, "moral": -3, "corrupcao": 8, "reputacao_faccao": {"irmandade": -3}}
+        },
+        {
+          "texto": "Pedir aos monges que recolham a relíquia.",
+          "efeito_texto": "A ameaça é removida mediante uma contribuição de recursos ao mosteiro.",
+          "efeitos": {"comida": -10, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -10, "essencia": 0, "moral": 3, "corrupcao": 0, "reputacao_faccao": {"irmandade": 5}}
+        }
+      ]
+    },
+    {
+      "id": "festival_da_primavera",
+      "titulo": "Uma Noite sem Guerra",
+      "estacao": "primavera",
+      "gatilho": "paz",
+      "texto": "Os moradores pedem permissão para celebrar a chegada da primavera. Faz muito tempo que a vila não conhece alegria. Helena lembra que uma festa consumiria parte das reservas.",
+      "escolhas": [
+        {
+          "texto": "Financiar a celebração.",
+          "efeito_texto": "A população recupera a esperança, mas a festa exige alimento e ouro.",
+          "efeitos": {"comida": -20, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -10, "essencia": 0, "moral": 9, "corrupcao": 0, "reputacao_faccao": {"reino": 4}}
+        },
+        {
+          "texto": "Permitir apenas uma pequena celebração.",
+          "efeito_texto": "Uma festa modesta preserva parte das reservas, mas decepciona algumas famílias.",
+          "efeitos": {"comida": -5, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": 1, "corrupcao": 0, "reputacao_faccao": {}}
+        },
+        {
+          "texto": "Proibir a celebração.",
+          "efeito_texto": "Nenhum recurso é gasto. Os moradores sentem que suas tradições perderam importância.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": -5, "corrupcao": 0, "reputacao_faccao": {"reino": -2}}
+        }
+      ]
+    },
+    {
+      "id": "animais_sem_pasto",
+      "titulo": "Campos Ressequidos",
+      "estacao": "verao",
+      "gatilho": "dia",
+      "texto": "O calor destruiu grande parte das pastagens. Os animais começam a perder peso. Os criadores pedem acesso aos grãos armazenados para evitar perdas maiores.",
+      "escolhas": [
+        {
+          "texto": "Alimentar os animais com os grãos.",
+          "efeito_texto": "Os rebanhos são preservados, mas os celeiros perdem alimento.",
+          "efeitos": {"comida": -20, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": 4, "corrupcao": 0, "reputacao_faccao": {"aldeoes": 2}}
+        },
+        {
+          "texto": "Abater parte dos rebanhos e compensar os criadores.",
+          "efeito_texto": "O reino recebe carne imediatamente, mas precisa indenizar os proprietários.",
+          "efeitos": {"comida": 20, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -15, "essencia": 0, "moral": -3, "corrupcao": 0, "reputacao_faccao": {"aldeoes": -2}}
+        }
+      ]
+    },
+    {
+      "id": "recruta_assustado",
+      "titulo": "A Espada que Treme",
+      "estacao": "qualquer",
+      "gatilho": "guerra",
+      "texto": "Um jovem recruta abandonou seu posto ao ouvir rumores de um ataque. Aldric considera sua atitude perigosa para a disciplina. O rapaz afirma que ainda não está preparado para morrer.",
+      "escolhas": [
+        {
+          "texto": "Oferecer treinamento adicional.",
+          "efeito_texto": "Os soldados percebem que suas vidas possuem valor. O treinamento exige mantimentos e equipamento.",
+          "efeitos": {"comida": -10, "madeira": 0, "pedra": 0, "ferro": -5, "ouro": 0, "essencia": 0, "moral": 5, "corrupcao": 0, "reputacao_faccao": {"reino": 2}}
+        },
+        {
+          "texto": "Expulsar o recruta e recuperar seu equipamento.",
+          "efeito_texto": "Parte do material retorna ao arsenal, mas a decisão causa temor entre os soldados.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 5, "ouro": 0, "essencia": 0, "moral": -4, "corrupcao": 0, "reputacao_faccao": {"reino": -1}}
+        }
+      ]
+    },
+    {
+      "id": "mercadoria_do_pantano",
+      "titulo": "Remédios das Águas Mortas",
+      "estacao": "qualquer",
+      "gatilho": "caravana",
+      "texto": "Comerciantes do Pântano de Cinza trouxeram ervas medicinais. Seus preparados são considerados eficazes pelos moradores do clã. Alguns aldeões da Marca desconfiam de sua origem.",
+      "escolhas": [
+        {
+          "texto": "Comprar os preparados para os curandeiros.",
+          "efeito_texto": "Os curandeiros ampliam seus suprimentos, mas a compra consome ouro.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -20, "essencia": 0, "moral": 5, "corrupcao": 0, "reputacao_faccao": {"cla_pantano": 4}}
+        },
+        {
+          "texto": "Recusar a mercadoria.",
+          "efeito_texto": "O reino evita o gasto, mas desagrada aos comerciantes do pântano.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": 1, "corrupcao": 0, "reputacao_faccao": {"cla_pantano": -4}}
+        }
+      ]
+    },
+    {
+      "id": "ladrao_de_pao",
+      "titulo": "O Crime da Fome",
+      "estacao": "qualquer",
+      "gatilho": "fome",
+      "texto": "Um morador foi surpreendido roubando pão do celeiro. Afirma que seus filhos não comem desde o dia anterior. Os guardas pedem uma punição.",
+      "escolhas": [
+        {
+          "texto": "Perdoar o roubo e alimentar a família.",
+          "efeito_texto": "A compaixão fortalece a confiança na coroa, mas o celeiro perde mais alimento.",
+          "efeitos": {"comida": -12, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": 6, "corrupcao": 0, "reputacao_faccao": {"reino": 3}}
+        },
+        {
+          "texto": "Recuperar o pão e exigir restituição.",
+          "efeito_texto": "A propriedade roubada é devolvida. Parte da população considera a decisão cruel.",
+          "efeitos": {"comida": 5, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": -5, "corrupcao": 0, "reputacao_faccao": {"reino": -2}}
+        }
+      ]
+    },
+    {
+      "id": "a_paz_comprada",
+      "titulo": "Uma Trégua Duvidosa",
+      "estacao": "qualquer",
+      "gatilho": "guerra",
+      "texto": "Um oficial de Valmont oferece devolver suprimentos capturados em troca de ouro. Ele afirma que suas ordens permitem a negociação. Aldric suspeita que o acordo seja uma demonstração de fraqueza.",
+      "escolhas": [
+        {
+          "texto": "Pagar pela devolução dos suprimentos.",
+          "efeito_texto": "Parte das provisões retorna à Marca, mas o inimigo recebe ouro.",
+          "efeitos": {"comida": 25, "madeira": 0, "pedra": 0, "ferro": 5, "ouro": -25, "essencia": 0, "moral": -3, "corrupcao": 0, "reputacao_faccao": {"barao": 2}}
+        },
+        {
+          "texto": "Recusar e compensar as famílias afetadas.",
+          "efeito_texto": "A coroa mantém sua posição, mas utiliza suas próprias reservas para cobrir as perdas.",
+          "efeitos": {"comida": -15, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -5, "essencia": 0, "moral": 5, "corrupcao": 0, "reputacao_faccao": {"barao": -3, "reino": 2}}
+        }
+      ]
+    },
+    {
+      "id": "chuva_de_granizo",
+      "titulo": "Pedras do Céu",
+      "estacao": "primavera",
+      "gatilho": "colheita",
+      "texto": "Uma chuva de granizo destruiu parte das plantações. Os agricultores tentam salvar o que ainda permanece de pé. Não possuem ferramentas suficientes para recuperar todos os campos.",
+      "escolhas": [
+        {
+          "texto": "Distribuir ferramentas e materiais.",
+          "efeito_texto": "Parte da produção é recuperada, mas o reino sacrifica recursos de construção.",
+          "efeitos": {"comida": -5, "madeira": -15, "pedra": 0, "ferro": -10, "ouro": 0, "essencia": 0, "moral": 4, "corrupcao": 0, "reputacao_faccao": {"aldeoes": 3}}
+        },
+        {
+          "texto": "Aceitar as perdas da colheita.",
+          "efeito_texto": "Os materiais permanecem disponíveis, mas a produção de alimentos sofre uma grande perda.",
+          "efeitos": {"comida": -25, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": -4, "corrupcao": 0, "reputacao_faccao": {"aldeoes": -2}}
+        }
+      ]
+    },
+    {
+      "id": "ossos_sob_o_forte",
+      "titulo": "Os Mortos sem Nome",
+      "estacao": "qualquer",
+      "gatilho": "dia",
+      "texto": "Construtores encontraram ossos humanos sob uma antiga fundação. Os moradores acreditam que pertencem a soldados de uma guerra esquecida. Alguns se recusam a continuar trabalhando.",
+      "escolhas": [
+        {
+          "texto": "Realizar um sepultamento digno.",
+          "efeito_texto": "Os trabalhadores retomam suas atividades, mas o sepultamento consome materiais.",
+          "efeitos": {"comida": 0, "madeira": -5, "pedra": -10, "ferro": 0, "ouro": 0, "essencia": 0, "moral": 5, "corrupcao": 0, "reputacao_faccao": {"reino": 2}}
+        },
+        {
+          "texto": "Remover os ossos e recuperar a fundação.",
+          "efeito_texto": "Pedras aproveitáveis são recuperadas. Os moradores consideram a atitude desrespeitosa.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 15, "ferro": 0, "ouro": 0, "essencia": 0, "moral": -5, "corrupcao": 0, "reputacao_faccao": {"reino": -2}}
+        }
+      ]
+    },
+    {
+      "id": "a_cobranca_dos_corvos",
+      "titulo": "A Palavra e o Ouro",
+      "estacao": "qualquer",
+      "gatilho": "paz",
+      "texto": "Roderick exige pagamento por mantimentos fornecidos anteriormente. Afirma que seus homens cumpriram todos os acordos. Helena alerta que o pagamento reduzirá as reservas disponíveis.",
+      "escolhas": [
+        {
+          "texto": "Pagar integralmente a dívida.",
+          "efeito_texto": "Os Corvos reconhecem sua honra, mas o tesouro perde parte considerável de suas reservas.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -25, "essencia": 0, "moral": 3, "corrupcao": 0, "reputacao_faccao": {"corvos": 6}}
+        },
+        {
+          "texto": "Oferecer pagamento em recursos.",
+          "efeito_texto": "O ouro é preservado, mas Roderick aceita a troca com evidente insatisfação.",
+          "efeitos": {"comida": -15, "madeira": 0, "pedra": 0, "ferro": -15, "ouro": 0, "essencia": 0, "moral": 0, "corrupcao": 0, "reputacao_faccao": {"corvos": -2}}
+        }
+      ]
+    },
+    {
+      "id": "caixote_nas_ondas",
+      "titulo": "O Presente do Mar",
+      "estacao": "outono",
+      "gatilho": "dia",
+      "texto": "Uma tempestade trouxe um grande caixote até a Costa dos Náufragos. Seu conteúdo permanece protegido da água. Tobias e Elara demonstram interesse pelo achado.",
+      "escolhas": [
+        {
+          "texto": "Entregar o caixote a Tobias para negociar seu conteúdo.",
+          "efeito_texto": "As mercadorias são vendidas, mas Elara perde a oportunidade de investigá-las.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 25, "essencia": 0, "moral": 0, "corrupcao": 0, "reputacao_faccao": {"neutro": -2}}
+        },
+        {
+          "texto": "Financiar a investigação de Elara.",
+          "efeito_texto": "Elara examina os objetos continentais. A investigação exige recursos.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -10, "essencia": 0, "moral": 2, "corrupcao": 0, "reputacao_faccao": {"neutro": 5}}
+        }
+      ]
+    },
+    {
+      "id": "a_fonte_envenenada",
+      "titulo": "Água Amarga",
+      "estacao": "verao",
+      "gatilho": "dia",
+      "texto": "A água de uma fonte começou a apresentar gosto estranho. Vários moradores adoeceram após utilizá-la. Não sabemos se a causa foi natural ou provocada por alguém.",
+      "escolhas": [
+        {
+          "texto": "Limpar a fonte e comprar água limpa.",
+          "efeito_texto": "Os moradores recuperam o acesso à água segura, mas o trabalho exige recursos.",
+          "efeitos": {"comida": 0, "madeira": -10, "pedra": -10, "ferro": 0, "ouro": -10, "essencia": 0, "moral": 6, "corrupcao": 0, "reputacao_faccao": {"reino": 3}}
+        },
+        {
+          "texto": "Fechar a fonte e utilizar fontes distantes.",
+          "efeito_texto": "O perigo imediato é evitado, mas os deslocamentos prejudicam a produção de alimentos.",
+          "efeitos": {"comida": -10, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": -4, "corrupcao": 0, "reputacao_faccao": {}}
+        }
+      ]
+    },
+    {
+      "id": "o_conselho_dividido",
+      "titulo": "Duas Vozes, Uma Coroa",
+      "estacao": "qualquer",
+      "gatilho": "guerra",
+      "texto": "Aldric pede que os recursos disponíveis sejam utilizados na preparação militar. Helena insiste que a produção de alimentos deve receber prioridade. Ambos possuem razões para temer o futuro.",
+      "escolhas": [
+        {
+          "texto": "Financiar a preparação militar.",
+          "efeito_texto": "O arsenal recebe ferro, mas recursos destinados ao abastecimento são utilizados.",
+          "efeitos": {"comida": -10, "madeira": 0, "pedra": 0, "ferro": 20, "ouro": -15, "essencia": 0, "moral": 2, "corrupcao": 0, "reputacao_faccao": {}}
+        },
+        {
+          "texto": "Priorizar a produção de alimentos.",
+          "efeito_texto": "Os celeiros recebem provisões. Parte dos materiais militares é negociada para financiar a compra.",
+          "efeitos": {"comida": 25, "madeira": 0, "pedra": 0, "ferro": -10, "ouro": -5, "essencia": 0, "moral": 3, "corrupcao": 0, "reputacao_faccao": {}}
+        }
+      ]
+    },
+    {
+      "id": "falsas_bandeiras",
+      "titulo": "Corvos de Mentira",
+      "estacao": "qualquer",
+      "gatilho": "guerra",
+      "texto": "Uma aldeia foi saqueada por homens que utilizavam o símbolo dos Corvos. Lysa afirma que os atacantes pareciam soldados de Valmont. Roderick exige que seu nome não seja condenado sem provas.",
+      "escolhas": [
+        {
+          "texto": "Financiar uma investigação independente.",
+          "efeito_texto": "Os Corvos reconhecem sua imparcialidade, mas os investigadores precisam ser pagos.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -15, "essencia": 0, "moral": 2, "corrupcao": 0, "reputacao_faccao": {"corvos": 5}}
+        },
+        {
+          "texto": "Compensar a aldeia e condenar os Corvos.",
+          "efeito_texto": "Os aldeões recebem ajuda, mas Roderick considera sua decisão uma traição.",
+          "efeitos": {"comida": -15, "madeira": -5, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": 4, "corrupcao": 0, "reputacao_faccao": {"aldeoes": 4, "corvos": -7}}
+        }
+      ]
+    },
+    {
+      "id": "o_herbalista_errante",
+      "titulo": "O Curandeiro sem Terra",
+      "estacao": "qualquer",
+      "gatilho": "caravana",
+      "texto": "Um curandeiro viajante oferece seus serviços à Marca. Afirma conhecer tratamentos para doenças comuns do inverno. Exige pagamento adiantado e provisões para permanecer.",
+      "escolhas": [
+        {
+          "texto": "Contratar o curandeiro.",
+          "efeito_texto": "Os moradores recebem atendimento, mas o reino assume os custos de sua estadia.",
+          "efeitos": {"comida": -10, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -20, "essencia": 0, "moral": 7, "corrupcao": 0, "reputacao_faccao": {"reino": 3}}
+        },
+        {
+          "texto": "Dispensar seus serviços.",
+          "efeito_texto": "As reservas permanecem intactas. As famílias doentes demonstram descontentamento.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": -4, "corrupcao": 0, "reputacao_faccao": {}}
+        }
+      ]
+    },
+    {
+      "id": "o_lago_congelado",
+      "titulo": "Gelo Traiçoeiro",
+      "estacao": "inverno",
+      "gatilho": "dia",
+      "texto": "Pescadores descobriram um lago congelado rico em peixes. O gelo parece firme em algumas partes e frágil em outras. A fome torna a oportunidade difícil de ignorar.",
+      "escolhas": [
+        {
+          "texto": "Organizar uma pesca em áreas seguras.",
+          "efeito_texto": "O reino recebe alimento, mas precisa fornecer cordas, madeira e equipamento.",
+          "efeitos": {"comida": 20, "madeira": -10, "pedra": 0, "ferro": -5, "ouro": 0, "essencia": 0, "moral": 2, "corrupcao": 0, "reputacao_faccao": {}}
+        },
+        {
+          "texto": "Comprar alimentos e proibir a pesca no lago.",
+          "efeito_texto": "Os pescadores evitam o perigo, mas a compra de mantimentos consome ouro.",
+          "efeitos": {"comida": 10, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -20, "essencia": 0, "moral": 3, "corrupcao": 0, "reputacao_faccao": {}}
+        }
+      ]
+    },
+    {
+      "id": "sangue_nas_cartas",
+      "titulo": "A Carta Interceptada",
+      "estacao": "qualquer",
+      "gatilho": "guerra",
+      "texto": "Guardas encontraram um mensageiro carregando documentos de Valmont. Ele afirma desconhecer o conteúdo das cartas. Os documentos possuem marcas utilizadas por oficiais do Barão.",
+      "escolhas": [
+        {
+          "texto": "Confiscar as cartas e libertar o mensageiro.",
+          "efeito_texto": "Sua conduta é vista como justa. O reino paga escribas para examinar os documentos.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -10, "essencia": 0, "moral": 3, "corrupcao": 0, "reputacao_faccao": {"barao": -3}}
+        },
+        {
+          "texto": "Entregar o mensageiro aos Corvos por recompensa.",
+          "efeito_texto": "Os mercenários pagam pela captura. Os moradores temem que um inocente tenha sido condenado.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 20, "essencia": 0, "moral": -5, "corrupcao": 0, "reputacao_faccao": {"corvos": 3, "barao": -4}}
+        }
+      ]
+    },
+    {
+      "id": "chama_sem_lenha",
+      "titulo": "A Chama Impossível",
+      "estacao": "inverno",
+      "gatilho": "noite",
+      "texto": "Uma chama azul surgiu dentro de um braseiro vazio. Ela aquece a sala sem consumir madeira. Morana adverte que aquela manifestação está ligada à essência corrompida.",
+      "escolhas": [
+        {
+          "texto": "Absorver a essência da chama.",
+          "efeito_texto": "A manifestação desaparece e você recebe essência. A corrupção avança dentro de seu corpo.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 1, "moral": -2, "corrupcao": 7, "reputacao_faccao": {"irmandade": -2}}
+        },
+        {
+          "texto": "Pagar Morana para dispersar a chama.",
+          "efeito_texto": "A manifestação é contida sem exposição adicional, mas o ritual exige recursos.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -15, "essencia": 0, "moral": 3, "corrupcao": 0, "reputacao_faccao": {"cla_pantano": 4}}
+        }
+      ]
+    },
+    {
+      "id": "a_greve_dos_mineiros",
+      "titulo": "Martelos no Chão",
+      "estacao": "qualquer",
+      "gatilho": "moral_baixa",
+      "texto": "Mineiros interromperam um carregamento destinado à Marca. Alegam que o preço pago pelo ferro não sustenta suas famílias. Borislav pede uma revisão dos acordos.",
+      "escolhas": [
+        {
+          "texto": "Aumentar o pagamento pelo ferro.",
+          "efeito_texto": "O carregamento é liberado e a confiança dos mineiros melhora. O reino paga mais pelo material.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 20, "ouro": -30, "essencia": 0, "moral": 3, "corrupcao": 0, "reputacao_faccao": {"mineiros": 6}}
+        },
+        {
+          "texto": "Cancelar a compra e pagar pelo trabalho já realizado.",
+          "efeito_texto": "O reino evita o gasto maior, mas perde o carregamento e parte da confiança dos mineiros.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -5, "essencia": 0, "moral": -3, "corrupcao": 0, "reputacao_faccao": {"mineiros": -4}}
+        }
+      ]
+    },
+    {
+      "id": "o_ultimo_desejo",
+      "titulo": "A Promessa ao Veterano",
+      "estacao": "qualquer",
+      "gatilho": "paz",
+      "texto": "Um antigo soldado de seu pai morreu após uma longa doença. Pediu que sua família recebesse proteção da coroa. Aldric conhecia aquele homem desde antes da queda do reino.",
+      "escolhas": [
+        {
+          "texto": "Conceder uma recompensa à família.",
+          "efeito_texto": "Os soldados percebem que seu serviço será lembrado. A recompensa consome ouro e alimento.",
+          "efeitos": {"comida": -10, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -15, "essencia": 0, "moral": 7, "corrupcao": 0, "reputacao_faccao": {"reino": 4}}
+        },
+        {
+          "texto": "Oferecer apenas um sepultamento militar.",
+          "efeito_texto": "O veterano recebe honras, mas sua família permanece sem apoio material suficiente.",
+          "efeitos": {"comida": 0, "madeira": -5, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": -2, "corrupcao": 0, "reputacao_faccao": {}}
+        }
+      ]
+    },
+    {
+      "id": "enchente_no_vale",
+      "titulo": "O Vale Submerso",
+      "estacao": "primavera",
+      "gatilho": "dia",
+      "texto": "O rio transbordou e inundou propriedades do Vale Dourado. Marta pede ajuda para reconstruir os depósitos destruídos. A Marca também necessita de materiais para suas próprias construções.",
+      "escolhas": [
+        {
+          "texto": "Enviar materiais e alimentos.",
+          "efeito_texto": "Os aldeões recebem ajuda significativa. As reservas da Marca diminuem.",
+          "efeitos": {"comida": -10, "madeira": -20, "pedra": -10, "ferro": 0, "ouro": 0, "essencia": 0, "moral": 4, "corrupcao": 0, "reputacao_faccao": {"aldeoes": 7}}
+        },
+        {
+          "texto": "Enviar apenas uma pequena contribuição.",
+          "efeito_texto": "A Marca preserva a maior parte de suas reservas, mas o Vale esperava mais.",
+          "efeitos": {"comida": 0, "madeira": -5, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": -1, "corrupcao": 0, "reputacao_faccao": {"aldeoes": -2}}
+        }
+      ]
+    },
+    {
+      "id": "caravana_de_luxo",
+      "titulo": "Riquezas em Tempos de Fome",
+      "estacao": "qualquer",
+      "gatilho": "caravana",
+      "texto": "Uma caravana oferece tecidos finos, bebidas e objetos ornamentais. Alguns moradores desejam celebrar o crescimento da Marca. Helena considera essas mercadorias desnecessárias.",
+      "escolhas": [
+        {
+          "texto": "Comprar mercadorias para distribuir à população.",
+          "efeito_texto": "Os moradores recebem bens raros, mas o tesouro perde ouro.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -25, "essencia": 0, "moral": 8, "corrupcao": 0, "reputacao_faccao": {"neutro": 3}}
+        },
+        {
+          "texto": "Comprar apenas mantimentos da caravana.",
+          "efeito_texto": "O reino reforça suas reservas, mas ainda precisa pagar o preço exigido pelo mercador.",
+          "efeitos": {"comida": 15, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -15, "essencia": 0, "moral": 1, "corrupcao": 0, "reputacao_faccao": {"neutro": 1}}
+        }
+      ]
+    },
+    {
+      "id": "o_idolo_enterrado",
+      "titulo": "O Ídolo sem Rosto",
+      "estacao": "qualquer",
+      "gatilho": "dia",
+      "texto": "Agricultores desenterraram uma pequena estátua de origem desconhecida. Os animais se recusam a aproximar dela. Durante a noite, marcas escuras apareceram nas mãos de quem a encontrou.",
+      "escolhas": [
+        {
+          "texto": "Recolher a essência contida no ídolo.",
+          "efeito_texto": "O objeto perde seu poder, mas parte da corrupção passa para você.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 2, "moral": -5, "corrupcao": 9, "reputacao_faccao": {"irmandade": -4}}
+        },
+        {
+          "texto": "Isolar o ídolo até a chegada da Irmandade.",
+          "efeito_texto": "A exposição ao objeto termina, mas a contenção exige materiais e pagamento aos monges.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": -10, "ferro": 0, "ouro": -15, "essencia": 0, "moral": 3, "corrupcao": 0, "reputacao_faccao": {"irmandade": 5}}
+        }
+      ]
+    },
+    {
+      "id": "lobos_no_inverno",
+      "titulo": "A Fome dos Lobos",
+      "estacao": "inverno",
+      "gatilho": "noite",
+      "texto": "Uma alcateia faminta aproximou-se das casas. Os animais atacaram parte do rebanho durante a madrugada. Os caçadores pedem apoio para afastá-los.",
+      "escolhas": [
+        {
+          "texto": "Equipar os caçadores para eliminar a ameaça.",
+          "efeito_texto": "A carne recuperada reforça as reservas, mas a caçada exige equipamento.",
+          "efeitos": {"comida": 15, "madeira": -5, "pedra": 0, "ferro": -10, "ouro": 0, "essencia": 0, "moral": 4, "corrupcao": 0, "reputacao_faccao": {}}
+        },
+        {
+          "texto": "Reforçar os cercados e recolher os animais.",
+          "efeito_texto": "Os rebanhos ficam protegidos, mas os reparos consomem madeira.",
+          "efeitos": {"comida": -5, "madeira": -20, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": 2, "corrupcao": 0, "reputacao_faccao": {}}
+        }
+      ]
+    },
+    {
+      "id": "soldos_atrasados",
+      "titulo": "O Silêncio dos Soldados",
+      "estacao": "qualquer",
+      "gatilho": "moral_baixa",
+      "texto": "Os soldados exigem o pagamento de seus soldos atrasados. Alguns afirmam que não continuarão servindo sem receber. Aldric teme perder a confiança da guarnição.",
+      "escolhas": [
+        {
+          "texto": "Pagar os soldos integralmente.",
+          "efeito_texto": "A confiança militar é restaurada, mas os cofres sofrem uma grande perda.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -30, "essencia": 0, "moral": 8, "corrupcao": 0, "reputacao_faccao": {"reino": 4}}
+        },
+        {
+          "texto": "Oferecer mantimentos como pagamento parcial.",
+          "efeito_texto": "Os soldados recebem provisões, mas continuam insatisfeitos com a dívida.",
+          "efeitos": {"comida": -15, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": -3, "corrupcao": 0, "reputacao_faccao": {"reino": -2}}
+        }
+      ]
+    },
+    {
+      "id": "o_cobrador_corrupto",
+      "titulo": "Ouro nas Mãos Erradas",
+      "estacao": "qualquer",
+      "gatilho": "imposto_alto",
+      "texto": "Helena descobriu que um cobrador exigia pagamentos superiores aos tributos estabelecidos. Parte do ouro foi escondida em sua própria casa. Os moradores aguardam justiça.",
+      "escolhas": [
+        {
+          "texto": "Devolver o ouro e compensar as vítimas.",
+          "efeito_texto": "A população recupera a confiança, mas as compensações consomem parte do tesouro real.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -15, "essencia": 0, "moral": 8, "corrupcao": 0, "reputacao_faccao": {"reino": 5}}
+        },
+        {
+          "texto": "Confiscar o ouro em benefício da coroa.",
+          "efeito_texto": "O tesouro recebe os valores escondidos, mas os moradores não são ressarcidos.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 25, "essencia": 0, "moral": -7, "corrupcao": 0, "reputacao_faccao": {"reino": -4}}
+        }
+      ]
+    },
+    {
+      "id": "pescadores_do_pantano",
+      "titulo": "Uma Rede Vazia",
+      "estacao": "outono",
+      "gatilho": "fome",
+      "texto": "Hakon informa que a pesca foi ruim no Pântano de Cinza. Seu povo precisa de grãos para complementar as reservas. Em troca, oferece materiais retirados das palafitas antigas.",
+      "escolhas": [
+        {
+          "texto": "Trocar alimentos por materiais.",
+          "efeito_texto": "O clã recebe comida e a Marca recebe madeira e ferro, mas perde parte de suas provisões.",
+          "efeitos": {"comida": -25, "madeira": 15, "pedra": 0, "ferro": 10, "ouro": 0, "essencia": 0, "moral": -1, "corrupcao": 0, "reputacao_faccao": {"cla_pantano": 5}}
+        },
+        {
+          "texto": "Preservar os alimentos da Marca.",
+          "efeito_texto": "Os moradores da Marca preservam suas rações, mas o clã considera a recusa uma quebra de solidariedade.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": 2, "corrupcao": 0, "reputacao_faccao": {"cla_pantano": -5}}
+        }
+      ]
+    },
+    {
+      "id": "a_torre_rachada",
+      "titulo": "Pedras sobre Cabeças",
+      "estacao": "qualquer",
+      "gatilho": "dia",
+      "texto": "Uma antiga torre apresenta rachaduras perigosas. Os guardas se recusam a permanecer em seu interior. Garran afirma que a estrutura pode ser recuperada com novos materiais.",
+      "escolhas": [
+        {
+          "texto": "Financiar o reforço da torre.",
+          "efeito_texto": "A estrutura volta a ser considerada segura, mas os reparos consomem materiais.",
+          "efeitos": {"comida": 0, "madeira": -10, "pedra": -20, "ferro": -5, "ouro": 0, "essencia": 0, "moral": 5, "corrupcao": 0, "reputacao_faccao": {}}
+        },
+        {
+          "texto": "Desmontar a estrutura e recuperar seus materiais.",
+          "efeito_texto": "Parte da pedra é recuperada. A perda da torre causa insegurança entre os defensores.",
+          "efeitos": {"comida": 0, "madeira": 5, "pedra": 20, "ferro": 0, "ouro": 0, "essencia": 0, "moral": -5, "corrupcao": 0, "reputacao_faccao": {}}
+        }
+      ]
+    },
+    {
+      "id": "o_homem_de_valmont",
+      "titulo": "Um Inimigo Desarmado",
+      "estacao": "qualquer",
+      "gatilho": "guerra",
+      "texto": "Um soldado de Valmont apareceu diante da paliçada. Abandonou seu comandante após semanas de fome. Oferece informações sobre a situação do feudo em troca de proteção.",
+      "escolhas": [
+        {
+          "texto": "Oferecer proteção sob vigilância.",
+          "efeito_texto": "O desertor revela relatos preocupantes sobre Valmont, mas sua manutenção consome recursos.",
+          "efeitos": {"comida": -10, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -5, "essencia": 0, "moral": 3, "corrupcao": 0, "reputacao_faccao": {"barao": -3}}
+        },
+        {
+          "texto": "Confiscar suas armas e expulsá-lo.",
+          "efeito_texto": "O arsenal recebe ferro, mas a decisão desagrada aos moradores que defendiam sua proteção.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 8, "ouro": 0, "essencia": 0, "moral": -3, "corrupcao": 0, "reputacao_faccao": {"aldeoes": -2}}
+        }
+      ]
+    },
+    {
+      "id": "a_prova_de_fe",
+      "titulo": "O Pedido da Irmandade",
+      "estacao": "qualquer",
+      "gatilho": "paz",
+      "texto": "Seraphine solicita uma contribuição para restaurar parte do mosteiro. Afirma que as antigas estruturas protegem conhecimentos perigosos. Helena lembra que a Marca também precisa de reparos.",
+      "escolhas": [
+        {
+          "texto": "Enviar os materiais solicitados.",
+          "efeito_texto": "A Irmandade reconhece seu compromisso, mas as construções da Marca perdem recursos.",
+          "efeitos": {"comida": 0, "madeira": -15, "pedra": -20, "ferro": 0, "ouro": 0, "essencia": 0, "moral": 2, "corrupcao": 0, "reputacao_faccao": {"irmandade": 7}}
+        },
+        {
+          "texto": "Preservar os materiais para a Marca.",
+          "efeito_texto": "As construções locais permanecem abastecidas, mas a Irmandade recebe sua recusa com desapontamento.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": 2, "corrupcao": 0, "reputacao_faccao": {"irmandade": -4}}
+        }
+      ]
+    },
+    {
+      "id": "sonhos_de_cinza",
+      "titulo": "Vozes durante o Sono",
+      "estacao": "qualquer",
+      "gatilho": "noite",
+      "texto": "Você desperta após ouvir vozes que pareciam vir de dentro de seu próprio corpo. Morana reconhece os sinais de contato com a essência. Ela oferece duas formas de lidar com a manifestação.",
+      "escolhas": [
+        {
+          "texto": "Aprofundar o contato com a essência.",
+          "efeito_texto": "Você recolhe essência da manifestação, mas fortalece a corrupção.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 1, "moral": -2, "corrupcao": 8, "reputacao_faccao": {}}
+        },
+        {
+          "texto": "Realizar um ritual de contenção.",
+          "efeito_texto": "O ritual reduz parte da corrupção existente, mas consome materiais e pagamento.",
+          "efeitos": {"comida": -5, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -20, "essencia": 0, "moral": 2, "corrupcao": -5, "reputacao_faccao": {"cla_pantano": 2}}
+        }
+      ]
+    },
+    {
+      "id": "celeiros_dos_nobres",
+      "titulo": "A Fome e os Privilégios",
+      "estacao": "qualquer",
+      "gatilho": "fome",
+      "texto": "Moradores descobriram que famílias abastadas mantêm depósitos particulares de comida. Enquanto isso, trabalhadores passam fome. Helena alerta que confiscar essas reservas provocará conflitos.",
+      "escolhas": [
+        {
+          "texto": "Comprar parte das reservas particulares.",
+          "efeito_texto": "O alimento é obtido sem confisco, mas os proprietários exigem um preço elevado.",
+          "efeitos": {"comida": 25, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -30, "essencia": 0, "moral": 4, "corrupcao": 0, "reputacao_faccao": {}}
+        },
+        {
+          "texto": "Confiscar as reservas e distribuir parte delas.",
+          "efeito_texto": "O celeiro recebe comida, mas a disputa entre famílias reduz a confiança na coroa.",
+          "efeitos": {"comida": 30, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": -4, "corrupcao": 0, "reputacao_faccao": {"reino": -3}}
+        }
+      ]
+    },
+    {
+      "id": "a_festa_dos_veteranos",
+      "titulo": "Lembranças da Guerra",
+      "estacao": "outono",
+      "gatilho": "paz",
+      "texto": "Veteranos pedem uma cerimônia em memória dos soldados mortos. Desejam reunir as famílias e honrar os nomes esquecidos. O pedido chega em um momento de reconstrução.",
+      "escolhas": [
+        {
+          "texto": "Financiar a cerimônia.",
+          "efeito_texto": "As famílias recebem reconhecimento e os soldados recuperam parte do ânimo.",
+          "efeitos": {"comida": -10, "madeira": 0, "pedra": -5, "ferro": 0, "ouro": -10, "essencia": 0, "moral": 8, "corrupcao": 0, "reputacao_faccao": {"reino": 4}}
+        },
+        {
+          "texto": "Realizar uma homenagem simples.",
+          "efeito_texto": "Poucos recursos são consumidos, mas os veteranos esperavam maior reconhecimento.",
+          "efeitos": {"comida": -3, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": 2, "corrupcao": 0, "reputacao_faccao": {}}
+        }
+      ]
+    },
+    {
+      "id": "o_mercador_desesperado",
+      "titulo": "Mercadorias sem Destino",
+      "estacao": "qualquer",
+      "gatilho": "caravana",
+      "texto": "Um mercador perdeu seus animais durante a viagem. Precisa vender toda a carga para pagar seu retorno. Oferece madeira e ferro por um preço abaixo do habitual.",
+      "escolhas": [
+        {
+          "texto": "Comprar toda a carga pelo preço oferecido.",
+          "efeito_texto": "O reino obtém materiais baratos, mas utiliza parte considerável de seu ouro.",
+          "efeitos": {"comida": 0, "madeira": 20, "pedra": 0, "ferro": 15, "ouro": -25, "essencia": 0, "moral": 0, "corrupcao": 0, "reputacao_faccao": {"neutro": 2}}
+        },
+        {
+          "texto": "Oferecer um preço justo e comprar parte da carga.",
+          "efeito_texto": "O mercador recebe condições melhores para retornar, mas a Marca obtém menos materiais pelo mesmo preço.",
+          "efeitos": {"comida": 0, "madeira": 10, "pedra": 0, "ferro": 8, "ouro": -25, "essencia": 0, "moral": 3, "corrupcao": 0, "reputacao_faccao": {"neutro": 6}}
+        }
+      ]
+    },
+    {
+      "id": "o_mensageiro_do_vale",
+      "titulo": "Um Pedido Urgente",
+      "estacao": "qualquer",
+      "gatilho": "guerra",
+      "texto": "Marta enviou notícias de uma nova cobrança de Valmont. Algumas aldeias entregarão suas últimas provisões se ninguém as ajudar. Ela pede recursos para sustentar a resistência local.",
+      "escolhas": [
+        {
+          "texto": "Enviar alimentos e equipamentos.",
+          "efeito_texto": "As aldeias recebem apoio, mas o reino perde reservas destinadas à própria defesa.",
+          "efeitos": {"comida": -20, "madeira": 0, "pedra": 0, "ferro": -10, "ouro": 0, "essencia": 0, "moral": 4, "corrupcao": 0, "reputacao_faccao": {"aldeoes": 7, "barao": -3}}
+        },
+        {
+          "texto": "Recusar o pedido e proteger a Marca.",
+          "efeito_texto": "O reino preserva suas reservas, mas as aldeias se sentem abandonadas.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": -4, "corrupcao": 0, "reputacao_faccao": {"aldeoes": -6}}
+        }
+      ]
+    },
+    {
+      "id": "madeira_podre",
+      "titulo": "O Estoque Perdido",
+      "estacao": "outono",
+      "gatilho": "dia",
+      "texto": "A umidade apodreceu parte da madeira armazenada. Construtores alertam que utilizar o material seria perigoso. Garran sugere separar apenas aquilo que ainda possui utilidade.",
+      "escolhas": [
+        {
+          "texto": "Descartar toda a madeira comprometida.",
+          "efeito_texto": "Os materiais inseguros são removidos, mas o estoque sofre uma perda significativa.",
+          "efeitos": {"comida": 0, "madeira": -25, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": 2, "corrupcao": 0, "reputacao_faccao": {}}
+        },
+        {
+          "texto": "Pagar trabalhadores para recuperar o material aproveitável.",
+          "efeito_texto": "Parte da madeira é preservada, mas a recuperação exige pagamento.",
+          "efeitos": {"comida": 0, "madeira": -8, "pedra": 0, "ferro": 0, "ouro": -15, "essencia": 0, "moral": 0, "corrupcao": 0, "reputacao_faccao": {}}
+        }
+      ]
+    },
+    {
+      "id": "a_disputa_das_faccoes",
+      "titulo": "Aliados Incompatíveis",
+      "estacao": "qualquer",
+      "gatilho": "paz",
+      "texto": "Mercenários dos Corvos discutiram com comerciantes das Colinas. Os mineiros acusam os mercenários de cobrar valores injustos pela proteção. Ambos exigem que a coroa intervenha.",
+      "escolhas": [
+        {
+          "texto": "Compensar os mineiros.",
+          "efeito_texto": "Os mineiros reconhecem sua proteção. Os Corvos consideram a decisão injusta.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -10, "essencia": 0, "moral": 1, "corrupcao": 0, "reputacao_faccao": {"mineiros": 5, "corvos": -4}}
+        },
+        {
+          "texto": "Reconhecer a cobrança dos Corvos e pagar parte dela.",
+          "efeito_texto": "Os mercenários recebem apoio, mas os mineiros passam a desconfiar de sua imparcialidade.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -10, "essencia": 0, "moral": -1, "corrupcao": 0, "reputacao_faccao": {"corvos": 5, "mineiros": -4}}
+        },
+        {
+          "texto": "Dividir a compensação entre as facções.",
+          "efeito_texto": "A disputa termina sem uma ruptura, mas o acordo custa mais ao tesouro.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -25, "essencia": 0, "moral": 3, "corrupcao": 0, "reputacao_faccao": {"mineiros": 2, "corvos": 2}}
+        }
+      ]
+    },
+    {
+      "id": "o_cristal_da_nevoa",
+      "titulo": "Um Fragmento do Desconhecido",
+      "estacao": "qualquer",
+      "gatilho": "noite",
+      "texto": "Um fragmento cristalino foi encontrado entre destroços vindos da Névoa. Elara reconhece marcas semelhantes às de sua terra. A Irmandade teme que o objeto contenha essência de origem desconhecida.",
+      "escolhas": [
+        {
+          "texto": "Absorver a essência do fragmento.",
+          "efeito_texto": "O fragmento concede poder, mas sua corrupção aumenta intensamente.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 2, "moral": -4, "corrupcao": 10, "reputacao_faccao": {"irmandade": -5}}
+        },
+        {
+          "texto": "Financiar o estudo do fragmento.",
+          "efeito_texto": "Elara e os monges investigam sua origem. O reino paga pela contenção do objeto.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": -10, "ferro": 0, "ouro": -20, "essencia": 0, "moral": 2, "corrupcao": 0, "reputacao_faccao": {"irmandade": 6, "neutro": 3}}
+        }
+      ]
+    },
+    {
+      "id": "prisioneiros_sem_dono",
+      "titulo": "Homens da Bandeira Inimiga",
+      "estacao": "qualquer",
+      "gatilho": "guerra",
+      "texto": "Soldados inimigos capturados pedem alimento e tratamento. Alguns foram recrutados contra a própria vontade. Mantê-los exige recursos que poderiam sustentar a Marca.",
+      "escolhas": [
+        {
+          "texto": "Alimentar os prisioneiros e libertá-los desarmados.",
+          "efeito_texto": "Sua reputação entre os aldeões melhora, mas a alimentação dos prisioneiros consome reservas.",
+          "efeitos": {"comida": -20, "madeira": 0, "pedra": 0, "ferro": 5, "ouro": 0, "essencia": 0, "moral": 4, "corrupcao": 0, "reputacao_faccao": {"aldeoes": 4}}
+        },
+        {
+          "texto": "Negociar a devolução dos prisioneiros.",
+          "efeito_texto": "Valmont paga um resgate, mas os moradores temem que os soldados retornem à guerra.",
+          "efeitos": {"comida": -5, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 25, "essencia": 0, "moral": -4, "corrupcao": 0, "reputacao_faccao": {"barao": 2}}
+        }
+      ]
+    },
+    {
+      "id": "a_noite_dos_famintos",
+      "titulo": "Portões Cercados",
+      "estacao": "qualquer",
+      "gatilho": "fome",
+      "texto": "Uma multidão se reuniu diante do celeiro real. Os moradores exigem alimento e ameaçam tomar as reservas. Os guardas aguardam sua decisão com as mãos sobre as espadas.",
+      "escolhas": [
+        {
+          "texto": "Abrir o celeiro e distribuir rações.",
+          "efeito_texto": "A revolta é evitada, mas grande parte da reserva de emergência é consumida.",
+          "efeitos": {"comida": -30, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": 9, "corrupcao": 0, "reputacao_faccao": {"reino": 5}}
+        },
+        {
+          "texto": "Manter o celeiro fechado e dispersar a multidão.",
+          "efeito_texto": "As reservas permanecem protegidas, mas a população perde confiança em sua liderança.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": -10, "corrupcao": 0, "reputacao_faccao": {"reino": -7}}
+        },
+        {
+          "texto": "Distribuir rações limitadas e comprar novos mantimentos.",
+          "efeito_texto": "Parte da tensão diminui. O abastecimento emergencial compromete o tesouro.",
+          "efeitos": {"comida": -10, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -25, "essencia": 0, "moral": 4, "corrupcao": 0, "reputacao_faccao": {"reino": 2}}
+        }
+      ]
+    },
+    {
+      "id": "o_tributo_da_guerra",
+      "titulo": "Tudo pela Vitória",
+      "estacao": "qualquer",
+      "gatilho": "imposto_alto",
+      "texto": "A manutenção do exército exige recursos cada vez maiores. Helena informa que os trabalhadores estão sendo sufocados pelos tributos. Aldric teme que reduzir a arrecadação comprometa a preparação militar.",
+      "escolhas": [
+        {
+          "texto": "Realizar uma cobrança militar extraordinária.",
+          "efeito_texto": "O tesouro recebe novos recursos, mas o descontentamento cresce perigosamente.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 10, "ouro": 30, "essencia": 0, "moral": -9, "corrupcao": 0, "reputacao_faccao": {"reino": -5}}
+        },
+        {
+          "texto": "Custear a campanha com as reservas da coroa.",
+          "efeito_texto": "A população recebe alívio, mas o arsenal e os cofres assumem os custos.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": -10, "ouro": -25, "essencia": 0, "moral": 8, "corrupcao": 0, "reputacao_faccao": {"reino": 4}}
+        }
+      ]
+    },
+    {
+      "id": "a_nevoa_na_costa",
+      "titulo": "O Mar sem Horizonte",
+      "estacao": "qualquer",
+      "gatilho": "noite",
+      "texto": "Pescadores afirmam ter visto a Névoa se aproximar das praias de Aldermar. Alguns juram ter ouvido sinos vindos de embarcações invisíveis. O medo começa a se espalhar pelas comunidades costeiras. Elara insiste que precisamos compreender o fenômeno.",
+      "escolhas": [
+        {
+          "texto": "Financiar observadores na costa.",
+          "efeito_texto": "Os moradores recebem relatos mais confiáveis, mas a investigação exige provisões e ouro.",
+          "efeitos": {"comida": -10, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -20, "essencia": 0, "moral": 5, "corrupcao": 0, "reputacao_faccao": {"neutro": 4, "irmandade": 2}}
+        },
+        {
+          "texto": "Restringir temporariamente a pesca costeira.",
+          "efeito_texto": "Os pescadores são afastados do fenômeno, mas a perda de alimento agrava as preocupações.",
+          "efeitos": {"comida": -20, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": 0, "essencia": 0, "moral": -3, "corrupcao": 0, "reputacao_faccao": {"neutro": -2}}
+        },
+        {
+          "texto": "Solicitar uma investigação da Irmandade.",
+          "efeito_texto": "Os monges assumem a investigação em troca de recursos para sua ordem.",
+          "efeitos": {"comida": 0, "madeira": 0, "pedra": 0, "ferro": 0, "ouro": -25, "essencia": 0, "moral": 3, "corrupcao": 0, "reputacao_faccao": {"irmandade": 6}}
+        }
+      ]
+    }
+  ]
+}
