@@ -20,7 +20,7 @@ export const POSTOS_DEF = [
   { id: 'pantano', nome: 'Torre do Pântano', x: 146, y: 128, renda: { ouro: 5 }, max: 4, desc: 'Controla o comércio do sul da ilha.' },
 ];
 
-export const DIAS_CARENCIA = 5;             // nenhum ataque antes do dia 5
+export const DIAS_CARENCIA = 8;             // nenhum ataque antes do dia 8
 const rr = (rnd, a, b) => a + rnd() * (b - a);
 
 export function iniciarBarao(g) {
@@ -106,7 +106,7 @@ export function tickBarao(g, dia, rnd = Math.random, hooks = {}) {
   // sabotar
   if (dia >= DIAS_CARENCIA + 3 && b.tropas.espiao > 0 && dia >= b.retiradaAte && dia - (b.ult_sabotagem || 0) >= 4) opcoes.push({ a: 'sabotar', s: 0.85 + rnd() * 0.1 });
   // cercar (só quando acha vantagem)
-  if (dia >= 16 && dia >= b.retiradaAte && dia - (b.ult_cerco || 0) >= 6 && meu >= 18 && meu >= defEst * 1.25) opcoes.push({ a: 'cercar', s: 1.2 + rnd() * 0.1 });
+  if (dia >= 24 && dia >= b.retiradaAte && dia - (b.ult_cerco || 0) >= 6 && meu >= 18 && meu >= defEst * 1.25) opcoes.push({ a: 'cercar', s: 1.2 + rnd() * 0.1 });
 
   opcoes.sort((a, c) => c.s - a.s);
   opcoes.push({ a: 'treinar', s: 0 });                     // gestão do exército: acontece todo dia, fora do limite de ações

@@ -1,0 +1,450 @@
+{
+  "construcoes": [
+    {
+      "id": "casa",
+      "nome": "Casa",
+      "categoria": "povo",
+      "nivel_max": 3,
+      "descricao": "Oferece abrigo aos moradores e aumenta a capacidade populacional do reino. Melhorias proporcionam maior conforto e proteção contra o inverno.",
+      "dica_uso": "Construa novas casas antes de receber refugiados ou ampliar a população.",
+      "requer_texto": "Madeira, trabalhadores disponíveis e terreno livre."
+    },
+    {
+      "id": "fazenda",
+      "nome": "Fazenda",
+      "categoria": "producao",
+      "nivel_max": 3,
+      "descricao": "Produz alimentos conforme a fertilidade do terreno e a estação. Sua produção diminui durante o inverno.",
+      "dica_uso": "Priorize fazendas antes de aumentar a população ou recrutar soldados.",
+      "requer_texto": "Madeira, terreno fértil e agricultores disponíveis."
+    },
+    {
+      "id": "celeiro",
+      "nome": "Celeiro",
+      "categoria": "armazenamento",
+      "nivel_max": 3,
+      "descricao": "Armazena alimentos e reduz perdas causadas pelo clima. Melhorias aumentam sua capacidade e conservação.",
+      "dica_uso": "Amplie os celeiros antes das grandes colheitas e da chegada do inverno.",
+      "requer_texto": "Madeira, trabalhadores e uma área protegida."
+    },
+    {
+      "id": "serraria",
+      "nome": "Serraria",
+      "categoria": "producao",
+      "nivel_max": 3,
+      "descricao": "Permite a produção regular de madeira. Melhorias tornam o trabalho dos lenhadores mais eficiente.",
+      "dica_uso": "Construa cedo para sustentar a expansão da vila e suas fortificações.",
+      "requer_texto": "Madeira, trabalhadores e proximidade de uma floresta."
+    },
+    {
+      "id": "pedreira",
+      "nome": "Pedreira",
+      "categoria": "producao",
+      "nivel_max": 3,
+      "descricao": "Extrai pedra utilizada em construções resistentes. Melhorias permitem aproveitar depósitos mais difíceis.",
+      "dica_uso": "Estabeleça uma pedreira antes de substituir as defesas de madeira.",
+      "requer_texto": "Madeira, ferramentas de ferro, trabalhadores e um depósito de pedra."
+    },
+    {
+      "id": "mina_ferro",
+      "nome": "Mina de Ferro",
+      "categoria": "producao",
+      "nivel_max": 3,
+      "descricao": "Extrai ferro necessário para armas, armaduras e ferramentas. Galerias mais profundas oferecem maior produção.",
+      "dica_uso": "Garanta uma produção constante de ferro antes de equipar grandes exércitos.",
+      "requer_texto": "Madeira, pedra, ferramentas e acesso a uma jazida de ferro."
+    },
+    {
+      "id": "armazem",
+      "nome": "Armazém",
+      "categoria": "armazenamento",
+      "nivel_max": 3,
+      "descricao": "Armazena madeira, pedra, ferro e demais materiais do reino. Melhorias aumentam sua capacidade e resistência.",
+      "dica_uso": "Amplie o armazém quando a produção começar a superar sua capacidade.",
+      "requer_texto": "Madeira, trabalhadores e terreno acessível."
+    },
+    {
+      "id": "palicada",
+      "nome": "Paliçada",
+      "categoria": "defesa",
+      "nivel_max": 3,
+      "descricao": "Uma barreira de madeira que dificulta a entrada de invasores. É vulnerável ao fogo e às armas de cerco.",
+      "dica_uso": "Proteja o núcleo da vila antes da primeira incursão de Valmont.",
+      "requer_texto": "Madeira e espaço livre para conectar os segmentos."
+    },
+    {
+      "id": "muralha",
+      "nome": "Muralha de Pedra",
+      "categoria": "defesa",
+      "nivel_max": 3,
+      "descricao": "Uma fortificação resistente contra ataques convencionais. Melhorias aumentam sua resistência aos cercos.",
+      "dica_uso": "Substitua as paliçadas quando possuir pedra suficiente e uma economia estável.",
+      "requer_texto": "Pedra, madeira, trabalhadores e produção estabelecida de materiais."
+    },
+    {
+      "id": "torre_vigia",
+      "nome": "Torre de Vigia",
+      "categoria": "defesa",
+      "nivel_max": 3,
+      "descricao": "Amplia a visão sobre os arredores e permite detectar ameaças próximas. Também serve como posição elevada para arqueiros.",
+      "dica_uso": "Posicione torres nas entradas da vila e nas regiões próximas às fronteiras.",
+      "requer_texto": "Madeira, trabalhadores e guardas disponíveis."
+    },
+    {
+      "id": "portao",
+      "nome": "Portão Fortificado",
+      "categoria": "defesa",
+      "nivel_max": 3,
+      "descricao": "Controla a passagem de moradores, soldados e visitantes pelas fortificações. Pode ser reforçado com ferro.",
+      "dica_uso": "Proteja os portões com guardas e torres próximas.",
+      "requer_texto": "Madeira, ferro e segmentos de fortificação adjacentes."
+    },
+    {
+      "id": "quartel",
+      "nome": "Quartel",
+      "categoria": "militar",
+      "nivel_max": 3,
+      "descricao": "Permite recrutar soldados e organizar destacamentos. Melhorias liberam unidades militares mais especializadas.",
+      "dica_uso": "Construa quando possuir alimento suficiente para sustentar os primeiros soldados.",
+      "requer_texto": "Madeira, comida, moradores disponíveis e acesso ao marechal Aldric."
+    },
+    {
+      "id": "patio_treino",
+      "nome": "Pátio de Treino",
+      "categoria": "militar",
+      "nivel_max": 3,
+      "descricao": "Permite desenvolver as habilidades de combate do rei e de seus soldados. Treinamentos avançados exigem instrutores e equipamentos adequados.",
+      "dica_uso": "Treine seus homens antes de enviá-los contra adversários experientes.",
+      "requer_texto": "Quartel, madeira, espaço aberto e instrutores disponíveis."
+    },
+    {
+      "id": "forja",
+      "nome": "Forja",
+      "categoria": "producao",
+      "nivel_max": 3,
+      "descricao": "Produz e melhora armas, armaduras e ferramentas. Permite restaurar a espada e a armadura herdadas do antigo rei.",
+      "dica_uso": "Melhore a forja sempre que os equipamentos atuais se tornarem insuficientes.",
+      "requer_texto": "Madeira, pedra, ferro e os serviços do ferreiro Garran."
+    },
+    {
+      "id": "curandeiro",
+      "nome": "Casa do Curandeiro",
+      "categoria": "povo",
+      "nivel_max": 3,
+      "descricao": "Trata moradores doentes e soldados feridos. Melhorias permitem atender casos mais graves.",
+      "dica_uso": "Estabeleça um local de tratamento antes das primeiras grandes batalhas.",
+      "requer_texto": "Madeira, alimentos, ervas medicinais e um curandeiro."
+    },
+    {
+      "id": "mercado",
+      "nome": "Mercado",
+      "categoria": "comercio",
+      "nivel_max": 3,
+      "descricao": "Permite comprar e vender recursos e mercadorias. Melhorias ampliam as oportunidades comerciais com outras comunidades.",
+      "dica_uso": "Construa quando possuir excedentes de produção ou precisar importar recursos.",
+      "requer_texto": "Madeira, ouro e contato com comerciantes como Tobias."
+    },
+    {
+      "id": "sala_guerra",
+      "nome": "Sala de Guerra",
+      "categoria": "militar",
+      "nivel_max": 3,
+      "descricao": "Centraliza mapas, informações militares e planejamento de campanhas. Melhorias permitem coordenar exércitos maiores e forças aliadas.",
+      "dica_uso": "Construa antes de iniciar uma invasão contra Valmont.",
+      "requer_texto": "Forte estabelecido, quartel, madeira, pedra e acesso aos conselheiros reais."
+    },
+    {
+      "id": "taverna",
+      "nome": "Taverna",
+      "categoria": "povo",
+      "nivel_max": 3,
+      "descricao": "Oferece descanso aos moradores e reúne viajantes, mercenários e informantes. Seu funcionamento consome alimentos e ouro.",
+      "dica_uso": "Construa quando a moral estiver difícil de manter ou precisar de informações sobre a ilha.",
+      "requer_texto": "Madeira, comida, ouro e um trabalhador disponível."
+    },
+    {
+      "id": "capela",
+      "nome": "Capela",
+      "categoria": "povo",
+      "nivel_max": 3,
+      "descricao": "Oferece conforto espiritual e ajuda a preservar a moral durante períodos difíceis. Não produz essência nem elimina corrupção por si só.",
+      "dica_uso": "Construa para fortalecer a população antes de guerras prolongadas e invernos severos.",
+      "requer_texto": "Madeira, pedra e trabalhadores disponíveis."
+    },
+    {
+      "id": "altar_essencia",
+      "nome": "Altar de Essência",
+      "categoria": "magia",
+      "nivel_max": 3,
+      "descricao": "Permite preparar rituais, estudar feitiços e realizar práticas de contenção da corrupção. Sua utilização depende de essência obtida fora do altar.",
+      "dica_uso": "Construa somente após compreender os ensinamentos iniciais da Irmandade.",
+      "requer_texto": "Pedra, essência, iniciação na magia e orientação de Seraphine ou Morana."
+    },
+    {
+      "id": "posto_caca",
+      "nome": "Posto de Caça",
+      "categoria": "producao",
+      "nivel_max": 3,
+      "descricao": "Organiza a caça e a coleta de alimentos silvestres. Sua produção depende da presença de animais nas regiões próximas.",
+      "dica_uso": "Construa para complementar a produção agrícola durante períodos de escassez.",
+      "requer_texto": "Madeira, caçadores disponíveis e proximidade de áreas selvagens."
+    },
+    {
+      "id": "estabulo",
+      "nome": "Estábulo",
+      "categoria": "militar",
+      "nivel_max": 3,
+      "descricao": "Abriga cavalos utilizados pela cavalaria, pelos batedores e pelo transporte de suprimentos. Melhorias permitem manter animais mais resistentes.",
+      "dica_uso": "Construa quando puder sustentar cavalos sem comprometer as reservas de alimento.",
+      "requer_texto": "Madeira, pedra, comida, ouro e acesso ao comércio de cavalos."
+    }
+  ],
+  "unidades": [
+    {
+      "id": "milicia",
+      "nome": "Milícia da Marca",
+      "classe": "infantaria",
+      "nivel_max": 5,
+      "descricao": "Moradores armados com equipamentos simples. São baratos de recrutar, mas possuem pouca experiência militar.",
+      "forca_texto": "Forte contra saqueadores isolados e inimigos desprotegidos quando luta em grupo.",
+      "fraqueza_texto": "Fraco contra soldados profissionais, cavalaria e arqueiros.",
+      "falas_batalha": [
+        "Pelas nossas famílias!",
+        "Não deixem que alcancem as casas!",
+        "A Marca ainda está de pé!"
+      ]
+    },
+    {
+      "id": "espadachim",
+      "nome": "Espadachim da Marca",
+      "classe": "infantaria",
+      "nivel_max": 5,
+      "descricao": "Soldado treinado no combate com espada e escudo. Forma a base de um exército profissional.",
+      "forca_texto": "Forte contra infantaria leve, milícias e arqueiros em combate próximo.",
+      "fraqueza_texto": "Fraco contra cavalaria em campo aberto e armas pesadas de impacto.",
+      "falas_batalha": [
+        "Escudos erguidos!",
+        "Mantenham a formação!",
+        "Avancem pela coroa!"
+      ]
+    },
+    {
+      "id": "lanceiro",
+      "nome": "Lanceiro",
+      "classe": "lanceiro",
+      "nivel_max": 5,
+      "descricao": "Soldado equipado com uma lança de guerra. Torna-se especialmente eficaz quando mantém uma formação defensiva.",
+      "forca_texto": "Forte contra cavalaria e inimigos que avançam diretamente sobre sua formação.",
+      "fraqueza_texto": "Fraco contra arqueiros e infantaria que consegue romper sua formação.",
+      "falas_batalha": [
+        "Firmem as lanças!",
+        "Não abram a formação!",
+        "Que venham os cavalos!"
+      ]
+    },
+    {
+      "id": "arqueiro",
+      "nome": "Arqueiro",
+      "classe": "arqueiro",
+      "nivel_max": 5,
+      "descricao": "Combatente equipado com arco e flechas. Ataca à distância e aproveita posições elevadas.",
+      "forca_texto": "Forte contra infantaria leve, lanceiros desprotegidos e inimigos distantes.",
+      "fraqueza_texto": "Fraco contra cavalaria veloz, escudos resistentes e combate próximo.",
+      "falas_batalha": [
+        "Flechas preparadas!",
+        "Mantenham-nos afastados!",
+        "Disparem!"
+      ]
+    },
+    {
+      "id": "besteiro",
+      "nome": "Besteiro",
+      "classe": "arqueiro",
+      "nivel_max": 5,
+      "descricao": "Combatente equipado com uma besta de guerra. Seus disparos possuem grande força, mas exigem tempo para recarregar.",
+      "forca_texto": "Forte contra infantaria protegida por armaduras e alvos em posições defensivas.",
+      "fraqueza_texto": "Fraco contra inimigos rápidos e ataques durante a recarga.",
+      "falas_batalha": [
+        "A armadura deles não bastará!",
+        "Protejam-nos enquanto recarregamos!",
+        "Disparo pronto!"
+      ]
+    },
+    {
+      "id": "cavaleiro",
+      "nome": "Cavaleiro de Guerra",
+      "classe": "cavalaria",
+      "nivel_max": 5,
+      "descricao": "Guerreiro montado e equipado para realizar ataques poderosos. Exige recursos consideráveis para manter seu equipamento e cavalo.",
+      "forca_texto": "Forte contra arqueiros expostos, infantaria dispersa e inimigos em retirada.",
+      "fraqueza_texto": "Fraco contra lanceiros organizados, terrenos estreitos e pântanos.",
+      "falas_batalha": [
+        "Pela honra da coroa!",
+        "Avancem comigo!",
+        "Quebrem suas fileiras!"
+      ]
+    },
+    {
+      "id": "batedor",
+      "nome": "Batedor Real",
+      "classe": "especial",
+      "nivel_max": 5,
+      "descricao": "Soldado especializado em reconhecimento e exploração. Revela áreas desconhecidas e alerta sobre ameaças próximas.",
+      "forca_texto": "Forte contra inimigos isolados e na identificação antecipada de ameaças.",
+      "fraqueza_texto": "Fraco contra grupos numerosos e combates prolongados.",
+      "falas_batalha": [
+        "Avistamos movimento adiante!",
+        "Há inimigos entre as árvores!",
+        "Precisamos informar o marechal!"
+      ]
+    },
+    {
+      "id": "espiao",
+      "nome": "Espião da Coroa",
+      "classe": "especial",
+      "nivel_max": 5,
+      "descricao": "Agente treinado para obter informações e investigar atividades inimigas. Evita confrontos diretos e depende de discrição.",
+      "forca_texto": "Forte contra redes de informação inimigas e territórios com pouca vigilância.",
+      "fraqueza_texto": "Fraco contra patrulhas organizadas, guardas experientes e combate aberto.",
+      "falas_batalha": [
+        "Fui descoberto!",
+        "Minha missão ainda não terminou.",
+        "As informações precisam chegar à coroa!"
+      ]
+    },
+    {
+      "id": "carroceiro",
+      "nome": "Carroceiro de Campanha",
+      "classe": "especial",
+      "nivel_max": 5,
+      "descricao": "Responsável pelo transporte de alimentos, equipamentos e materiais do exército. Permite sustentar campanhas longe da Marca.",
+      "forca_texto": "Forte contra o desgaste causado pela falta de suprimentos em campanhas prolongadas.",
+      "fraqueza_texto": "Fraco contra qualquer unidade de combate quando está sem escolta.",
+      "falas_batalha": [
+        "Protejam as provisões!",
+        "A carroça está sob ataque!",
+        "Sem alimento, não haverá exército!"
+      ]
+    },
+    {
+      "id": "ariete",
+      "nome": "Ariete de Cerco",
+      "classe": "cerco",
+      "nivel_max": 5,
+      "descricao": "Estrutura pesada operada por uma equipe de soldados. Destinada à destruição de portões e barreiras fortificadas.",
+      "forca_texto": "Forte contra portões, paliçadas e estruturas defensivas vulneráveis.",
+      "fraqueza_texto": "Fraco contra fogo, ataques de flanco e inimigos que eliminam seus operadores.",
+      "falas_batalha": [
+        "O portão está cedendo!",
+        "Mais um impacto!",
+        "Protejam os operadores!"
+      ]
+    },
+    {
+      "id": "catapulta",
+      "nome": "Catapulta de Guerra",
+      "classe": "cerco",
+      "nivel_max": 5,
+      "descricao": "Máquina de cerco utilizada para lançar pedras contra fortificações. Exige operadores treinados, munição e proteção constante.",
+      "forca_texto": "Forte contra muralhas, torres e grandes formações pouco móveis.",
+      "fraqueza_texto": "Fraco contra cavalaria, ataques próximos e terrenos que impedem seu posicionamento.",
+      "falas_batalha": [
+        "Máquina preparada!",
+        "As muralhas começam a ceder!",
+        "Precisamos de mais pedras!"
+      ]
+    },
+    {
+      "id": "mercenario_corvo",
+      "nome": "Veterano dos Corvos",
+      "classe": "infantaria",
+      "nivel_max": 5,
+      "descricao": "Mercenário experiente da Companhia dos Corvos. Possui grande capacidade de combate, mas exige pagamento e respeito aos acordos.",
+      "forca_texto": "Forte contra infantaria comum, bandidos e combates em terrenos irregulares.",
+      "fraqueza_texto": "Fraco contra cavalaria pesada e campanhas que comprometem seu pagamento.",
+      "falas_batalha": [
+        "Os Corvos não abandonam os seus!",
+        "Já enfrentamos coisa pior!",
+        "Honraremos o acordo!"
+      ]
+    },
+    {
+      "id": "guarda_real",
+      "nome": "Guarda Real da Marca",
+      "classe": "infantaria",
+      "nivel_max": 5,
+      "descricao": "Guerreiro de elite escolhido entre os soldados mais experientes do reino. Jura proteger o rei e permanecer firme diante de ameaças superiores.",
+      "forca_texto": "Forte contra infantaria profissional, ataques de criaturas e combates defensivos prolongados.",
+      "fraqueza_texto": "Fraco contra armas de cerco, ataques mágicos poderosos e desgaste sem reposição.",
+      "falas_batalha": [
+        "Protejam o rei!",
+        "Nenhum homem passa por nós!",
+        "Até o último suspiro, pela Marca!"
+      ]
+    },
+    {
+      "id": "curandeiro_campo",
+      "nome": "Curandeiro de Campanha",
+      "classe": "especial",
+      "nivel_max": 5,
+      "descricao": "Acompanha o exército para tratar ferimentos e recuperar soldados incapacitados. Depende de suprimentos medicinais e não utiliza magia.",
+      "forca_texto": "Forte contra o desgaste de tropas e perdas provocadas por ferimentos tratáveis.",
+      "fraqueza_texto": "Fraco contra ataques diretos, falta de medicamentos e ferimentos fatais.",
+      "falas_batalha": [
+        "Tragam os feridos!",
+        "Ainda podemos salvá-lo!",
+        "Preciso de proteção!"
+      ]
+    }
+  ],
+  "feiticos": [
+    {
+      "id": "cura",
+      "nome": "Sopro da Vida",
+      "descricao": "Utiliza essência para acelerar a recuperação de ferimentos do usuário ou de um aliado, sem ressuscitar os mortos.",
+      "preco_texto": "Consome pouca essência e provoca uma pequena quantidade de corrupção.",
+      "lore": "A Irmandade desenvolveu esta técnica para preservar a vida de seus guardiões. Seraphine ensina que toda recuperação forçada cobra algo do praticante.",
+      "risco_texto": "O uso repetido provoca exaustão, tremores e perda de vitalidade, reduzindo a capacidade de continuar lutando."
+    },
+    {
+      "id": "lamina_em_brasa",
+      "nome": "Lâmina em Brasa",
+      "descricao": "Envolve temporariamente a arma do usuário em chamas de essência, ampliando seu poder ofensivo.",
+      "preco_texto": "Consome uma quantidade moderada de essência e acumula corrupção enquanto permanece ativa.",
+      "lore": "Antigos guerreiros da Cinza utilizavam esta técnica contra criaturas resistentes ao aço. Muitos morreram quando as chamas começaram a consumir seus próprios corpos.",
+      "risco_texto": "O abuso provoca queimaduras no usuário, perda de resistência e deterioração do controle sobre as chamas."
+    },
+    {
+      "id": "muralha_de_pedra",
+      "nome": "Muralha dos Antigos",
+      "descricao": "Ergue temporariamente uma barreira de pedra que bloqueia passagens, projéteis e avanços inimigos.",
+      "preco_texto": "Consome uma quantidade elevada de essência e provoca corrupção moderada.",
+      "lore": "As inscrições das Colinas de Ferro descrevem guardiões capazes de mover a própria montanha. A Irmandade preservou apenas uma pequena parte dessa técnica.",
+      "risco_texto": "A utilização excessiva torna os membros rígidos e pode provocar o desmoronamento prematuro da barreira, colocando aliados em perigo."
+    },
+    {
+      "id": "tempestade",
+      "nome": "Tempestade da Cinza",
+      "descricao": "Desencadeia uma tempestade de essência sobre uma área, atingindo diversos inimigos com descargas violentas.",
+      "preco_texto": "Consome muita essência e provoca uma quantidade elevada de corrupção.",
+      "lore": "Os antigos registros afirmam que um único praticante destruiu uma formação inteira com esta técnica. Seu corpo jamais foi encontrado entre os mortos.",
+      "risco_texto": "Com corrupção elevada, a tempestade pode atingir aliados, ferir o próprio usuário e provocar perda temporária de consciência."
+    },
+    {
+      "id": "olhos_na_nevoa",
+      "nome": "Olhos na Névoa",
+      "descricao": "Amplia temporariamente a percepção do usuário, revelando criaturas próximas, inimigos ocultos e vestígios de essência.",
+      "preco_texto": "Consome pouca essência inicialmente, mas acumula corrupção enquanto a percepção permanece ampliada.",
+      "lore": "Morana recuperou esta técnica de manuscritos anteriores à fundação da Irmandade. Seus antigos praticantes afirmavam enxergar coisas que não pertenciam ao mundo dos vivos.",
+      "risco_texto": "O uso prolongado provoca visões falsas, desorientação e dificuldade para distinguir ameaças reais de manifestações da corrupção."
+    },
+    {
+      "id": "coracao_do_abismo",
+      "nome": "Coração do Abismo",
+      "descricao": "Liberta uma onda devastadora de essência corrompida ao redor do usuário, atingindo inimigos e aliados indiscriminadamente.",
+      "preco_texto": "Consome uma quantidade extrema de essência, sacrifica parte da vitalidade do usuário e provoca corrupção severa.",
+      "lore": "Esta técnica foi proibida após destruir os guardiões de um antigo santuário junto com aqueles que pretendiam derrotar. Velkan tentou dominar seu poder antes de perder o controle da própria essência.",
+      "risco_texto": "O abuso pode causar ferimentos permanentes, perda de controle do personagem e morte, mesmo quando todos os inimigos são derrotados."
+    }
+  ]
+}

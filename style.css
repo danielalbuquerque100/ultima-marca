@@ -59,6 +59,8 @@ h3.sec { margin: 14px 0 6px; color: #d9b866; font-size: 15px; }
 #ev-escolhas button { display: block; width: 100%; text-align: left; margin: 7px 0; padding: 11px 13px; background: #3b2a16; color: #f6e8c4; border: 1px solid #8a6a38; border-radius: 9px; font: 15px Georgia, serif; }
 #ev-escolhas button:hover { background: #4d371c; }
 #ev-resultado { background: rgba(0,0,0,.3); border-left: 3px solid #d9b34a; padding: 9px 11px; line-height: 1.4; }
+#novo-confirma input { width: 100%; box-sizing: border-box; padding: 10px; margin: 6px 0; font: 16px Georgia, serif; background: #1a120a; color: #f3e3b0; border: 1px solid #8a6a38; border-radius: 8px; }
+#novo-confirma button[disabled] { opacity: .4; }
 #vitoria { position: fixed; inset: 0; background: rgba(10,8,4,.9); color: #f3e3b0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 30px; gap: 14px; z-index: 50; font-family: Georgia, serif; }
 #vitoria[hidden] { display: none; }
 #vitoria h2 { font-size: 40px; color: #ffd24a; margin: 0; }

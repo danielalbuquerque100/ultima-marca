@@ -443,11 +443,11 @@ export function step(g, input, dt) {
 }
 
 export function toSave(g) {
-  return { v: 3, seed: g.seed, t: g.t, king: g.king, ents: g.ents, nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g), exercito: S.serialize(g), barao: B.serialize(g), magia: M.serialize(g), guerra: Gu.serialize(g), eventos: Ev.serialize(g) };
+  return { fim: !!g.fimDeJogo, v: 3, seed: g.seed, t: g.t, king: g.king, ents: g.ents, nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g), exercito: S.serialize(g), barao: B.serialize(g), magia: M.serialize(g), guerra: Gu.serialize(g), eventos: Ev.serialize(g) };
 }
 export function fromSave(s) {
   const g = newGame(s.seed);
-  g.t = s.t; Object.assign(g.king, s.king);
+  g.t = s.t; Object.assign(g.king, s.king); g.fimDeJogo = !!s.fim;
   if (Array.isArray(s.ents)) g.ents = s.ents;
   g.nextId = s.nextId || g.nextId; g.mortes = s.mortes || 0; g.proxRaid = s.proxRaid ?? Infinity; g.raids = s.raids || 0;
   R.restaurar(g, s.refugio);

@@ -33,7 +33,6 @@ function carregar() {
   return newGame();
 }
 function salvar(aviso) {
-  if (game.fimDeJogo) return;
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(toSave(game))); if (aviso) toast('Jogo salvo.'); } catch { toast('Não consegui salvar (sem espaço?).'); }
 }
 game = carregar();
@@ -58,6 +57,7 @@ function abrir(aba) {
   if (aba === 'barao') telaBarao();
   if (aba === 'guerra') telaGuerra();
   if (aba === 'caminho') telaCaminho();
+  if (aba === 'menu') $('btn-restaurar').hidden = !localStorage.getItem(SAVE_KEY + '-backup');
   if (aba === 'menu') $('menu-info').textContent = `Dia ${dayOf(game)} · semente ${game.seed} · mortes ${game.mortes}`;
 }
 function fechar() { painelAberto = null; $('painel').classList.remove('on'); }
@@ -108,8 +108,11 @@ function desenharMapa() {
 }
 
 $('btn-salvar').addEventListener('click', () => salvar(true));
-function novoJogo() { localStorage.removeItem(SAVE_KEY); game = newGame(); Ev.definirLista(game, listaEventos); mapaBase = null; colocando = null; fechar(); $('fim').hidden = true; toast('Novo jogo começado.'); }
-$('btn-novo').addEventListener('click', () => { if (confirm('Começar um jogo novo apaga o progresso atual. Continuar?')) novoJogo(); });
+function novoJogo() { try { const atual = localStorage.getItem(SAVE_KEY); if (atual) localStorage.setItem(SAVE_KEY + '-backup', atual); } catch { /* sem espaço: segue sem backup */ } localStorage.removeItem(SAVE_KEY); game = newGame(); Ev.definirLista(game, listaEventos); mapaBase = null; colocando = null; fechar(); $('fim').hidden = true; toast('Novo jogo começado.'); }
+$('btn-novo').addEventListener('click', () => { $('novo-confirma').hidden = !$('novo-confirma').hidden; $('novo-texto').value = ''; $('novo-ok').disabled = true; });
+$('novo-texto').addEventListener('input', () => { $('novo-ok').disabled = $('novo-texto').value.trim().toUpperCase() !== 'APAGAR'; });
+$('novo-ok').addEventListener('click', () => { if ($('novo-texto').value.trim().toUpperCase() !== 'APAGAR') return; $('novo-confirma').hidden = true; novoJogo(); toast('Campanha anterior guardada como backup no Menu.'); });
+$('btn-restaurar').addEventListener('click', () => { try { const b = localStorage.getItem(SAVE_KEY + '-backup'); if (!b) return; const atual = localStorage.getItem(SAVE_KEY); localStorage.setItem(SAVE_KEY, b); if (atual) localStorage.setItem(SAVE_KEY + '-backup', atual); game = fromSave(JSON.parse(b)); Ev.definirLista(game, listaEventos); mapaBase = null; fechar(); $('fim').hidden = true; toast('Campanha anterior restaurada.'); } catch { toast('Não consegui restaurar.'); } });
 $('btn-fim-novo').addEventListener('click', novoJogo);
 
 // "Como jogar"

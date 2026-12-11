@@ -88,7 +88,9 @@
     <div id="tab-menu" hidden>
       <p id="menu-info"></p>
       <button id="btn-salvar" class="grande">Salvar agora</button>
-      <button id="btn-novo" class="grande perigo">Jogo novo</button>
+      <button id="btn-novo" class="grande perigo">Jogo novo…</button>
+      <div id="novo-confirma" hidden><p class="mini"><b>Isto apaga a campanha atual.</b> Ela é longa e dura: tem certeza? Digite <b>APAGAR</b> para confirmar. (A campanha anterior fica guardada como backup.)</p><input id="novo-texto" type="text" autocomplete="off" placeholder="APAGAR"><button id="novo-ok" class="grande perigo" disabled>Apagar e começar de novo</button></div>
+      <button id="btn-restaurar" class="grande" hidden>Restaurar campanha anterior (backup)</button>
       <p class="mini">O jogo salva sozinho a cada 15 segundos.</p>
     </div>
   </div>
