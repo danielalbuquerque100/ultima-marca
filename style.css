@@ -23,7 +23,21 @@ button:active, button.on { background: #6b5530; }
 #acoes button { width: 84px; height: 84px; border-radius: 50%; font-size: 15px; background: rgba(110,30,36,.82); border: 2px solid rgba(255,255,255,.35); }
 #acoes #btn-esquivar { width: 66px; height: 66px; background: rgba(40,70,110,.82); font-size: 12px; }
 @media (hover: hover) and (pointer: fine) { #joy, #acoes { opacity: .55; } }
-#toast { position: fixed; left: 50%; bottom: 170px; transform: translateX(-50%); background: rgba(0,0,0,.85); padding: 8px 14px; border-radius: 6px; opacity: 0; transition: opacity .25s; pointer-events: none; font-size: 14px; }
+#st-rec { display: flex; flex-wrap: wrap; gap: 2px 8px; margin-top: 4px; font-size: 11px; }
+#st-rec span { white-space: nowrap; } #st-rec .cheio { color: #ffb04a; } #st-rec .carga { color: #9fd0ff; }
+#acoes button[hidden], #colocar[hidden], #sono[hidden], #fim[hidden] { display: none !important; }
+#acoes #btn-coletar { width: 66px; height: 66px; background: rgba(60,90,40,.85); font-size: 12px; }
+#acoes #btn-dormir { width: 66px; height: 66px; background: rgba(60,50,110,.85); font-size: 12px; }
+#colocar { position: absolute; left: 50%; transform: translateX(-50%); bottom: 170px; display: flex; gap: 8px; align-items: center; background: rgba(20,17,15,.9); border: 1px solid #7a6540; border-radius: 8px; padding: 8px 12px; font-size: 13px; max-width: 94vw; flex-wrap: wrap; justify-content: center; }
+#colocar-txt { flex: 1 1 100%; text-align: center; }
+#sono, #fim { position: fixed; inset: 0; background: rgba(5,8,25,.55); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; font-size: 22px; z-index: 5; }
+#fim { background: rgba(20,0,0,.85); } #fim .grande { max-width: 280px; }
+.card { border: 1px solid #4a3d28; border-radius: 8px; padding: 10px; margin-bottom: 8px; background: #231d15; display: flex; gap: 10px; align-items: center; }
+.card .info { flex: 1; } .card b { color: #d9b866; } .card .desc { font-size: 13px; opacity: .85; margin: 2px 0; } .card .custo { font-size: 12px; }
+.card .custo .falta { color: #ff7a6a; } .card .custo .ok { color: #a6e08a; }
+.card button { padding: 10px 14px; }
+.card.off button { opacity: .45; }
+#toast { position: fixed; left: 50%; bottom: 245px; max-width: 92vw; text-align: center; transform: translateX(-50%); background: rgba(0,0,0,.85); padding: 8px 14px; border-radius: 6px; opacity: 0; transition: opacity .25s; pointer-events: none; font-size: 14px; }
 #toast.on { opacity: 1; }
 #painel { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: none; align-items: center; justify-content: center; padding: 10px; touch-action: auto; }
 #painel.on { display: flex; }

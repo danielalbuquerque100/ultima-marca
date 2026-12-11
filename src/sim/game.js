@@ -1,16 +1,17 @@
 // Estado e regras do jogo (sem nada de tela: dá para rodar no Node).
-import { generateWorld, REGIOES, walkable, speedAt } from './world.js';
+import { generateWorld, REGIOES, walkable, speedAt, tileAt, T } from './world.js';
 import { mulberry32 } from './rng.js';
+import * as R from './refugio.js';
 
 export const DIA_SEG = 240;              // 1 dia de jogo = 240 s reais (a 1x)
 export const DIAS_ESTACAO = 15;
 export const ESTACOES = ['Primavera', 'Verão', 'Outono', 'Inverno'];
-export const SAVE_KEY = 'ultima-marca-save-v2';
+export const SAVE_KEY = 'ultima-marca-save-v3';
 
 // Inimigos. Números "de verdade" serão balanceados na etapa 9.
 export const TIPOS = {
-  bandido: { nome: 'Bandido', hp: 30, dano: 8, vel: 2.4, alcance: 1.05, aggro: 7, wind: 0.5, cd: 1.2, xp: 10, r: 0.34 },
-  lobo: { nome: 'Lobo', hp: 16, dano: 6, vel: 4.0, alcance: 0.95, aggro: 9, wind: 0.3, cd: 0.9, xp: 6, r: 0.3 },
+  bandido: { nome: 'Bandido', hp: 30, dano: 8, vel: 2.4, alcance: 1.05, aggro: 7, wind: 0.5, cd: 1.2, xp: 10, r: 0.34, ouro: 3 },
+  lobo: { nome: 'Lobo', hp: 16, dano: 6, vel: 4.0, alcance: 0.95, aggro: 9, wind: 0.3, cd: 0.9, xp: 6, r: 0.3, comida: 4 },
 };
 
 export const xpParaNivel = (n) => 20 + n * 20;     // xp necessária do nível n para o n+1
@@ -23,31 +24,33 @@ function achaChao(world, x, y) {
   return [x, y];
 }
 
-function spawnInicial(world, seed) {
-  const rnd = mulberry32(seed + 5);
-  const R = (id) => REGIOES.find((r) => r.id === id);
-  const m = R('marca'), f = R('floresta_corvina'), v = R('vale_dourado');
-  const ents = []; let id = 1;
+function novoInimigo(g, tipo, x, y, extra = {}) {
+  const e = { id: g.nextId++, tipo, x, y, hp: TIPOS[tipo].hp, kb: 0, kx: 0, ky: 0, wind: 0, cd: 0, flash: 0, face: 0, ...extra };
+  g.ents.push(e); return e;
+}
+
+function spawnInicial(g) {
+  const rnd = mulberry32(g.seed + 5);
+  const Rg = (id) => REGIOES.find((r) => r.id === id);
+  const m = Rg('marca'), f = Rg('floresta_corvina'), v = Rg('vale_dourado');
   const grupo = (cx, cy, tipo, n) => {
-    for (let i = 0; i < n; i++) {
-      const [x, y] = achaChao(world, cx + (rnd() - 0.5) * 4, cy + (rnd() - 0.5) * 4);
-      ents.push({ id: id++, tipo, x, y, hp: TIPOS[tipo].hp, kb: 0, kx: 0, ky: 0, wind: 0, cd: 0, flash: 0, face: 0 });
-    }
+    for (let i = 0; i < n; i++) { const [x, y] = achaChao(g.world, cx + (rnd() - 0.5) * 4, cy + (rnd() - 0.5) * 4); novoInimigo(g, tipo, x, y); }
   };
   grupo(m.x + (f.x - m.x) * 0.5, m.y + (f.y - m.y) * 0.5, 'bandido', 3);
   grupo(m.x + (v.x - m.x) * 0.4, m.y + (v.y - m.y) * 0.4 - 6, 'lobo', 2);
-  return { ents, nextId: id };
 }
 
 export function newGame(seed = 1337) {
   const world = generateWorld(seed);
   const m = REGIOES[0];
-  const sp = spawnInicial(world, seed);
-  return {
+  const g = {
     seed, world, t: DIA_SEG * 0.25,       // começa às 06:00 do dia 1
-    king: { x: m.x + 2.5, y: m.y + 2.5, vx: 0, vy: 0, face: 1, hp: 100, hpMax: 100, stam: 100, stamMax: 100, atkT: 0, atkHit: true, dodgeT: 0, dodgeCd: 0, hurtT: 0, regenT: 0, nivel: 1, xp: 0, dano: 12 },
-    ents: sp.ents, nextId: sp.nextId, fx: [], msgs: [], mortes: 0,
+    king: { x: m.x + 2.6, y: m.y + 3.2, vx: 0, vy: 0, face: 1, hp: 100, hpMax: 100, stam: 100, stamMax: 100, atkT: 0, atkHit: true, dodgeT: 0, dodgeCd: 0, hurtT: 0, regenT: 0, nivel: 1, xp: 0, dano: 12, coleta: 0, coletando: false },
+    ents: [], nextId: 1, fx: [], msgs: [], mortes: 0, dormindo: false, fimDeJogo: false, proxRaid: 3, raids: 0,
   };
+  R.inicializarRefugio(g);
+  spawnInicial(g);
+  return g;
 }
 
 export const dayOf = (g) => Math.floor(g.t / DIA_SEG) + 1;
@@ -63,14 +66,16 @@ export function noite(g) {
   return 1 - (h - 4) / 4;
 }
 
-function mover(world, o, dx, dy, raio) {
-  const ok = (x, y) => walkable(world, x - raio, y - raio) && walkable(world, x + raio, y - raio) && walkable(world, x - raio, y + raio) && walkable(world, x + raio, y + raio);
+function mover(world, o, dx, dy, raio, inimigo = false) {
+  const ok = (x, y) => walkable(world, x - raio, y - raio, inimigo) && walkable(world, x + raio, y - raio, inimigo) && walkable(world, x - raio, y + raio, inimigo) && walkable(world, x + raio, y + raio, inimigo);
+  const x0 = o.x, y0 = o.y;
   if (ok(o.x + dx, o.y)) o.x += dx;
   if (ok(o.x, o.y + dy)) o.y += dy;
+  return Math.hypot(o.x - x0, o.y - y0);
 }
 
 const fx = (g, x, y, txt, cor) => { g.fx.push({ x, y, txt, cor, t: 0 }); if (g.fx.length > 40) g.fx.shift(); };
-const msg = (g, texto) => { g.msgs.push(texto); if (g.msgs.length > 10) g.msgs.shift(); };
+export const msg = (g, texto) => { g.msgs.push(texto); if (g.msgs.length > 10) g.msgs.shift(); };
 
 function ganhaXp(g, xp) {
   const k = g.king; k.xp += xp;
@@ -92,16 +97,31 @@ export function ferirRei(g, dano, de) {
   return true;
 }
 
-// Morte do rei: castigo pesado, mas não é o fim (o fim é cair o castelo, nas próximas etapas).
+// Morte do rei: castigo pesado, mas não é o fim (o fim é cair o forte).
 export function morrer(g) {
-  const k = g.king, m = REGIOES[0];
+  const k = g.king, f = R.forte(g) || { x: REGIOES[0].x - 1, y: REGIOES[0].y - 1 };
   g.mortes++;
   const dia = dayOf(g);
   g.t = dia * DIA_SEG + DIA_SEG * 0.25;          // acorda às 06:00 do dia seguinte
-  k.x = m.x + 2.5; k.y = m.y + 2.5; k.hp = Math.ceil(k.hpMax * 0.4); k.stam = k.stamMax; k.hurtT = 0; k.dodgeT = 0; k.atkT = 0;
+  k.x = f.x + 1.6; k.y = f.y + 3.6; k.hp = Math.ceil(k.hpMax * 0.4); k.stam = k.stamMax; k.hurtT = 0; k.dodgeT = 0; k.atkT = 0;
   k.xp = Math.floor(k.xp * 0.5);                  // perde metade da experiência do nível atual
-  msg(g, 'Você caiu em combate. Acordou no refúgio no dia seguinte, ferido, e perdeu metade da experiência.');
+  const perdeu = R.cargaTotal(g);
+  for (const r of R.RECURSOS) g.carga[r] = 0;      // o que carregava fica no chão, perdido
+  g.dormindo = false;
+  msg(g, 'Você caiu em combate. Acordou no refúgio no dia seguinte, ferido, perdeu metade da experiência' + (perdeu ? ` e ${perdeu} itens que carregava.` : '.'));
   g.morreu = true;
+}
+
+function danoNoInimigo(g, e, dano, porRei) {
+  const tp = TIPOS[e.tipo];
+  e.hp -= dano; e.flash = 0.12;
+  fx(g, e.x, e.y - 0.8, String(dano), '#ffffff');
+  if (e.hp <= 0) {
+    if (porRei) { fx(g, e.x, e.y - 1.1, `+${tp.xp} xp`, '#ffe27a'); ganhaXp(g, tp.xp); }
+    // butim
+    if (tp.ouro && R.cargaTotal(g) < R.CARGA_MAX) g.carga.ouro += tp.ouro;
+    if (tp.comida && R.cargaTotal(g) < R.CARGA_MAX) g.carga.comida += tp.comida;
+  }
 }
 
 function golpeDoRei(g) {
@@ -114,47 +134,135 @@ function golpeDoRei(g) {
     const a = Math.atan2(dy, dx);
     let da = Math.abs(a - k.face); if (da > Math.PI) da = 2 * Math.PI - da;
     if (da > 1.15) continue;                     // fora do arco (~66° para cada lado)
-    e.hp -= k.dano; e.flash = 0.12; e.kb = 0.14; e.kx = Math.cos(a) * 7; e.ky = Math.sin(a) * 7; e.wind = 0;
-    fx(g, e.x, e.y - 0.8, String(k.dano), '#ffffff');
-    if (e.hp <= 0) { fx(g, e.x, e.y - 1.1, `+${tp.xp} xp`, '#ffe27a'); ganhaXp(g, tp.xp); }
+    e.kb = 0.14; e.kx = Math.cos(a) * 7; e.ky = Math.sin(a) * 7; e.wind = 0;
+    danoNoInimigo(g, e, k.dano, true);
   }
   g.ents = g.ents.filter((e) => e.hp > 0);
+}
+
+function alvoConstrucao(g, e) {
+  let best = null, bd = 45;
+  for (const b of g.constr) {
+    const c = R.CATALOGO[b.tipo]; const cx = b.x + c.w / 2, cy = b.y + c.h / 2;
+    const d = Math.hypot(cx - e.x, cy - e.y) - Math.max(c.w, c.h) / 2;
+    if (d < bd) { bd = d; best = { b, cx, cy, d }; }
+  }
+  return best;
 }
 
 function passoInimigo(g, e, dt) {
   const k = g.king, tp = TIPOS[e.tipo], w = g.world;
   e.flash = Math.max(0, e.flash - dt);
-  if (e.kb > 0) { e.kb -= dt; mover(w, e, e.kx * dt, e.ky * dt, tp.r); return; }
+  if (e.kb > 0) { e.kb -= dt; mover(w, e, e.kx * dt, e.ky * dt, tp.r, true); return; }
   const dx = k.x - e.x, dy = k.y - e.y, d = Math.hypot(dx, dy) || 0.001;
   if (e.cd > 0) e.cd -= dt;
   if (e.wind > 0) {
     e.wind -= dt;
     if (e.wind <= 0) { // golpe
-      if (d <= tp.alcance + 0.45) ferirRei(g, tp.dano, e);
-      e.cd = tp.cd;
+      if (e.alvoB && g.constr.includes(e.alvoB)) R.danificar(g, e.alvoB, tp.dano * 1.2);
+      else if (d <= tp.alcance + 0.45) ferirRei(g, tp.dano, e);
+      e.cd = tp.cd; e.alvoB = null;
     }
     return;
   }
-  if (k.hp <= 0 || d > tp.aggro * 1.6) return;
-  if (d <= tp.aggro) {
+  const reiPerto = k.hp > 0 && d <= tp.aggro;
+  if (reiPerto) {
     e.face = Math.atan2(dy, dx);
     if (d > tp.alcance) {
-      let sx = dx / d * tp.vel * speedAt(w, e.x, e.y), sy = dy / d * tp.vel * speedAt(w, e.x, e.y);
-      for (const o of g.ents) { // separação para não empilhar
+      const sp = tp.vel * speedAt(w, e.x, e.y);
+      let sx = dx / d * sp, sy = dy / d * sp;
+      for (const o of g.ents) {
         if (o === e) continue;
         const ox = e.x - o.x, oy = e.y - o.y, od = Math.hypot(ox, oy);
         if (od < 0.7 && od > 0.001) { sx += ox / od * 1.5; sy += oy / od * 1.5; }
       }
-      mover(w, e, sx * dt, sy * dt, tp.r);
+      const andou = mover(w, e, sx * dt, sy * dt, tp.r, true);
+      if (andou < sp * dt * 0.25 && e.cd <= 0) { // preso em parede: bate nela
+        const b = R.construcaoEm(g, Math.floor(e.x + Math.cos(e.face) * 0.8), Math.floor(e.y + Math.sin(e.face) * 0.8));
+        if (b) { e.alvoB = b; e.wind = tp.wind; }
+      }
     } else if (e.cd <= 0) e.wind = tp.wind;
+    return;
+  }
+  if (e.raid) { // invasores vão atrás das construções
+    const a = alvoConstrucao(g, e);
+    if (!a) return;
+    e.face = Math.atan2(a.cy - e.y, a.cx - e.x);
+    const c = R.CATALOGO[a.b.tipo];
+    if (a.d > tp.alcance - 0.2) {
+      const sp = tp.vel * speedAt(w, e.x, e.y);
+      const andou = mover(w, e, Math.cos(e.face) * sp * dt, Math.sin(e.face) * sp * dt, tp.r, true);
+      if (andou < sp * dt * 0.25 && e.cd <= 0) {
+        const b = R.construcaoEm(g, Math.floor(e.x + Math.cos(e.face) * 0.8), Math.floor(e.y + Math.sin(e.face) * 0.8)) || a.b;
+        e.alvoB = b; e.wind = tp.wind;
+      }
+    } else if (e.cd <= 0) { e.alvoB = a.b; e.wind = tp.wind; }
+    return;
   }
 }
 
-// input: { mx, my (-1..1), atacar, esquivar }
+// Invasão (usada agora como teste de estresse; o Barão usará a mesma função na etapa 6).
+export function invasao(g, n, tipos = ['bandido']) {
+  const f = R.forte(g); if (!f) return;
+  const ang = -Math.PI / 2 - 0.6 + Math.random() * 0.4;     // vêm do norte/nordeste (lado do Barão)
+  const cx = f.x + 1.5 + Math.cos(ang) * 24, cy = f.y + 1.5 + Math.sin(ang) * 24;
+  for (let i = 0; i < n; i++) {
+    const [x, y] = achaChao(g.world, cx + (i % 3) * 1.2, cy + Math.floor(i / 3) * 1.2);
+    novoInimigo(g, tipos[i % tipos.length], x, y, { raid: true });
+  }
+  g.raids++;
+  msg(g, `Invasores se aproximam do refúgio (${n})! Prepare a defesa.`);
+}
+
+function coletar(g, dt) {
+  const k = g.king;
+  const tx = Math.floor(k.x + Math.cos(k.face) * 1.1), ty = Math.floor(k.y + Math.sin(k.face) * 1.1);
+  const b = R.construcaoEm(g, tx, ty);
+  k.coletando = false;
+  if (b && b.hp < b.hpMax) { // reparar
+    k.coletando = true; k.coleta += dt;
+    if (k.coleta >= 0.5) { k.coleta = 0; if (g.estoque.madeira >= 1) { g.estoque.madeira -= 1; b.hp = Math.min(b.hpMax, b.hp + 25); fx(g, tx + 0.5, ty, '+25', '#8fe08f'); } else msg(g, 'Falta madeira no estoque para consertar.'); }
+    return;
+  }
+  const t = tileAt(g.world, tx, ty);
+  let rec = null, tempo = 0.7;
+  if (t === T.FOREST) rec = 'madeira';
+  else if (t === T.HILL) { rec = 'pedra'; tempo = 1.0; }
+  else if (t === T.MOUNTAIN) { rec = Math.random() < 0.25 ? 'ferro' : 'pedra'; tempo = 1.5; }
+  if (!rec) { k.coleta = 0; return; }
+  k.coletando = true; k.coleta += dt;
+  if (k.coleta >= tempo) {
+    k.coleta = 0;
+    if (R.cargaTotal(g) >= R.CARGA_MAX) { fx(g, k.x, k.y - 1, 'Carga cheia', '#ffb04a'); msg(g, 'Carga cheia. Volte ao refúgio para guardar.'); return; }
+    g.carga[rec]++; fx(g, tx + 0.5, ty, '+1 ' + R.NOMES_REC[rec].toLowerCase(), '#e8d9a0');
+  }
+}
+
+export function dormir(g) {
+  const k = g.king, h = hourOf(g);
+  if (!R.dentroDoRefugio(g, k.x, k.y)) return 'Só dá para dormir dentro do refúgio.';
+  if (!(h >= 18 || h < 5)) return 'Ainda não é noite. Só dá para dormir a partir das 18h.';
+  const f = R.forte(g);
+  for (const e of g.ents) if (Math.hypot(e.x - (f.x + 1.5), e.y - (f.y + 1.5)) < 18) return 'Há inimigos por perto. Não dá para dormir.';
+  g.dormindo = true; return null;
+}
+
+// input: { mx, my (-1..1), atacar, esquivar, coletar }
 export function step(g, input, dt) {
+  if (g.fimDeJogo) return;
   g.t += dt;
   const k = g.king;
   g.morreu = false;
+
+  if (g.dormindo) {
+    k.hp = Math.min(k.hpMax, k.hp + k.hpMax * 0.012 * dt); k.stam = k.stamMax;
+    const f = R.forte(g); let perigo = false;
+    for (const e of g.ents) if (f && Math.hypot(e.x - (f.x + 1.5), e.y - (f.y + 1.5)) < 16) perigo = true;
+    const h = hourOf(g);
+    if (perigo) { g.dormindo = false; msg(g, 'Algo se aproxima do refúgio. Você acordou!'); }
+    else if (h >= 6 && h < 12) { g.dormindo = false; k.hp = k.hpMax; msg(g, 'Você acordou descansado. Vida recuperada.'); }
+  }
+
   k.atkT = Math.max(0, k.atkT - dt);
   k.dodgeT = Math.max(0, k.dodgeT - dt);
   k.dodgeCd = Math.max(0, k.dodgeCd - dt);
@@ -163,43 +271,61 @@ export function step(g, input, dt) {
   if (k.kbT > 0) k.kbT -= dt;
 
   let mx = input.mx || 0, my = input.my || 0;
+  if (g.dormindo) { mx = my = 0; }
   const len = Math.hypot(mx, my);
   if (len > 1) { mx /= len; my /= len; }
   if (len > 0.05 && k.atkT <= 0.12) k.face = Math.atan2(my, mx);
 
   if (input.esquivar && k.dodgeCd <= 0 && k.stam >= 25 && !(k.kbT > 0)) {
     k.dodgeT = 0.25; k.dodgeCd = 0.6; k.stam -= 25; k.regenT = 0.8;
-    const fa = len > 0.05 ? k.face : k.face;
-    k.vx = Math.cos(fa) * 10; k.vy = Math.sin(fa) * 10;
+    k.vx = Math.cos(k.face) * 10; k.vy = Math.sin(k.face) * 10;
   }
   if (input.atacar && k.atkT <= 0 && k.dodgeT <= 0 && k.stam >= 10) {
-    k.atkT = 0.32; k.atkHit = false; k.stam -= 10; k.regenT = 0.7;
-    // mira no inimigo mais próximo dentro do alcance (ajuda no celular)
+    k.atkT = 0.32; k.atkHit = false; k.stam -= 10; k.regenT = 0.7; k.coleta = 0;
     let alvo = null, md = 2.6;
     for (const e of g.ents) { const d = Math.hypot(e.x - k.x, e.y - k.y); if (d < md) { md = d; alvo = e; } }
     if (alvo) k.face = Math.atan2(alvo.y - k.y, alvo.x - k.x);
   }
   if (k.atkT > 0 && !k.atkHit && k.atkT <= 0.16) { k.atkHit = true; golpeDoRei(g); }
 
+  const coletando = input.coletar && k.atkT <= 0 && k.dodgeT <= 0 && k.hp > 0 && !g.dormindo;
+  if (coletando) coletar(g, dt); else { k.coletando = false; k.coleta = 0; }
+
   if (k.hp > 0) {
-    if (k.kbT > 0) mover(g.world, k, k.vx * dt, k.vy * dt, 0.32);
-    else if (k.dodgeT > 0) mover(g.world, k, k.vx * dt, k.vy * dt, 0.32);
-    else { const sp = 4.2 * speedAt(g.world, k.x, k.y) * (k.atkT > 0 ? 0.45 : 1); mover(g.world, k, mx * sp * dt, my * sp * dt, 0.32); }
+    if (k.kbT > 0 || k.dodgeT > 0) mover(g.world, k, k.vx * dt, k.vy * dt, 0.32);
+    else { const sp = 4.2 * speedAt(g.world, k.x, k.y) * (k.atkT > 0 ? 0.45 : 1) * (coletando && k.coletando ? 0.2 : 1); mover(g.world, k, mx * sp * dt, my * sp * dt, 0.32); }
   }
   if (k.regenT <= 0) k.stam = Math.min(k.stamMax, k.stam + 22 * dt);
 
+  // refúgio: guardar carga e curar perto da fogueira
+  if (R.dentroDoRefugio(g, k.x, k.y)) {
+    const guardou = R.guardarCarga(g);
+    if (guardou > 0) { fx(g, k.x, k.y - 1, `guardou ${guardou}`, '#9fd0ff'); }
+    for (const b of g.constr) if (b.tipo === 'fogueira' && Math.hypot(b.x + 0.5 - k.x, b.y + 0.5 - k.y) < 3 && k.hp < k.hpMax) k.hp = Math.min(k.hpMax, k.hp + 1.5 * dt);
+  }
+
+  // invasão de teste: a cada dia, à noite
+  if (dayOf(g) >= g.proxRaid && hourOf(g) >= 21 && hourOf(g) < 23) {
+    g.proxRaid = dayOf(g) + 2;
+    invasao(g, 2 + Math.floor(dayOf(g) / 3), ['bandido', 'bandido', 'lobo']);
+  }
+
   for (const e of g.ents) passoInimigo(g, e, dt);
+  R.passoTorres(g, dt, (e, d) => danoNoInimigo(g, e, d, false));
+  g.ents = g.ents.filter((e) => e.hp > 0);
   for (const f of g.fx) f.t += dt;
   if (g.fx.length) g.fx = g.fx.filter((f) => f.t < 0.9);
+  if (g.fimDeJogo) msg(g, 'O forte caiu. O reino acabou.');
 }
 
 export function toSave(g) {
-  return { v: 2, seed: g.seed, t: g.t, king: g.king, ents: g.ents, nextId: g.nextId, mortes: g.mortes };
+  return { v: 3, seed: g.seed, t: g.t, king: g.king, ents: g.ents, nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g) };
 }
 export function fromSave(s) {
   const g = newGame(s.seed);
   g.t = s.t; Object.assign(g.king, s.king);
   if (Array.isArray(s.ents)) g.ents = s.ents;
-  g.nextId = s.nextId || g.nextId; g.mortes = s.mortes || 0;
+  g.nextId = s.nextId || g.nextId; g.mortes = s.mortes || 0; g.proxRaid = s.proxRaid || 3; g.raids = s.raids || 0;
+  R.restaurar(g, s.refugio);
   return g;
 }

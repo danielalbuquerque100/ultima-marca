@@ -2,11 +2,12 @@
 import { T, W, H } from '../sim/world.js';
 import { hash2 } from '../sim/rng.js';
 import { noite, TIPOS } from '../sim/game.js';
-import { buildAtlas, buildKing, buildTrees, buildMobs, PX, ESCALA } from './art.js';
+import { buildAtlas, buildKing, buildTrees, buildMobs, buildBuildings, PX, ESCALA } from './art.js';
+import { CATALOGO } from '../sim/refugio.js';
 
 export const TS = PX * ESCALA;     // 32 px na tela
 const COR_MINI = ['#1c3f5c', '#2f7090', '#d6c48c', '#5f8c3b', '#2f6330', '#8f9a54', '#7a7a86', '#4a5a38', '#9c7d52'];
-let atlas = null, rei = null, treeSprites = null, mobs = null;
+let atlas = null, rei = null, treeSprites = null, mobs = null, preds = null;
 
 export function camera(g, vw, vh) {
   const cx = g.king.x * TS - vw / 2, cy = g.king.y * TS - vh / 2;
@@ -16,7 +17,7 @@ export function camera(g, vw, vh) {
 let passo = 0, ultX = null, ultY = null;
 
 export function drawWorld(ctx, g, vw, vh, tempo) {
-  if (!atlas) { atlas = buildAtlas(); rei = buildKing(); treeSprites = buildTrees(); mobs = buildMobs(); }
+  if (!atlas) { atlas = buildAtlas(); rei = buildKing(); treeSprites = buildTrees(); mobs = buildMobs(); preds = buildBuildings(); }
   ctx.imageSmoothingEnabled = false;
   const cam = camera(g, vw, vh); cam.vw = vw; cam.vh = vh;
   ctx.fillStyle = COR_MINI[0]; ctx.fillRect(0, 0, vw, vh);
@@ -52,13 +53,63 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
   // objetos que se ordenam por profundidade (y): árvores, inimigos e o rei
   const itens = arvores.map((a) => ({ y: a.y, f: () => desenhaArvore(a) }));
   for (const e of g.ents) itens.push({ y: e.y * TS, f: () => drawMob(ctx, e, cam, tempo) });
+  for (const b of g.constr) {
+    const c = CATALOGO[b.tipo];
+    if (b.x * TS + c.w * TS < cam.x - 20 || b.x * TS > cam.x + vw + 20 || b.y * TS + c.h * TS < cam.y - 60 || b.y * TS > cam.y + vh + 20) continue;
+    itens.push({ y: (b.y + c.h) * TS - (c.solido || c.portao ? 0 : TS * 0.4), f: () => drawBuilding(ctx, b, c, cam, tempo) });
+  }
   itens.push({ y: kyPx, f: () => drawKing(ctx, g, cam) });
   itens.sort((a, b) => a.y - b.y);
   for (const it of itens) it.f();
+  drawGhost(ctx, g, cam);
+  for (const t of g.tiros) { // flechas das torres
+    const f = Math.min(1, t.t / 0.2); const ax = (t.x0 + (t.x1 - t.x0) * f) * TS - cam.x, ay = (t.y0 + (t.y1 - t.y0) * f) * TS - cam.y;
+    const ang = Math.atan2(t.y1 - t.y0, t.x1 - t.x0);
+    ctx.strokeStyle = '#e8dcc0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ax - Math.cos(ang) * 8, ay - Math.sin(ang) * 8); ctx.lineTo(ax, ay); ctx.stroke();
+  }
   drawFx(ctx, g, cam);
   const n = noite(g);
-  if (n > 0) { ctx.fillStyle = `rgba(8,12,38,${(n * 0.55).toFixed(3)})`; ctx.fillRect(0, 0, vw, vh); }
+  if (n > 0) {
+    ctx.fillStyle = `rgba(8,12,38,${(n * 0.58).toFixed(3)})`; ctx.fillRect(0, 0, vw, vh);
+    // luz de fogueiras, janelas do forte e torres (aditivo, barato)
+    ctx.globalCompositeOperation = 'lighter';
+    for (const b of g.constr) {
+      const c = CATALOGO[b.tipo]; if (!(c.luz || b.tipo === 'forte' || b.tipo === 'torre')) continue;
+      const cx = (b.x + c.w / 2) * TS - cam.x, cy = (b.y + c.h / 2) * TS - cam.y;
+      if (cx < -200 || cy < -200 || cx > vw + 200 || cy > vh + 200) continue;
+      const raio = (c.luz ? 130 : 90) * (0.93 + 0.07 * Math.sin(tempo * 9 + b.id));
+      const gr = ctx.createRadialGradient(cx, cy, 4, cx, cy, raio);
+      gr.addColorStop(0, `rgba(255,170,70,${(0.55 * n).toFixed(3)})`); gr.addColorStop(1, 'rgba(255,120,20,0)');
+      ctx.fillStyle = gr; ctx.fillRect(cx - raio, cy - raio, raio * 2, raio * 2);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
   return cam;
+}
+
+function drawBuilding(ctx, b, c, cam, tempo) {
+  const spr = preds[b.tipo]; const w = c.w * TS, h = c.h * TS;
+  const px = Math.round(b.x * TS - cam.x), py = Math.round(b.y * TS - cam.y);
+  let s = spr.s; if (Array.isArray(s)) s = s[Math.floor(tempo * 6) % 2];
+  const dh = s.height * ESCALA, dw = s.width * ESCALA;
+  ctx.drawImage(s, px, py + h - dh + (b.tipo === 'fogueira' ? 4 : 0) , dw, dh);
+  if (b.hp < b.hpMax) { // barra de vida de construção ferida
+    ctx.fillStyle = '#000'; ctx.fillRect(px + 2, py + h + 2, w - 4, 5);
+    ctx.fillStyle = b.hp / b.hpMax > 0.5 ? '#6fc34f' : b.hp / b.hpMax > 0.25 ? '#d9b030' : '#c33';
+    ctx.fillRect(px + 3, py + h + 3, (w - 6) * Math.max(0, b.hp / b.hpMax), 3);
+  }
+}
+
+function drawGhost(ctx, g, cam) {
+  const c = g.colocando; if (!c) return;
+  const cat = CATALOGO[c.tipo]; const px = Math.round(c.x * TS - cam.x), py = Math.round(c.y * TS - cam.y);
+  if (c.modo === 'demolir') { if (c.alvo) { const a = c.alvo, ac = CATALOGO[a.tipo]; ctx.strokeStyle = '#ff4a3a'; ctx.lineWidth = 3; ctx.strokeRect(a.x * TS - cam.x, a.y * TS - cam.y, ac.w * TS, ac.h * TS); } return; }
+  ctx.globalAlpha = 0.6;
+  const s = preds[c.tipo].s; const sp = Array.isArray(s) ? s[0] : s; const dh = sp.height * ESCALA, dw = sp.width * ESCALA;
+  ctx.drawImage(sp, px, py + cat.h * TS - dh, dw, dh);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = c.ok ? 'rgba(80,220,100,.35)' : 'rgba(240,60,50,.4)'; ctx.fillRect(px, py, cat.w * TS, cat.h * TS);
+  ctx.strokeStyle = c.ok ? '#7dff8f' : '#ff6a5a'; ctx.lineWidth = 2; ctx.strokeRect(px + 1, py + 1, cat.w * TS - 2, cat.h * TS - 2);
 }
 
 function drawKing(ctx, g, cam) {

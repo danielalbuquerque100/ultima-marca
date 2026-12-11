@@ -107,6 +107,13 @@ export function generateWorld(seed = 1337) {
 }
 
 export const tileAt = (w, x, y) => (x < 0 || y < 0 || x >= w.w || y >= w.h) ? T.DEEP : w.tiles[y * w.w + x];
-export const walkable = (w, x, y) => { const t = tileAt(w, Math.floor(x), Math.floor(y)); return t !== T.DEEP && t !== T.MOUNTAIN; };
+// inimigo=true: portões (valor 2 em w.solidos) também bloqueiam.
+export const walkable = (w, x, y, inimigo = false) => {
+  const tx = Math.floor(x), ty = Math.floor(y);
+  const t = tileAt(w, tx, ty);
+  if (t === T.DEEP || t === T.MOUNTAIN) return false;
+  if (w.solidos) { const s = w.solidos[ty * w.w + tx]; if (s === 1 || (s === 2 && inimigo)) return false; }
+  return true;
+};
 export const speedAt = (w, x, y) => TILE_SPEED[tileAt(w, Math.floor(x), Math.floor(y))];
 export const regionAt = (w, x, y) => REGIOES[w.region[Math.max(0, Math.min(H - 1, Math.floor(y))) * w.w + Math.max(0, Math.min(W - 1, Math.floor(x)))]];

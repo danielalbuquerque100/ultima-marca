@@ -1,0 +1,718 @@
+{
+  "prologo": [
+    {
+      "tela": 1,
+      "titulo": "A Última Coroa",
+      "texto": "Seu pai morreu defendendo as terras da família. Seus soldados foram dispersados, seus castelos tomados. Aos pés de seu leito de morte, você recebeu uma coroa e um reino à beira do fim."
+    },
+    {
+      "tela": 2,
+      "titulo": "A Ilha Esquecida",
+      "texto": "Aldermar já foi uma ilha próspera. Então veio a Névoa. Navios desapareceram, o comércio morreu e o continente tornou-se uma lembrança distante. Ninguém sabe ao certo o que existe além das águas."
+    },
+    {
+      "tela": 3,
+      "titulo": "A Última Marca",
+      "texto": "De toda a herança de seu pai, restaram uma pequena vila, um forte de madeira e algumas famílias. Os celeiros estão quase vazios. Seus soldados mal conseguem defender os próprios portões. É tudo o que você possui."
+    },
+    {
+      "tela": 4,
+      "titulo": "O Senhor de Valmont",
+      "texto": "No nordeste, o Barão Gaerik reúne soldados e toma terras. Ele controla o Porto Grilhão e seu antigo farol, a única passagem conhecida pela Névoa. Para Gaerik, sua existência representa uma ameaça à ordem que pretende impor."
+    },
+    {
+      "tela": 5,
+      "titulo": "Antes que Cheguem",
+      "texto": "Batedores avistaram homens de Valmont nas estradas. O marechal pede soldados. A intendente pede comida. Seu povo espera uma decisão. O inimigo não aguardará que você esteja preparado."
+    }
+  ],
+  "marcos": [
+    {
+      "id": "inverno_que_vem",
+      "titulo": "O Inverno que Virá",
+      "trilha": "reino",
+      "carta_abertura": "Majestade, nossas reservas são insuficientes. As famílias consomem mais do que conseguimos produzir. Precisamos cultivar a terra e garantir alimento antes de ampliar o exército. O inverno tornará a produção ainda mais difícil. Comece pelos campos e pelo celeiro.",
+      "objetivos": [
+        {
+          "id": "construir_primeira_fazenda",
+          "texto": "Construa uma fazenda.",
+          "dica": "Escolha um terreno fértil próximo à vila e utilize madeira para iniciar a construção."
+        },
+        {
+          "id": "designar_agricultores",
+          "texto": "Designe trabalhadores para produzir comida.",
+          "dica": "Abra o painel de trabalhadores e transfira moradores disponíveis para a fazenda."
+        },
+        {
+          "id": "garantir_reserva_comida",
+          "texto": "Acumule uma reserva de alimentos.",
+          "dica": "Combine a produção agrícola com caça e coleta até que a reserva indicada seja atingida."
+        }
+      ],
+      "carta_conclusao": "Nossas famílias já não precisam disputar cada pedaço de pão. Ainda estamos longe da abundância, mas temos uma chance de atravessar o inverno. Proteja essa reserva e comece a fortalecer nossas defesas.",
+      "recompensa_texto": "Alimentos, reconhecimento dos moradores e uma base de produção agrícola."
+    },
+    {
+      "id": "muralhas_de_madeira",
+      "titulo": "Entre Nós e a Morte",
+      "trilha": "reino",
+      "carta_abertura": "Nossas defesas não resistiriam a um ataque organizado. O forte possui aberturas e poucos locais de vigilância. Precisamos proteger os moradores antes que os homens de Valmont cheguem. Use a madeira disponível para fechar nossas defesas. Depois, mantenha soldados de guarda durante a noite.",
+      "objetivos": [
+        {
+          "id": "erguer_palissada",
+          "texto": "Construa uma paliçada ao redor do núcleo da vila.",
+          "dica": "Utilize o menu de construção para ligar os segmentos de madeira."
+        },
+        {
+          "id": "construir_torre_vigilancia",
+          "texto": "Construa uma torre de vigilância.",
+          "dica": "Posicione a torre junto a uma entrada importante da vila."
+        },
+        {
+          "id": "organizar_guardas",
+          "texto": "Designe soldados para defender o forte.",
+          "dica": "Abra o painel militar e atribua soldados à guarnição."
+        }
+      ],
+      "carta_conclusao": "Agora existe uma barreira entre nossas famílias e os invasores. Madeira não resistirá para sempre, mas nos dará tempo para reagir. Precisamos transformar nossos poucos defensores em soldados capazes.",
+      "recompensa_texto": "Defesas iniciais, vigilância territorial e maior segurança para a população."
+    },
+    {
+      "id": "homens_da_coroa",
+      "titulo": "Homens da Coroa",
+      "trilha": "reino",
+      "carta_abertura": "Uma muralha sem defensores é apenas madeira. Temos moradores dispostos a lutar, mas vontade não substitui treinamento. Precisamos formar uma força capaz de defender a Marca. Treine ao lado deles para conquistar sua confiança. Não envie homens despreparados para morrer.",
+      "objetivos": [
+        {
+          "id": "construir_quartel",
+          "texto": "Construa um quartel.",
+          "dica": "Escolha uma área protegida próxima ao forte."
+        },
+        {
+          "id": "recrutar_primeiros_soldados",
+          "texto": "Recrute novos soldados.",
+          "dica": "Utilize o quartel e verifique se existem moradores, comida e equipamentos disponíveis."
+        },
+        {
+          "id": "treinar_com_aldric",
+          "texto": "Complete o treinamento militar de Aldric.",
+          "dica": "Fale com o marechal e participe dos exercícios de combate."
+        },
+        {
+          "id": "formar_primeiro_destacamento",
+          "texto": "Organize um destacamento militar.",
+          "dica": "Selecione soldados no painel militar e reúna-os sob seu comando."
+        }
+      ],
+      "carta_conclusao": "Esses homens já não são apenas camponeses armados. Eles começam a compreender disciplina e confiança. Lute ao lado deles, e talvez um dia sejam lembrados como os fundadores de nosso exército.",
+      "recompensa_texto": "Recrutamento militar, treinamento de combate e experiência de liderança."
+    },
+    {
+      "id": "sangue_e_ferro",
+      "titulo": "Sangue e Ferro",
+      "trilha": "reino",
+      "carta_abertura": "Nossos soldados utilizam armas gastas e ferramentas improvisadas. Garran afirma que pode produzir equipamentos melhores. Para isso, precisará de uma forja abastecida e ferro suficiente. Armas confiáveis podem decidir uma batalha. Estabeleça nossa própria produção antes de depender de mercadores.",
+      "objetivos": [
+        {
+          "id": "construir_forja",
+          "texto": "Construa uma forja.",
+          "dica": "Utilize os materiais exigidos no menu de construção."
+        },
+        {
+          "id": "obter_ferro_inicial",
+          "texto": "Obtenha ferro para a produção.",
+          "dica": "Compre ferro de mercadores ou estabeleça contato com os Mineiros das Colinas."
+        },
+        {
+          "id": "fabricar_equipamento_ferro",
+          "texto": "Fabrique uma arma ou armadura de ferro.",
+          "dica": "Fale com Garran e escolha uma receita disponível na forja."
+        }
+      ],
+      "carta_conclusao": "O som dos martelos voltou à Marca. Nossos soldados agora podem receber equipamentos produzidos em nossas próprias terras. Mantenha a forja abastecida, pois a próxima batalha certamente exigirá mais aço.",
+      "recompensa_texto": "Produção de equipamentos, acesso a novas receitas e independência militar inicial."
+    },
+    {
+      "id": "um_lugar_para_viver",
+      "titulo": "Um Lugar para Viver",
+      "trilha": "reino",
+      "carta_abertura": "Famílias expulsas de outras terras procuram abrigo na Marca. Algumas trazem ferramentas, outras apenas crianças famintas. Podemos recebê-las, mas precisamos oferecer moradia e alimento. Mais moradores significam mais trabalhadores e futuros soldados. Cresça sem permitir que a fome alcance nossos portões.",
+      "objetivos": [
+        {
+          "id": "ampliar_moradias",
+          "texto": "Amplie a capacidade de moradia da vila.",
+          "dica": "Construa casas em áreas protegidas e acessíveis."
+        },
+        {
+          "id": "acolher_refugiados",
+          "texto": "Receba novas famílias.",
+          "dica": "Fale com Helena e aceite os refugiados quando houver espaço e alimento."
+        },
+        {
+          "id": "empregar_novos_moradores",
+          "texto": "Designe os novos trabalhadores.",
+          "dica": "Distribua os moradores disponíveis entre produção, construção e coleta."
+        }
+      ],
+      "carta_conclusao": "Novas vozes são ouvidas em nossas ruas. Pessoas que perderam tudo agora encontram abrigo sob sua coroa. Garanta que tenham motivos para permanecer quando os tempos difíceis chegarem.",
+      "recompensa_texto": "Crescimento populacional, novos trabalhadores e maior potencial de recrutamento."
+    },
+    {
+      "id": "ouro_da_marca",
+      "titulo": "O Ouro da Marca",
+      "trilha": "reino",
+      "carta_abertura": "A guerra consome recursos que não conseguimos produzir sozinhos. Precisamos estabelecer comércio e obter ouro de maneira constante. Tobias conhece mercadores interessados em nossas mercadorias. Venda apenas aquilo que podemos repor. Um reino sem reservas financeiras torna-se dependente dos favores de outros senhores.",
+      "objetivos": [
+        {
+          "id": "construir_mercado",
+          "texto": "Construa um mercado.",
+          "dica": "Escolha uma área acessível aos moradores e mercadores."
+        },
+        {
+          "id": "realizar_primeira_exportacao",
+          "texto": "Venda parte de sua produção.",
+          "dica": "Negocie com Tobias e venda recursos que estejam acima das necessidades do reino."
+        },
+        {
+          "id": "estabelecer_rota_comercial",
+          "texto": "Estabeleça uma rota comercial.",
+          "dica": "Negocie com uma comunidade disposta a comercializar com a Marca."
+        },
+        {
+          "id": "formar_reserva_ouro",
+          "texto": "Acumule uma reserva de ouro.",
+          "dica": "Mantenha o comércio ativo e evite despesas desnecessárias."
+        }
+      ],
+      "carta_conclusao": "Nossas mercadorias começam a circular pela ilha. O ouro recebido permitirá adquirir aquilo que nossas terras não oferecem. Proteja as estradas, pois o comércio não sobrevive onde reina o medo.",
+      "recompensa_texto": "Renda comercial, acesso a mercadorias externas e novas possibilidades econômicas."
+    },
+    {
+      "id": "fortaleza_da_marca",
+      "titulo": "A Fortaleza da Marca",
+      "trilha": "reino",
+      "carta_abertura": "O forte de madeira serviu bem ao seu propósito. Entretanto, Valmont possui soldados experientes e meios de romper nossas defesas. Precisamos de estruturas mais resistentes. A pedra deve substituir nossas posições mais vulneráveis. Construa uma fortaleza que possa proteger o reino mesmo durante sua ausência.",
+      "objetivos": [
+        {
+          "id": "estabelecer_producao_pedra",
+          "texto": "Garanta um fornecimento constante de pedra.",
+          "dica": "Designe trabalhadores para extrair pedra ou adquira o recurso por comércio."
+        },
+        {
+          "id": "reforcar_forte",
+          "texto": "Melhore o forte principal.",
+          "dica": "Selecione o forte e reúna os materiais necessários para sua melhoria."
+        },
+        {
+          "id": "erguer_defesas_pedra",
+          "texto": "Construa defesas de pedra.",
+          "dica": "Substitua os trechos mais vulneráveis das fortificações de madeira."
+        },
+        {
+          "id": "reforcar_guarnicao",
+          "texto": "Estabeleça uma guarnição permanente.",
+          "dica": "Designe soldados equipados para permanecer na defesa do território."
+        }
+      ],
+      "carta_conclusao": "A Marca já não se parece com um acampamento condenado. Temos muralhas capazes de proteger nosso povo e soldados preparados para defendê-las. Agora podemos olhar além de nossas fronteiras sem abandonar tudo o que construímos.",
+      "recompensa_texto": "Fortificações superiores, maior resistência defensiva e segurança para a expansão do reino."
+    },
+    {
+      "id": "uma_coroa_digna",
+      "titulo": "Uma Coroa Digna",
+      "trilha": "reino",
+      "carta_abertura": "Sobrevivemos à fome, ao medo e à ameaça de Valmont. Entretanto, um reino não deve existir apenas para alimentar seu exército. Precisamos de uma economia estável, moradores satisfeitos e reservas para enfrentar tempos difíceis. Demonstre que podemos governar melhor do que nosso inimigo. Somente então teremos uma coroa verdadeiramente digna.",
+      "objetivos": [
+        {
+          "id": "estabilizar_economia",
+          "texto": "Estabeleça uma economia sustentável.",
+          "dica": "Verifique se a produção regular de recursos atende ao consumo do reino."
+        },
+        {
+          "id": "melhorar_condicoes_populacao",
+          "texto": "Melhore as condições de vida dos moradores.",
+          "dica": "Garanta alimento, moradia, trabalho e proteção suficientes."
+        },
+        {
+          "id": "preparar_reservas_gerais",
+          "texto": "Forme reservas dos recursos essenciais.",
+          "dica": "Armazene comida, madeira, pedra, ferro e ouro para períodos de crise."
+        },
+        {
+          "id": "reconhecimento_da_coroa",
+          "texto": "Converse com seus conselheiros sobre o estado do reino.",
+          "dica": "Retorne ao forte e fale com Helena e Aldric após cumprir os demais objetivos."
+        }
+      ],
+      "carta_conclusao": "O povo não permanece aqui apenas por medo do mundo exterior. Permanece porque encontrou segurança, trabalho e esperança. Seu pai deixou uma vila condenada. Você construiu um reino capaz de sobreviver.",
+      "recompensa_texto": "Reconhecimento da coroa, estabilidade interna e prestígio entre as comunidades de Aldermar."
+    },
+    {
+      "id": "o_vale_sem_senhor",
+      "titulo": "O Vale sem Senhor",
+      "trilha": "ilha",
+      "carta_abertura": "O Vale Dourado produz boa parte dos alimentos de Aldermar. Suas aldeias sofrem com cobranças abusivas e ataques nas estradas. Marta procura alguém capaz de proteger seu povo sem escravizá-lo. Uma aliança com essas famílias fortaleceria nossa posição. Viaje até o Vale e descubra do que precisam.",
+      "objetivos": [
+        {
+          "id": "encontrar_marta",
+          "texto": "Encontre Marta no Vale Dourado.",
+          "dica": "Siga a estrada que liga a Marca às aldeias agrícolas."
+        },
+        {
+          "id": "proteger_aldeoes_vale",
+          "texto": "Ajude os aldeões contra os saqueadores.",
+          "dica": "Aceite o pedido de Marta e acompanhe os defensores locais."
+        },
+        {
+          "id": "firmar_alianca_vale",
+          "texto": "Negocie uma aliança com os Aldeões do Vale.",
+          "dica": "Retorne a Marta e escolha condições que respeitem as necessidades da comunidade."
+        }
+      ],
+      "carta_conclusao": "Os agricultores finalmente possuem alguém disposto a ouvir suas necessidades. Em troca de proteção, aceitaram cooperar com a Marca. Preserve essa confiança, pois nenhuma aliança sobrevive a promessas quebradas.",
+      "recompensa_texto": "Apoio dos Aldeões do Vale, acesso comercial a alimentos e reconhecimento regional."
+    },
+    {
+      "id": "sob_as_asas_dos_corvos",
+      "titulo": "Sob as Asas dos Corvos",
+      "trilha": "ilha",
+      "carta_abertura": "A Companhia dos Corvos controla caminhos importantes da Floresta Corvina. Alguns os chamam de bandidos, outros de soldados abandonados. Seu capitão, Roderick, aceita negociar com quem respeita seus homens. Uma aliança poderia nos oferecer guerreiros experientes. Encontre seu acampamento e descubra se são dignos de confiança.",
+      "objetivos": [
+        {
+          "id": "localizar_acampamento_corvos",
+          "texto": "Localize o acampamento dos Corvos.",
+          "dica": "Explore a Floresta Corvina e procure Lysa para obter informações sobre a região."
+        },
+        {
+          "id": "investigar_falsos_corvos",
+          "texto": "Investigue os ataques atribuídos aos Corvos.",
+          "dica": "Converse com Lysa e procure evidências nas aldeias saqueadas."
+        },
+        {
+          "id": "negociar_com_roderick",
+          "texto": "Apresente suas descobertas a Roderick.",
+          "dica": "Leve as evidências ao capitão e negocie um acordo militar."
+        }
+      ],
+      "carta_conclusao": "Os Corvos conhecem agora a verdade sobre os ataques cometidos em seu nome. Roderick reconhece sua disposição para negociar antes de condenar. Seus homens poderão lutar sob sua bandeira, desde que a palavra dada seja respeitada.",
+      "recompensa_texto": "Acesso aos mercenários dos Corvos, conhecimento de caminhos regionais e apoio militar."
+    },
+    {
+      "id": "o_urso_corvino",
+      "titulo": "O Urso Corvino",
+      "trilha": "ilha",
+      "carta_abertura": "Lenhadores desapareceram nas proximidades das ruínas druídicas. Os sobreviventes falam de um guerreiro gigantesco chamado Ulfgar. Ele impede qualquer aproximação e ameaça os caminhos da floresta. Não sabemos se pode ser convencido a abandonar a violência. Procure Lysa antes de enfrentá-lo.",
+      "objetivos": [
+        {
+          "id": "investigar_ruinas_druidicas",
+          "texto": "Investigue as ruínas da Floresta Corvina.",
+          "dica": "Converse com Lysa e siga suas indicações até as antigas pedras druídicas."
+        },
+        {
+          "id": "enfrentar_ulfgar",
+          "texto": "Derrote Ulfgar.",
+          "dica": "Prepare seus equipamentos, alimentos e meios de recuperação antes de entrar nas ruínas."
+        },
+        {
+          "id": "descobrir_passado_ulfgar",
+          "texto": "Descubra o motivo de Ulfgar proteger as ruínas.",
+          "dica": "Examine os túmulos e converse com Ulfgar caso ele sobreviva ao confronto."
+        }
+      ],
+      "carta_conclusao": "O Urso Corvino foi derrotado. As ruínas escondiam os restos de uma família destruída pela guerra. Nem todo inimigo nasce da crueldade. A floresta está mais segura, mas os mortos merecem permanecer em paz.",
+      "recompensa_texto": "Equipamento de guerreiro veterano, experiência de combate e acesso às ruínas druídicas."
+    },
+    {
+      "id": "o_coracao_da_montanha",
+      "titulo": "O Coração da Montanha",
+      "trilha": "ilha",
+      "carta_abertura": "Os Mineiros das Colinas interromperam parte de suas atividades. Uma criatura de pedra e ferro despertou nas galerias profundas. Borislav teme perder mais trabalhadores tentando recuperar as minas. Sem essas jazidas, o ferro ficará escasso em toda a ilha. Ajude os mineiros e investigue o que despertaram.",
+      "objetivos": [
+        {
+          "id": "encontrar_borislav",
+          "texto": "Converse com Borislav.",
+          "dica": "Viaje até as Colinas de Ferro e procure o assentamento dos mineiros."
+        },
+        {
+          "id": "explorar_mina_profunda",
+          "texto": "Explore as galerias interditadas.",
+          "dica": "Leve suprimentos e examine os antigos selos encontrados nas profundezas."
+        },
+        {
+          "id": "derrotar_ironar",
+          "texto": "Derrote Ironar, o Sentinela.",
+          "dica": "Observe seus ataques e aproveite os momentos em que a criatura interrompe seus movimentos."
+        },
+        {
+          "id": "firmar_alianca_mineiros",
+          "texto": "Negocie o fornecimento de ferro com Borislav.",
+          "dica": "Retorne ao assentamento após libertar as galerias."
+        }
+      ],
+      "carta_conclusao": "Os mineiros podem retornar ao trabalho. A criatura que guardava as profundezas finalmente encontrou descanso. Borislav ofereceu acesso ao ferro das Colinas. Quanto à câmara selada, talvez seja melhor que seus segredos permaneçam enterrados.",
+      "recompensa_texto": "Acesso a jazidas de ferro, aliança com os mineiros e fragmentos de materiais antigos."
+    },
+    {
+      "id": "a_fome_da_cinza",
+      "titulo": "A Fome da Cinza",
+      "trilha": "ilha",
+      "carta_abertura": "Criaturas e moradores desapareceram no Pântano de Cinza. Hakon acredita que um antigo monge corrompido seja o responsável. Morana conhece a origem dessa criatura e teme que sua condição esteja piorando. Se nada for feito, o clã poderá perder suas terras. Investigue o pântano e encerre o sofrimento de Velkan.",
+      "objetivos": [
+        {
+          "id": "consultar_hakon_morana",
+          "texto": "Converse com Hakon e Morana.",
+          "dica": "Visite as palafitas do clã e a moradia da bruxa."
+        },
+        {
+          "id": "rastrear_velkan",
+          "texto": "Localize o esconderijo de Velkan.",
+          "dica": "Procure sinais de corrupção e siga as indicações dos moradores."
+        },
+        {
+          "id": "derrotar_velkan",
+          "texto": "Derrote Velkan, o Devorado pela Cinza.",
+          "dica": "Prepare recursos de recuperação e afaste-se quando perceber manifestações intensas de essência."
+        },
+        {
+          "id": "retornar_ao_cla_pantano",
+          "texto": "Comunique a vitória ao Clã do Pântano.",
+          "dica": "Retorne a Hakon e negocie a cooperação entre o clã e a Marca."
+        }
+      ],
+      "carta_conclusao": "Velkan já não representa uma ameaça ao pântano. Sua história permanecerá como advertência para aqueles que procuram poder sem limites. Hakon reconhece o risco que você assumiu. Os caminhos do clã agora estão abertos.",
+      "recompensa_texto": "Confiança do Clã do Pântano, essência recuperada e acesso seguro a caminhos regionais."
+    },
+    {
+      "id": "o_capitao_sem_mar",
+      "titulo": "O Capitão sem Mar",
+      "trilha": "ilha",
+      "carta_abertura": "Um antigo navio permanece encalhado na Costa dos Náufragos. Seu capitão, Alvar, protege os destroços como se ainda comandasse uma tripulação. Tobias acredita que existam registros de navegação a bordo. Esses documentos poderiam revelar informações sobre o farol e o continente. Encontre o navio, mas não subestime seu guardião.",
+      "objetivos": [
+        {
+          "id": "localizar_navio_alvar",
+          "texto": "Encontre o navio encalhado de Alvar.",
+          "dica": "Explore a Costa dos Náufragos e procure os maiores destroços da região."
+        },
+        {
+          "id": "derrotar_alvar",
+          "texto": "Derrote Alvar, o Capitão Afogado.",
+          "dica": "Prepare-se para o combate e observe os movimentos do capitão antes de se aproximar."
+        },
+        {
+          "id": "recuperar_carta_continente",
+          "texto": "Recupere a carta guardada no navio.",
+          "dica": "Investigue os aposentos do capitão após o confronto."
+        },
+        {
+          "id": "consultar_elara_tobias",
+          "texto": "Investigue o significado da carta.",
+          "dica": "Mostre o documento a Elara e converse com Tobias sobre suas descobertas."
+        }
+      ],
+      "carta_conclusao": "O capitão finalmente abandonou seu posto. A carta recuperada confirma que existem terras habitadas além da Névoa. O continente não é uma lenda. Entretanto, o único caminho conhecido permanece sob o domínio de Valmont.",
+      "recompensa_texto": "Documentos de navegação, equipamento antigo e informações sobre o continente."
+    },
+    {
+      "id": "a_primeira_centelha",
+      "titulo": "A Primeira Centelha",
+      "trilha": "magia",
+      "carta_abertura": "Os monges da Irmandade da Cinza guardam conhecimentos anteriores à chegada da Névoa. Alguns afirmam que a essência pode fortalecer o corpo e alterar o mundo. Entretanto, seus praticantes raramente vivem sem consequências. Seraphine aceita receber aqueles que procuram compreender esse poder. Viaje ao mosteiro e ouça suas advertências antes de tentar utilizá-lo.",
+      "objetivos": [
+        {
+          "id": "visitar_monte_mosteiro",
+          "texto": "Encontre o mosteiro da Irmandade da Cinza.",
+          "dica": "Explore o Monte do Mosteiro e procure a entrada do santuário."
+        },
+        {
+          "id": "conversar_com_seraphine",
+          "texto": "Converse com Seraphine sobre a essência.",
+          "dica": "Procure a superiora da Irmandade e complete seu diálogo de iniciação."
+        },
+        {
+          "id": "realizar_prova_iniciacao",
+          "texto": "Complete a prova inicial da Irmandade.",
+          "dica": "Siga as instruções de Seraphine e demonstre controle diante da essência."
+        }
+      ],
+      "carta_conclusao": "Você sentiu pela primeira vez a presença da essência. Poucos chegam até aqui, e muitos desejariam nunca ter chegado. Aprenda a reconhecer seus limites antes de transformar essa descoberta em uma arma.",
+      "recompensa_texto": "Iniciação na magia, acesso aos ensinamentos da Irmandade e percepção da essência."
+    },
+    {
+      "id": "o_preco_do_poder",
+      "titulo": "O Preço do Poder",
+      "trilha": "magia",
+      "carta_abertura": "A essência não pode ser utilizada sem consequências. Cada manifestação deixa marcas que podem se aprofundar no corpo e na mente. Oswin ensinará a reconhecer os primeiros sinais da corrupção. Você precisará experimentar o poder sob supervisão. Compreender seu preço agora poderá salvar sua vida mais tarde.",
+      "objetivos": [
+        {
+          "id": "coletar_essencia_inicial",
+          "texto": "Obtenha sua primeira reserva de essência.",
+          "dica": "Recolha essência em uma fonte indicada pela Irmandade."
+        },
+        {
+          "id": "aprender_primeira_magia",
+          "texto": "Aprenda sua primeira habilidade mágica.",
+          "dica": "Converse com Oswin e escolha uma técnica inicial disponível."
+        },
+        {
+          "id": "praticar_magia_controlada",
+          "texto": "Utilize a magia durante o treinamento.",
+          "dica": "Pratique na área indicada pela Irmandade e acompanhe o consumo de essência."
+        },
+        {
+          "id": "aprender_conter_corrupcao",
+          "texto": "Aprenda a controlar a corrupção.",
+          "dica": "Peça a Oswin orientações sobre os sinais e métodos de contenção."
+        }
+      ],
+      "carta_conclusao": "O poder respondeu à sua vontade, mas deixou suas marcas. Você compreende agora que magia e corrupção caminham juntas. Nunca permita que a facilidade de uma vitória o faça esquecer disso.",
+      "recompensa_texto": "Primeira habilidade mágica e conhecimento sobre consumo de essência e controle da corrupção."
+    },
+    {
+      "id": "a_verdade_do_pantano",
+      "titulo": "A Verdade do Pântano",
+      "trilha": "magia",
+      "carta_abertura": "Nem todo conhecimento sobre a essência pertence à Irmandade. Morana vive exilada no Pântano de Cinza e conhece práticas rejeitadas pelos monges. Seus métodos podem revelar alternativas importantes para lidar com a corrupção. Seraphine desaprova essa aproximação, mas não pode impedir sua escolha. Procure a bruxa e escute sua versão dos acontecimentos.",
+      "objetivos": [
+        {
+          "id": "encontrar_morana",
+          "texto": "Encontre Morana no Pântano de Cinza.",
+          "dica": "Converse com os moradores do clã para localizar sua moradia."
+        },
+        {
+          "id": "reunir_ingredientes_morana",
+          "texto": "Reúna os materiais solicitados pela bruxa.",
+          "dica": "Procure os ingredientes indicados por Morana nas áreas próximas do pântano."
+        },
+        {
+          "id": "conhecer_rituais_pantano",
+          "texto": "Aprenda uma prática de contenção da corrupção.",
+          "dica": "Entregue os materiais a Morana e acompanhe suas instruções."
+        }
+      ],
+      "carta_conclusao": "Morana revelou conhecimentos que permaneciam ocultos no mosteiro. Algumas verdades são proibidas por boas razões, outras apenas por medo. Cabe a você decidir quais riscos aceita carregar.",
+      "recompensa_texto": "Novos métodos de recuperação, conhecimento alternativo sobre a essência e acesso aos ensinamentos de Morana."
+    },
+    {
+      "id": "ecos_dos_antigos",
+      "titulo": "Ecos dos Antigos",
+      "trilha": "magia",
+      "carta_abertura": "Os registros da Irmandade descrevem praticantes anteriores aos atuais monges. Eles possuíam conhecimentos hoje esquecidos. Algumas inscrições permanecem escondidas nas ruínas da Floresta Corvina e nas profundezas das Colinas. Recuperar esses registros pode ampliar nossa compreensão da essência. Investigue os locais sem despertar aquilo que foi selado.",
+      "objetivos": [
+        {
+          "id": "recuperar_inscricao_druidica",
+          "texto": "Recupere uma inscrição nas ruínas druídicas.",
+          "dica": "Explore as estruturas antigas da Floresta Corvina após garantir uma passagem segura."
+        },
+        {
+          "id": "recuperar_registro_montanha",
+          "texto": "Recupere um registro antigo nas Colinas de Ferro.",
+          "dica": "Investigue as inscrições próximas à câmara protegida por Ironar."
+        },
+        {
+          "id": "decifrar_registros_antigos",
+          "texto": "Decifre os registros recuperados.",
+          "dica": "Entregue as descobertas a Oswin no Monte do Mosteiro."
+        },
+        {
+          "id": "aprender_tecnica_antiga",
+          "texto": "Aprenda uma técnica mágica avançada.",
+          "dica": "Complete o treinamento disponibilizado após a interpretação dos registros."
+        }
+      ],
+      "carta_conclusao": "Os registros confirmam que antigos praticantes alcançaram poderes extraordinários. Também revelam que muitos foram destruídos pelas próprias ambições. Agora você possui parte desse conhecimento. Seu destino dependerá de como escolher utilizá-lo.",
+      "recompensa_texto": "Acesso a técnicas mágicas avançadas e conhecimento sobre a história da essência."
+    },
+    {
+      "id": "alem_da_carne",
+      "titulo": "Além da Carne",
+      "trilha": "magia",
+      "carta_abertura": "Você percorreu um caminho que poucos praticantes conseguem concluir. Seraphine reconhece seu progresso, mas teme que sua confiança se transforme em arrogância. A Irmandade guarda uma última prova para aqueles que procuram domínio verdadeiro. Não será suficiente demonstrar força. Você deverá provar que consegue utilizar a essência sem entregar sua vontade à corrupção.",
+      "objetivos": [
+        {
+          "id": "demonstrar_dominio_magico",
+          "texto": "Demonstre domínio das técnicas aprendidas.",
+          "dica": "Converse com Seraphine e participe dos exercícios avançados da Irmandade."
+        },
+        {
+          "id": "preparar_prova_final",
+          "texto": "Prepare-se para a última prova.",
+          "dica": "Recupere sua essência, trate a corrupção existente e reúna os suprimentos necessários."
+        },
+        {
+          "id": "superar_prova_da_cinza",
+          "texto": "Complete a Prova da Cinza.",
+          "dica": "Enfrente os desafios do santuário utilizando suas habilidades sem perder o controle da corrupção."
+        },
+        {
+          "id": "receber_reconhecimento_irmandade",
+          "texto": "Receba o reconhecimento de Seraphine.",
+          "dica": "Retorne à superiora após concluir a prova."
+        }
+      ],
+      "carta_conclusao": "Você atravessou a prova sem abandonar sua própria vontade. A Irmandade reconhece seu domínio, mas nenhum título torna alguém imune à corrupção. Existem forças além de nossa compreensão. Quando a Névoa se abrir, talvez descubramos por que nossos antepassados tanto as temiam.",
+      "recompensa_texto": "Acesso aos ensinamentos superiores da Irmandade, técnicas raras e reconhecimento como praticante avançado."
+    },
+    {
+      "id": "o_primeiro_saque",
+      "titulo": "O Primeiro Sangue",
+      "trilha": "guerra",
+      "carta_abertura": "Nossos batedores avistaram uma força de Valmont aproximando-se da Marca. Acreditamos que os primeiros saqueadores chegarão por volta do sexto dia de seu reinado. Não possuem homens suficientes para uma conquista definitiva, mas podem destruir nossa produção. Gaerik pretende medir nossa capacidade de resistência. Reúna os soldados, proteja os moradores e mostre que não somos indefesos.",
+      "objetivos": [
+        {
+          "id": "preparar_defesa_primeiro_saque",
+          "texto": "Prepare a defesa contra o primeiro ataque.",
+          "dica": "Reúna soldados, equipe seu personagem e organize a proteção das entradas da vila."
+        },
+        {
+          "id": "sobreviver_primeiro_saque",
+          "texto": "Resista à incursão de Valmont.",
+          "dica": "Quando os saqueadores chegarem, defenda o reino ou preserve os sobreviventes caso precise recuar."
+        },
+        {
+          "id": "avaliar_danos_primeiro_saque",
+          "texto": "Avalie os danos causados pelo ataque.",
+          "dica": "Converse com Aldric e Helena após a retirada dos invasores."
+        }
+      ],
+      "carta_conclusao": "Valmont finalmente revelou suas intenções. Independentemente das perdas, ainda temos sobreviventes e uma coroa. Reconstrua o que foi destruído. Gaerik retornará, e da próxima vez conhecerá melhor nossas fraquezas.",
+      "recompensa_texto": "Experiência militar, informações sobre as forças inimigas e conhecimento das vulnerabilidades da Marca."
+    },
+    {
+      "id": "o_inimigo_entre_nos",
+      "titulo": "O Inimigo entre Nós",
+      "trilha": "guerra",
+      "carta_abertura": "Algo está errado dentro de nossas próprias muralhas. Suprimentos desapareceram e os homens de Valmont parecem conhecer nossas posições. Helena encontrou diferenças nos registros do celeiro. Aldric suspeita que alguém esteja transmitindo informações ao inimigo. Investigue discretamente antes que uma nova sabotagem coloque o reino em perigo.",
+      "objetivos": [
+        {
+          "id": "investigar_registros_celeiro",
+          "texto": "Investigue os registros de suprimentos.",
+          "dica": "Converse com Helena e examine os registros e depósitos apontados por ela."
+        },
+        {
+          "id": "encontrar_evidencias_sabotagem",
+          "texto": "Encontre evidências da sabotagem.",
+          "dica": "Investigue os locais afetados e converse com os moradores responsáveis pela vigilância."
+        },
+        {
+          "id": "desmascarar_espiao_cinza",
+          "texto": "Confronte Edwin, o escrivão.",
+          "dica": "Reúna as evidências antes de acusá-lo e descubra sua ligação com Valmont."
+        },
+        {
+          "id": "corrigir_falhas_seguranca",
+          "texto": "Reforce a segurança interna.",
+          "dica": "Converse com Aldric e Helena para proteger os depósitos e restringir acessos indevidos."
+        }
+      ],
+      "carta_conclusao": "A espionagem de Valmont foi descoberta. Edwin agia sob ordens de Gaerik, que mantinha sua família sob vigilância. Suas escolhas diante dessa revelação serão lembradas pelo reino. Agora precisamos transformar as informações recuperadas em vantagem.",
+      "recompensa_texto": "Informações sobre Valmont, maior segurança interna e novas possibilidades de investigação."
+    },
+    {
+      "id": "o_gigante_faminto",
+      "titulo": "O Gigante Faminto",
+      "trilha": "guerra",
+      "carta_abertura": "Gaerik mantém a aparência de um senhor poderoso. Entretanto, os relatos recuperados indicam que seus estoques estão diminuindo. Seu exército consome mais do que suas terras conseguem produzir. Os camponeses de Valmont estão cansados das cobranças e os soldados começam a questionar suas ordens. Confirme essas informações antes de decidir como enfrentá-lo.",
+      "objetivos": [
+        {
+          "id": "investigar_territorio_valmont",
+          "texto": "Investigue as condições do Feudo de Valmont.",
+          "dica": "Explore suas fronteiras e converse com viajantes, refugiados e mercadores."
+        },
+        {
+          "id": "confirmar_escassez_valmont",
+          "texto": "Confirme a escassez de alimentos do inimigo.",
+          "dica": "Compare os relatos dos moradores com os documentos e informações recuperados anteriormente."
+        },
+        {
+          "id": "identificar_divisoes_inimigas",
+          "texto": "Descubra as divisões dentro do exército de Valmont.",
+          "dica": "Procure informações sobre desertores e sobre a relação entre Gaerik e Reinhart."
+        },
+        {
+          "id": "reunir_conselho_guerra",
+          "texto": "Apresente suas descobertas ao conselho.",
+          "dica": "Retorne ao forte e converse com Aldric e Helena."
+        }
+      ],
+      "carta_conclusao": "Valmont é poderoso, mas seu domínio está sustentado pelo medo e por reservas cada vez menores. Seu exército não pode permanecer mobilizado indefinidamente. Conhecemos agora uma fraqueza que Gaerik tentou esconder. Quando estiver preparado, poderemos levar a guerra até suas terras.",
+      "recompensa_texto": "Conhecimento das fraquezas de Valmont, informações estratégicas e acesso ao planejamento da invasão."
+    },
+    {
+      "id": "a_marcha_da_ultima_marca",
+      "titulo": "A Marcha da Última Marca",
+      "trilha": "guerra",
+      "carta_abertura": "Defendemos nossas famílias durante tempo suficiente. Enquanto Gaerik mantiver seu poder, novas incursões ameaçarão tudo o que construímos. Chegou o momento de decidir se levaremos a guerra até Valmont. Não declare a invasão sem soldados preparados e suprimentos suficientes. Nossos aliados poderão contribuir, mas a responsabilidade pela decisão será sua. Quando estiver pronto, reúna o exército e marche.",
+      "objetivos": [
+        {
+          "id": "preparar_exercito_invasao",
+          "texto": "Prepare uma força capaz de invadir Valmont.",
+          "dica": "Recrute, treine e equipe soldados de acordo com os recursos disponíveis."
+        },
+        {
+          "id": "garantir_suprimentos_marcha",
+          "texto": "Garanta suprimentos e proteção para a Marca.",
+          "dica": "Acumule alimentos para a campanha e mantenha uma guarnição no reino."
+        },
+        {
+          "id": "declarar_invasao_valmont",
+          "texto": "Tome a decisão de invadir Valmont.",
+          "dica": "Converse com Aldric, reúna os aliados disponíveis e confirme o início da campanha quando estiver preparado."
+        },
+        {
+          "id": "conquistar_fortaleza_valmont",
+          "texto": "Marche sobre Valmont e derrote Reinhart.",
+          "dica": "Conduza seu exército até o feudo inimigo, supere suas defesas e tome a fortaleza principal."
+        }
+      ],
+      "carta_conclusao": "A fortaleza de Valmont caiu. Reinhart foi derrotado, e os sobreviventes de seu exército perderam a capacidade de defender o feudo. Gaerik recuou para o Porto Grilhão com sua guarda restante. A guerra ainda não terminou. Enquanto controlar o farol, ele manterá Aldermar prisioneira.",
+      "recompensa_texto": "Controle da fortaleza de Valmont, recursos conquistados, prestígio militar e acesso à campanha final."
+    },
+    {
+      "id": "a_ultima_batalha",
+      "titulo": "A Última Batalha",
+      "trilha": "guerra",
+      "carta_abertura": "Gaerik reuniu seus últimos defensores no Porto Grilhão. Godfrey permanece fiel ao juramento de proteger o farol. Enquanto esses homens controlarem o porto, nenhuma embarcação poderá atravessar a Névoa. Precisamos derrotar a última resistência de Valmont e recuperar o farol intacto. Gaerik não aceitará sua derrota enquanto ainda puder empunhar uma espada. Prepare-se para encerrar esta guerra.",
+      "objetivos": [
+        {
+          "id": "conquistar_porto_grilhao",
+          "texto": "Tome o controle do Porto Grilhão.",
+          "dica": "Reúna suas forças restantes, avance até o porto e derrote os defensores de Valmont."
+        },
+        {
+          "id": "derrotar_guardiao_farol",
+          "texto": "Derrote Godfrey, o Guardião do Farol.",
+          "dica": "Alcance a entrada do farol e supere seu guardião para liberar a passagem."
+        },
+        {
+          "id": "duelo_final_gaerik",
+          "texto": "Derrote o Barão Gaerik de Valmont.",
+          "dica": "Enfrente Gaerik pessoalmente, observe seus movimentos e utilize as habilidades conquistadas durante sua jornada."
+        },
+        {
+          "id": "acender_farol_grilhao",
+          "texto": "Acenda o Farol do Porto Grilhão.",
+          "dica": "Após derrotar Gaerik, suba até o mecanismo do farol e restaure sua luz."
+        }
+      ],
+      "carta_conclusao": "Gaerik foi derrotado, e sua guerra chegou ao fim. A luz do Porto Grilhão voltou a atravessar as águas. Pela primeira vez em muitos anos, Aldermar possui um caminho para além da Névoa. Você começou com uma vila condenada e terminou diante de um mundo desconhecido. Que sua próxima conquista não o transforme no homem que acabou de derrotar.",
+      "recompensa_texto": "Vitória sobre Valmont, controle do Porto Grilhão, libertação de Aldermar e desbloqueio da passagem para o continente."
+    }
+  ],
+  "epilogo_parte1": [
+    {
+      "tela": 1,
+      "titulo": "A Luz Retorna",
+      "texto": "O farol desperta. Sua chama ilumina as muralhas destruídas do Porto Grilhão. Soldados abaixam suas armas. Famílias observam das janelas. Pela primeira vez em muitos anos, a luz alcança o mar."
+    },
+    {
+      "tela": 2,
+      "titulo": "Além da Névoa",
+      "texto": "As águas começam a mudar. A Névoa recua diante da luz, revelando um estreito caminho pelo oceano. Os marinheiros observam em silêncio. Aquilo que durante gerações pareceu impossível agora está diante deles."
+    },
+    {
+      "tela": 3,
+      "titulo": "Um Reino entre Gigantes",
+      "texto": "Além da passagem, montanhas e torres surgem no horizonte. Existem cidades, fortalezas e bandeiras que você jamais viu. Aldermar não era o mundo. Era apenas uma pequena parte dele. Você conquistou uma ilha. Agora descobrirá o verdadeiro peso de uma coroa."
+    }
+  ]
+}
