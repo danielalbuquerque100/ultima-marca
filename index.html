@@ -102,6 +102,11 @@
       <button id="btn-novo" class="grande perigo">Jogo novo…</button>
       <div id="novo-confirma" hidden><p class="mini"><b>Isto apaga a campanha atual.</b> Ela é longa e dura: tem certeza? Digite <b>APAGAR</b> para confirmar. (A campanha anterior fica guardada como backup.)</p><input id="novo-texto" type="text" autocomplete="off" placeholder="APAGAR"><button id="novo-ok" class="grande perigo" disabled>Apagar e começar de novo</button></div>
       <button id="btn-restaurar" class="grande" hidden>Restaurar campanha anterior (backup)</button>
+      <h3 class="sec">Som e música</h3>
+      <label class="lin"><input type="checkbox" id="opt-sons"> Efeitos sonoros</label>
+      <label class="lin">Volume dos efeitos <input type="range" id="vol-sons" min="0" max="100"></label>
+      <label class="lin"><input type="checkbox" id="opt-musica"> Música</label>
+      <label class="lin">Volume da música <input type="range" id="vol-musica" min="0" max="100"></label>
       <p class="mini">O jogo salva sozinho a cada 15 segundos.</p>
     </div>
   </div>
