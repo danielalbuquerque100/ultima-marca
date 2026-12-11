@@ -7,7 +7,7 @@ const nada = { mx: 0, my: 0 };
 const rodar = (g, seg, inp = nada) => { for (let i = 0; i < seg * 60; i++) step(g, inp, 1 / 60); };
 
 function arena() {
-  const g = newGame(1337); g.ents = [];
+  const g = newGame(1337); g.ents = []; g.soldados = [];
   const k = g.king; k.x = 75; k.y = 259; k.face = 0; return g;
 }
 function poeInimigo(g, tipo, dx, dy = 0) {

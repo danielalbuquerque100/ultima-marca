@@ -171,3 +171,5 @@ body.construindo #colocar { bottom: 84px; }
 
 #tab-menu .lin { display: flex; align-items: center; gap: 10px; margin: 10px 0; font-size: 15px; }
 #tab-menu input[type=range] { flex: 1; }
+
+#btn-cavalo { position: absolute; left: 50%; transform: translateX(-50%); bottom: 166px; z-index: 3; padding: 10px 16px; font-size: 14px; background: linear-gradient(#7a5a2a, #45301a); }

@@ -2,6 +2,7 @@
 // (dá para conversar ou assaltar, mas isso custa fama) e combos de abate.
 import { walkable, W, H } from './world.js';
 import { enfileira } from './missoes.js';
+import * as Hb from './habilidades.js';
 
 const NOMES = ['Tobias', 'Garrido', 'Mirela', 'Zeca', 'Dalva', 'Nestor', 'Perpétua', 'Jonas', 'Cecília', 'Abel', 'Marcos', 'Lídia'];
 export const N_BAUS = 48;
@@ -70,7 +71,7 @@ export function passoVida(g, dt, hooks) {
 
 function abre(g, b, hooks) {
   b.aberto = true; const L = LOOT[b.raridade];
-  const ouro = L.ouro[0] + Math.floor(g.rnd() * (L.ouro[1] - L.ouro[0]));
+  const ouro = Math.round((L.ouro[0] + Math.floor(g.rnd() * (L.ouro[1] - L.ouro[0]))) * Hb.bonusSorte(g));
   hooks.ganhaOuro(g, ouro); const extra = [];
   if (L.ferro) { g.estoque.ferro = Math.min(hooks.cap(g), g.estoque.ferro + L.ferro); extra.push(`+${L.ferro} ferro`); }
   if (L.pedra) { g.estoque.pedra = Math.min(hooks.cap(g), g.estoque.pedra + L.pedra); extra.push(`+${L.pedra} pedra`); }
@@ -113,4 +114,38 @@ export const serialize = (g) => ({ abertos: g.baus.filter((b) => b.aberto).map((
 export function restaurar(g, s) {
   if (!s) return; for (const id of s.abertos || []) { const b = g.baus[id]; if (b) { b.aberto = true; b.guardaNasceu = true; } }
   g.fama = s.fama || 0; g.combo.melhor = s.melhor || 0;
+}
+
+// ---- cavalo: compre numa vila aliada, monte e corra pelo mundo ----
+export const CAVALO_CUSTO = 80;
+export function cavalo(g) { return g.cavalo || (g.cavalo = { tem: false, montado: false }); }
+export function comprarCavalo(g, msg) {
+  const c = cavalo(g); if (c.tem) return 'Você já tem um cavalo.';
+  if (!g.vilas.some((v) => (v.estado === 'aliada' || v.estado === 'liberta') && Math.hypot(v.x - g.king.x, v.y - g.king.y) < 9)) return 'Só dá para comprar cavalo numa vila aliada.';
+  if (g.estoque.ouro < CAVALO_CUSTO) return `Faltam ${CAVALO_CUSTO - g.estoque.ouro} de ouro para o cavalo.`;
+  g.estoque.ouro -= CAVALO_CUSTO; c.tem = true; c.montado = true; msg(g, 'Cavalo comprado! Toque no botão do cavalo (ou tecla H) para montar e desmontar. Montado você corre muito mais.'); return null;
+}
+export function alternaCavalo(g, msg) { const c = cavalo(g); if (!c.tem) return 'Você não tem cavalo. Compre um numa vila aliada.'; c.montado = !c.montado; msg(g, c.montado ? 'Você montou.' : 'Você desmontou.'); return null; }
+export const velCavalo = (g) => (g.cavalo && g.cavalo.montado ? 1.75 : 1);
+
+// ---- caravana em perigo: bandidos atacam um viajante; salve-o e ganhe fama e ouro ----
+export function passoEventos(g, dt, hooks) {
+  g.evT = (g.evT ?? 90) - dt; if (g.evT > 0) return;
+  g.evT = 150 + g.rnd() * 150;
+  const k = g.king; if (hooks.refugio(g, k.x, k.y)) return;
+  const a = g.rnd() * 6.283, d = 22 + g.rnd() * 10; const p = chao(g.world, k.x + Math.cos(a) * d, k.y + Math.sin(a) * d); if (!p) return;
+  const via = g.viajantes.find((v) => v.hp > 0); if (!via) return;
+  via.x = p[0]; via.y = p[1]; via.espera = 60;
+  const n = 2 + Math.min(3, Math.floor(g.rnd() * 3 + (g.t / 240) / 15));
+  g.socorro = { id: via.id, bandidos: [], fim: g.t + 120 };
+  for (let i = 0; i < n; i++) { const e = hooks.spawn(g, 'bandido', p[0] + Math.cos(i * 2.1) * 2, p[1] + Math.sin(i * 2.1) * 2, { selv: true, escala: hooks.escala(g) }); g.socorro.bandidos.push(e.id); }
+  hooks.msg(g, `SOCORRO! ${via.nome}, ${via.papel.toLowerCase()}, está sendo atacado por bandidos, rumo ${hooks.dir(g.king, p)}. Corra e salve!`);
+}
+export function passoSocorro(g, hooks) {
+  const s = g.socorro; if (!s) return;
+  const vivos = g.ents.filter((e) => s.bandidos.includes(e.id) && e.hp > 0);
+  const via = g.viajantes.find((v) => v.id === s.id);
+  if (!vivos.length) { g.socorro = null; if (via && via.hp > 0) { via.espera = 0; g.fama += 6; hooks.ganhaOuro(g, 45); hooks.ganhaXp(g, 80); hooks.fx(g, via.x, via.y - 1.2, '+45 ouro', '#ffd24a'); hooks.msg(g, `Você salvou ${via.nome}! +45 de ouro, +80 xp e a fama sobe (${g.fama}).`); } return; }
+  if (g.t > s.fim) { g.socorro = null; for (const e of vivos) { e.selv = true; } if (via) via.espera = 0; hooks.msg(g, 'Você demorou demais: a caravana fugiu.'); return; }
+  if (via && via.hp > 0) { for (const e of vivos) { if (Math.hypot(e.x - via.x, e.y - via.y) < 1.4 && g.rnd() < 0.01) { via.hp -= 4; if (via.hp <= 0) { g.socorro = null; g.fama -= 2; hooks.msg(g, `${via.nome} não resistiu...`); } } } }
 }

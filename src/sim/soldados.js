@@ -1,3 +1,4 @@
+import * as Hb from './habilidades.js';
 // Soldados: recrutar, ordens, combate, níveis, equipamento e morte permanente.
 import * as R from './refugio.js';
 import * as E from './economia.js';
@@ -170,7 +171,7 @@ function golpe(g, s, t, TIPOS_INIMIGO) {
   const d = Math.hypot(e.x - s.x, e.y - s.y);
   if (d > t.alcance + 0.6) return;
   s.cd = t.cd;
-  const dano = Math.round(danoDe(g, s));
+  const dano = Math.round(danoDe(g, s) * Hb.bonusLider(g));
   if (t.ranged) g.tiros.push({ x0: s.x, y0: s.y - 0.6, x1: e.x, y1: e.y - 0.3, t: 0 });
   const a = Math.atan2(e.y - s.y, e.x - s.x);
   e.kb = 0.1; e.kx = Math.cos(a) * 4; e.ky = Math.sin(a) * 4; e.wind = Math.max(0, e.wind - 0.05);

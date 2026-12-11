@@ -224,9 +224,20 @@ function drawKing(ctx, g, cam) {
   const spr = rei[vista][k.dodgeT > 0 ? 1 : fr];
   // sombra
   ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(px, py + 12, 10, 4, 0, 0, 7); ctx.fill();
+  const montado = g.cavalo && g.cavalo.montado;
+  if (montado) {
+    const dir = c < 0 ? -1 : 1; const gal = Math.sin(passo * 9) * 2;
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(px, py + 14, 17, 5, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#6b4a2a'; ctx.fillRect(px - 15, py + 1 + gal * 0.3, 30, 11);          // corpo
+    ctx.fillStyle = '#7d5a34'; ctx.fillRect(px - 15, py + 1 + gal * 0.3, 30, 3);
+    ctx.fillStyle = '#4a321c'; ctx.fillRect(px + dir * 11 - 2, py - 7 + gal * 0.3, 7, 10);  // pescoço
+    ctx.fillRect(px + dir * 15 - (dir < 0 ? 4 : 0), py - 8 + gal * 0.3, 8, 5);              // cabeça
+    ctx.fillStyle = '#2a1a0e'; ctx.fillRect(px - dir * 15 - (dir < 0 ? 2 : 0), py + 2, 3, 8); // cauda
+    ctx.fillStyle = '#4a321c'; ctx.fillRect(px - 12, py + 12, 3, 6 - gal * 0.5); ctx.fillRect(px - 5, py + 12, 3, 6 + gal * 0.5); ctx.fillRect(px + 4, py + 12, 3, 6 - gal * 0.5); ctx.fillRect(px + 11, py + 12, 3, 6 + gal * 0.5);
+  }
   // espada atrás do rei quando olha para cima
   if (vista === 'cima') espada(ctx, g, px, py);
-  ctx.save(); ctx.translate(px, py - 6);
+  ctx.save(); ctx.translate(px, py - (montado ? 13 : 6));
   if (k.dodgeT > 0) ctx.globalAlpha = 0.65;
   const bob = fr === 0 ? 0 : -1;
   if (espelha) { ctx.scale(-1, 1); }

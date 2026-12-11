@@ -1,3 +1,4 @@
+import { msg as msgJogo } from './sim/game.js';
 import { newGame, step, toSave, fromSave, dayOf, seasonOf, fmtHora, hourOf, xpParaNivel, dormir, SAVE_KEY, Ev, Mi, TIPOS } from './sim/game.js';
 import { regionAt } from './sim/world.js';
 import * as R from './sim/refugio.js';
@@ -10,6 +11,7 @@ import * as Re from './sim/reinos.js';
 import * as V from './sim/vilas.js';
 import * as Cv from './sim/conversa.js';
 import * as Vi from './sim/vida.js';
+import * as Hb from './sim/habilidades.js';
 import * as A from './audio.js';
 import { proximoObjetivo } from './sim/objetivos.js';
 import { carregarEventos, carregarFalas, carregarConteudo, carregarDicas } from './content.js';
@@ -54,7 +56,7 @@ function toast(msg) { const e = $('toast'); e.textContent = msg; e.classList.add
 
 // ---------- painel (Mapa / Construir / Como jogar / Menu) ----------
 let painelAberto = null, mapaBase = null;
-const abas = ['inicio', 'mapa', 'reino', 'exercito', 'guerra', 'barao', 'caminho', 'missoes', 'mochila', 'construir', 'como', 'menu'];
+const abas = ['inicio', 'mapa', 'reino', 'exercito', 'habilidades', 'guerra', 'barao', 'caminho', 'missoes', 'mochila', 'construir', 'como', 'menu'];
 function abrir(aba) {
   painelAberto = aba; $('painel').classList.add('on');
   for (const a of abas) { $('aba-' + a).classList.toggle('sel', a === aba); $('tab-' + a).hidden = a !== aba; }
@@ -64,6 +66,7 @@ function abrir(aba) {
   if (aba === 'construir') listaConstrucoes();
   if (aba === 'reino') telaReino();
   if (aba === 'exercito') telaExercito();
+  if (aba === 'habilidades') telaHabilidades();
   if (aba === 'barao') telaBarao();
   if (aba === 'guerra') telaGuerra();
   if (aba === 'caminho') telaCaminho();
@@ -72,11 +75,12 @@ function abrir(aba) {
   if (aba === 'menu') $('btn-restaurar').hidden = !localStorage.getItem(SAVE_KEY + '-backup');
   if (aba === 'menu') $('menu-info').textContent = `Dia ${dayOf(game)} · semente ${game.seed} · mortes ${game.mortes}`;
 }
-const TITULOS = { inicio: 'Menu', mapa: 'Mapa', reino: 'Povo e impostos', exercito: 'Soldados', guerra: 'Guerra', barao: 'Inimigos', caminho: 'Objetivos e história', missoes: 'Missões', mochila: 'Mochila', construir: 'Construir', como: 'Ajuda', menu: 'Opções' };
+const TITULOS = { inicio: 'Menu', mapa: 'Mapa', reino: 'Povo e impostos', exercito: 'Soldados', habilidades: 'Habilidades', guerra: 'Guerra', barao: 'Inimigos', caminho: 'Objetivos e história', missoes: 'Missões', mochila: 'Mochila', construir: 'Construir', como: 'Ajuda', menu: 'Opções' };
 const TILES = [
   ['construir', '🏰', 'Construir', 'Casas, fazendas, quartel, muros e torres.'],
   ['reino', '👥', 'Povo e impostos', 'Quantas pessoas, quem trabalha onde, comida e impostos.'],
   ['exercito', '⚔️', 'Soldados', 'Contrate e melhore soldados. Eles seguem você na batalha.'],
+  ['habilidades', '⭐', 'Habilidades', 'Gaste pontos para ficar mais forte.'],
   ['missoes', '📜', 'Missões', 'Trabalhos que dão ouro, itens e experiência.'],
   ['mochila', '🎒', 'Mochila', 'Armas, armaduras e poções.'],
   ['mapa', '🗺️', 'Mapa', 'Onde você está e onde estão os inimigos.'],
@@ -97,6 +101,7 @@ $('btn-hamb').addEventListener('click', () => abrir('inicio'));
 $('voltar').addEventListener('click', () => abrir('inicio'));
 document.querySelectorAll('#cmd [data-o]').forEach((b) => b.addEventListener('click', () => { S.darOrdem(game, b.dataset.o); toast(`Ordem: ${S.NOME_ORDEM[game.ordem]}. ${S.DESC_ORDEM[game.ordem]}`); }));
 $('cmd-rec').addEventListener('click', () => abrir('exercito'));
+$('btn-cavalo').addEventListener('click', () => { const er = Vi.cavalo(game).tem ? Vi.alternaCavalo(game, msgJogo) : Vi.comprarCavalo(game, msgJogo); if (er) toast(er); });
 $('btn-falar').addEventListener('click', () => { const n = $('btn-falar')._npc; if (n) Cv.falar(game, n); });
 $('btn-aliar').addEventListener('click', () => { const e = V.aliar(game, $('btn-aliar').dataset.id, (g, t) => toast(t)); if (e) toast(e); });
 $('btn-vitoria-ok').addEventListener('click', () => { game.vitoria = false; game.vitoriaVista = true; });
@@ -115,6 +120,7 @@ addEventListener('keydown', (e) => {
   if (k === 'x') painelAberto === 'exercito' ? fechar() : abrir('exercito');
   if (k === 'o' && game.soldados.length) { const i = (S.ORDENS.indexOf(game.ordem) + 1) % S.ORDENS.length; S.darOrdem(game, S.ORDENS[i]); toast('Ordem: ' + S.NOME_ORDEM[game.ordem]); }
   if (k === 'enter' && colocando) confirmarColocar();
+  if (k === 'h') { const er = Vi.alternaCavalo(game, msgJogo); if (er) toast(er); }
 });
 
 function desenharMapa() {
@@ -342,6 +348,14 @@ function telaBarao() {
   box.appendChild(el('div', 'card', `<div class="info">${b.noticias.length ? b.noticias.slice(0, 12).map((n) => `<div>Dia ${n.dia}: ${n.txt}</div>`).join('') : '<div class="desc">Nada ainda.</div>'}</div>`));
   box.parentElement.scrollTop = rolagem;
 }
+function telaHabilidades() {
+  const box = $('habilidades-conteudo'); box.innerHTML = ''; const k = game.king; const h = Hb.hab(game);
+  box.appendChild(el('div', 'card', `<div class="info"><b>Nível ${k.nivel} · ${Hb.pontosLivres(game)} ponto(s) para gastar</b><div class="desc">Cada nível que você sobe dá 1 ponto. Mate inimigos, abra baús e salve viajantes para subir.</div></div>`));
+  for (const [id, H] of Object.entries(Hb.HAB)) {
+    const card = el('div', 'card', `<div class="info"><b>${H.icone} ${H.nome} (${h[id]}/${H.max})</b><div class="desc">${H.desc}</div></div>`);
+    const b = el('button', '', '+1'); b.addEventListener('click', () => { const e = Hb.gastar(game, id); if (e) toast(e); else toast(H.nome + ' aumentou.'); telaHabilidades(); }); card.appendChild(b); box.appendChild(card);
+  }
+}
 function telaExercito() {
   const box = $('exercito-conteudo'); const rolagem = box.parentElement.scrollTop; box.innerHTML = '';
   const cap = S.quartelCap(game);
@@ -488,6 +502,8 @@ function hud() {
   const mhtml = (mg.aprendidos.length || mg.essencia) ? `<span>${imgIcone('essencia')}${mg.essencia}</span>` + (mg.corrupcao > 0 ? `<span class="st-corr">${imgIcone('corrupcao')}${Math.round(mg.corrupcao)}</span>` : '') : '';
   const tudo = html + mhtml;
   if (tudo !== ultRec) { $('st-rec').innerHTML = tudo; ultRec = tudo; }
+  { const bc = $('btn-cavalo'); const cv = Vi.cavalo(game); const perto = game.vilas.some((v) => (v.estado === 'aliada' || v.estado === 'liberta') && Math.hypot(v.x - game.king.x, v.y - game.king.y) < 9);
+    if (cv.tem) { bc.hidden = !!colocando; bc.textContent = cv.montado ? '🐎 Desmontar (H)' : '🐎 Montar (H)'; } else if (perto && !colocando) { bc.hidden = false; bc.textContent = `🐎 Comprar cavalo (${Vi.CAVALO_CUSTO} ouro)`; } else bc.hidden = true; }
   { const npc = Cv.npcPerto(game); const bf = $('btn-falar'); bf.hidden = !npc || !!colocando || !!game.carta || game.fimDeJogo; if (npc) bf._npc = npc; }
   { const vp = V.perto(game); const ba = $('btn-aliar'); ba.hidden = !vp || !!colocando; if (vp) { ba.textContent = `Aliar-se com ${vp.nome} (${V.ALIAR_CUSTO} ouro)`; ba.dataset.id = vp.id; } }
   atualizaMagias(); atualizaObjetivo(); atualizaEvento(); atualizaMini(); dicasDoDia();

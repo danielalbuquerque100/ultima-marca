@@ -13,6 +13,7 @@ import * as P from './povo.js';
 import * as Re from './reinos.js';
 import * as V from './vilas.js';
 import * as Vi from './vida.js';
+import * as Hb from './habilidades.js';
 const HK = { msg: (g, t) => msg(g, t), fx: (...a) => fx(...a), xp: (g, x) => ganhaXp(g, x) };
 
 export const DIA_SEG = 240;              // 1 dia de jogo = 240 s reais (a 1x)
@@ -132,7 +133,8 @@ function mover(world, o, dx, dy, raio, inimigo = false) {
 }
 
 const ganhaOuro = (g, n) => { g.estoque.ouro = Math.min(R.capacidade(g), g.estoque.ouro + n); };
-const HKV = { spawn: (...a) => novoInimigo(...a), msg: (...a) => msg(...a), escala: (g) => escalaDia(g), ganhaOuro, ganhaXp: (...a) => ganhaXp(...a), fx: (...a) => fx(...a), cap: (g) => R.capacidade(g), contaBaus: () => {} };
+const dirNome4 = (a, b) => { const dx = b[0] - a.x, dy = b[1] - a.y; return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'leste' : 'oeste') : (dy > 0 ? 'sul' : 'norte'); };
+const HKV = { refugio: (g, x, y) => R.dentroDoRefugio(g, x, y), dir: dirNome4, spawn: (...a) => novoInimigo(...a), msg: (...a) => msg(...a), escala: (g) => escalaDia(g), ganhaOuro, ganhaXp: (...a) => ganhaXp(...a), fx: (...a) => fx(...a), cap: (g) => R.capacidade(g), contaBaus: () => {} };
 export const som = (g, n) => { if (g.som.length < 14) g.som.push(n); };
 const fx = (g, x, y, txt, cor) => {
   g.fx.push({ x, y, txt, cor, t: 0 }); if (g.fx.length > 40) g.fx.shift();
@@ -149,7 +151,7 @@ function ganhaXp(g, xp) {
   while (k.xp >= xpParaNivel(k.nivel)) {
     k.xp -= xpParaNivel(k.nivel); k.nivel++;
     k.hpMax += 10; k.hp = Math.min(k.hpMax, k.hp + 20); k.dano += 2; k.stamMax += 5;
-    msg(g, `Você subiu para o nível ${k.nivel}! Mais vida, força e fôlego.`);
+    msg(g, `Você subiu para o nível ${k.nivel}! Mais vida, força e fôlego. +1 ponto de habilidade (☰ → Habilidades).`);
     fx(g, k.x, k.y - 1, 'NÍVEL ' + k.nivel, '#ffe27a');
   }
 }
@@ -486,6 +488,7 @@ export function step(g, input, dt) {
     for (const e of g.ents) { const d = Math.hypot(e.x - k.x, e.y - k.y); if (d < md) { md = d; alvo = e; } }
     if (alvo) k.face = Math.atan2(alvo.y - k.y, alvo.x - k.x);
   }
+  if (input.montar) { const er = Vi.alternaCavalo(g, msg); if (er) msg(g, er); }
   if (input.feitico) { const er = M.lancar(g, input.feitico, { fx, msg }); if (er) msg(g, er); }
   if (k.atkT > 0 && !k.atkHit && k.atkT <= 0.16) { k.atkHit = true; golpeDoRei(g); }
 
@@ -494,7 +497,7 @@ export function step(g, input, dt) {
 
   if (k.hp > 0) {
     if (k.kbT > 0 || k.dodgeT > 0) mover(g.world, k, k.vx * dt, k.vy * dt, 0.32);
-    else { const sp = 4.2 * speedAt(g.world, k.x, k.y) * (k.atkT > 0 ? 0.45 : 1) * (coletando && k.coletando ? 0.2 : 1); mover(g.world, k, mx * sp * dt, my * sp * dt, 0.32); }
+    else { const sp = 4.2 * Vi.velCavalo(g) * speedAt(g.world, k.x, k.y) * (k.atkT > 0 ? 0.45 : 1) * (coletando && k.coletando ? 0.2 : 1); mover(g.world, k, mx * sp * dt, my * sp * dt, 0.32); }
   }
   if (k.regenT <= 0) k.stam = Math.min(k.stamMax, k.stam + 22 * M.fatorFolego(g) * dt);
 
@@ -538,7 +541,7 @@ export function step(g, input, dt) {
   B.passoPartidas(g, dt, { aviso: msg, dia: dayOf });
   B.passoPostos(g, dt, { spawn: novoInimigo, tomou: tomouPosto });
   Gu.passoPorto(g, dt, { spawn: novoInimigo, msg, fala: B.falaBatalha });
-  Mi.passo(g, dt, HK); chefesIlha(g, dt); faunaSelvagem(g, dt); Vi.passoVida(g, dt, HKV);
+  Mi.passo(g, dt, HK); chefesIlha(g, dt); faunaSelvagem(g, dt); Vi.passoVida(g, dt, HKV); if (!g.semBarao) { Vi.passoEventos(g, dt, HKV); Vi.passoSocorro(g, HKV); }
   Re.passoReinos(g, dt, { spawn: novoInimigo, msg, dia: dayOf, escala: escalaDia });
   V.passo(g, dt, { spawn: novoInimigo, msg, dia: dayOf, escala: escalaDia, xp: ganhaXp });
   M.passoMagia(g, dt, { dano: (gg, e, d) => danoNoInimigo(gg, e, d, true) });
@@ -550,7 +553,7 @@ export function step(g, input, dt) {
 }
 
 export function toSave(g) {
-  return { fim: !!g.fimDeJogo, v: 4, seed: g.seed, t: g.t, king: g.king, ents: g.ents.filter((e) => !e.cap && !e.vila), reinos: Re.serialize(g), vida: Vi.serialize(g), vilas: V.serialize(g), nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g), exercito: S.serialize(g), barao: B.serialize(g), magia: M.serialize(g), guerra: Gu.serialize(g), eventos: Ev.serialize(g), mi: Mi.serialize(g) };
+  return { fim: !!g.fimDeJogo, v: 4, seed: g.seed, t: g.t, king: g.king, ents: g.ents.filter((e) => !e.cap && !e.vila), reinos: Re.serialize(g), vida: Vi.serialize(g), cavalo: g.cavalo || null, vilas: V.serialize(g), nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g), exercito: S.serialize(g), barao: B.serialize(g), magia: M.serialize(g), guerra: Gu.serialize(g), eventos: Ev.serialize(g), mi: Mi.serialize(g) };
 }
 export function fromSave(s) {
   if (!s || s.v < 4) throw new Error('save de versão antiga');   // mundo mudou de tamanho: save velho não serve
@@ -565,7 +568,8 @@ export function fromSave(s) {
   B.restaurar(g, s.barao);
   M.restaurar(g, s.magia);
   Gu.restaurar(g, s.guerra);
-  Ev.restaurar(g, s.eventos); Mi.restaurar(g, s.mi); Re.restaurar(g, s.reinos); Vi.restaurar(g, s.vida); V.restaurar(g, s.vilas);
+  Ev.restaurar(g, s.eventos); Mi.restaurar(g, s.mi); Re.restaurar(g, s.reinos); Vi.restaurar(g, s.vida); if (s.cavalo) g.cavalo = s.cavalo;
+  if (!s.vida && !g.soldados.length) { const f0 = R.forte(g); S.darSoldado(g, 'milicia', f0.x + 1.8, f0.y + 4.4); S.darSoldado(g, 'milicia', f0.x + 3.4, f0.y + 4.4); msg(g, 'Dois milicianos leais se juntaram a você.'); } V.restaurar(g, s.vilas);
   return g;
 }
 
