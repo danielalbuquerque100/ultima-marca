@@ -41,13 +41,14 @@ export const perto = (g, raio = 7) => g.vilas.find((v) => v.estado === 'neutra' 
 export function aliar(g, id, msg) {
   const v = g.vilas.find((q) => q.id === id); if (!v || v.estado !== 'neutra') return 'Essa vila já tem dono.';
   if (g.estoque.ouro < ALIAR_CUSTO) return `Faltam ${ALIAR_CUSTO - g.estoque.ouro} de ouro para firmar a aliança.`;
-  g.estoque.ouro -= ALIAR_CUSTO; v.estado = 'aliada';
+  g.estoque.ouro -= ALIAR_CUSTO; v.estado = 'aliada'; g.fama = (g.fama || 0) + 3;
   msg(g, `${v.nome} é sua aliada! Ela vai enviar comida e ouro todo dia.`); return null;
 }
 
 export function tickDia(g, L) {
   let com = 0, ou = 0;
   for (const v of g.vilas) if (v.estado === 'aliada' || v.estado === 'liberta') { const k = v.estado === 'liberta' ? 1.6 : 1; com += Math.round(4 * k); ou += Math.round(2 * k); }
+  const fa = (g.fama || 0) <= -20 ? 0.25 : (g.fama || 0) <= -8 ? 0.6 : (g.fama || 0) >= 20 ? 1.4 : 1; com = Math.round(com * fa); ou = Math.round(ou * fa);
   if (com || ou) { g.estoque.comida += com; g.estoque.ouro += ou; L.push(`+${com} comida e +${ou} ouro das vilas aliadas`); }
 }
 
@@ -64,7 +65,7 @@ export function passo(g, dt, hooks) {
         if (v.guardaN == null) hooks.msg(g, `Você achou o ${v.nome}. Bandidos mantêm o povo refém!`);
       } else if (v.ativo && d > 44) { v.ativo = false; v.guardaN = vivos.length; for (const e of vivos) { e.hp = 0; e.sumiu = true; } }
       else if (v.ativo && !vivos.length) {
-        v.estado = 'liberta'; v.ativo = false; v.guardaN = 0; g.estoque.ouro += 25; g.estoque.comida += 20; hooks.xp(g, 50);
+        v.estado = 'liberta'; g.fama = (g.fama || 0) + 6; v.ativo = false; v.guardaN = 0; g.estoque.ouro += 25; g.estoque.comida += 20; hooks.xp(g, 50);
         hooks.msg(g, `${v.nome} foi libertada! Eles agradecem com 25 de ouro e 20 de comida, e vão te enviar suprimentos todo dia.`);
       }
     }

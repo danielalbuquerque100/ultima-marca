@@ -11,7 +11,7 @@ const nomeDe = (a) => ((a.tipo === 'aldeoa' ? NOMES_M : NOMES_H)[Math.abs(a.id |
 export function npcPerto(g, raio = 2.6) {
   let melhor = null, bd = raio;
   const k = g.king;
-  const cand = [...g.aldeoes, ...g.soldados, ...g.vilas.filter((v) => v.estado !== 'hostil').flatMap((v) => v.gente.map((a) => ({ ...a, _vila: v })))];
+  const cand = [...g.aldeoes, ...(g.viajantes || []).filter((a) => a.hp > 0), ...g.soldados, ...g.vilas.filter((v) => v.estado !== 'hostil').flatMap((v) => v.gente.map((a) => ({ ...a, _vila: v })))];
   for (const a of cand) { const d = Math.hypot(a.x - k.x, a.y - k.y); if (d < bd) { bd = d; melhor = a; } }
   return melhor;
 }
@@ -36,6 +36,14 @@ function falas(g, a) {
     if (rival) L.push(`Um viajante contou que ${rival.senhor} está juntando tropas, rumo ${dirDe(g, rival)}. Não gosto disso.`);
     L.push('Muros ajudam. Brutamontes quebram, mas um portão bem guardado segura os bandidos comuns.');
   }
+  if (a.viajante) {
+    L.push(`Sou ${a.nome}, ${a.papel.toLowerCase()}. Ando de vila em vila e vejo de tudo, majestade.`);
+    const ba = (g.baus || []).filter((b) => !b.aberto); const b = ba.length ? ba[(a.id | 0) % ba.length] : null;
+    if (b) L.push(`Escutei que há um baú esquecido para o lado ${dirDe(g, b)}, a uns ${Math.round(Math.hypot(b.x - g.king.x, b.y - g.king.y))} passos. Mas bandidos rondam.`);
+    L.push((g.fama || 0) <= -8 ? 'Falam mal do senhor por aí. Dizem que assalta viajante. Não faça isso comigo, por favor.' : 'Falam bem do senhor nas estradas. Continue assim e as vilas te recebem de braços abertos.');
+    if (rival) L.push(`Cruzei com tropas de ${rival.nome}, rumo ${dirDe(g, rival)}. Estão afiando as lâminas.`);
+    L.push(`Nas vilas aliadas o povo manda ouro e comida todo dia. Eu levo e trago as notícias.`);
+  }
   if (v) {
     L.push(`Aqui é ${v.nome}. ${v.estado === 'neutra' ? 'Ainda não escolhemos lado. Um bom aliado, com uma moeda e um aperto de mão, muda isso.' : 'Somos seus aliados, majestade. Mandamos o que podemos todo dia.'}`);
     const ham = g.vilas.find((q) => q.estado === 'hostil');
@@ -57,7 +65,7 @@ export function falar(g, a) {
   g.conversas = (g.conversas || 0) + 1;
   const L = falas(g, a);
   const nome = a.nome || nomeDe(a);
-  const papel = a._vila ? `Morador de ${a._vila.nome}` : (a.tipo === 'aldeao' || a.tipo === 'aldeoa') ? (a.tipo === 'aldeoa' ? 'Aldeã do seu reino' : 'Aldeão do seu reino') : 'Soldado do seu reino';
+  const papel = a.viajante ? a.papel : a._vila ? `Morador de ${a._vila.nome}` : (a.tipo === 'aldeao' || a.tipo === 'aldeoa') ? (a.tipo === 'aldeoa' ? 'Aldeã do seu reino' : 'Aldeão do seu reino') : 'Soldado do seu reino';
   const i = ((a.id | 0) * 7 + g.conversas) % L.length;
   enfileira(g, { titulo: `${nome} (${papel})`, texto: `"${L[i]}"`, tipo: 'conversa', quando: 'conversa' });
   return nome;

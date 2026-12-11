@@ -9,6 +9,7 @@ import * as Gu from './sim/guerra.js';
 import * as Re from './sim/reinos.js';
 import * as V from './sim/vilas.js';
 import * as Cv from './sim/conversa.js';
+import * as Vi from './sim/vida.js';
 import { proximoObjetivo } from './sim/objetivos.js';
 import { carregarEventos, carregarFalas, carregarConteudo, carregarDicas } from './content.js';
 import { drawWorld, renderMinimap, camera, TS } from './render/draw.js';
@@ -313,6 +314,8 @@ function telaBarao() {
   const box = $('barao-conteudo'); const rolagem = box.parentElement.scrollTop; box.innerHTML = '';
   const b = game.barao, dia = dayOf(game);
   box.appendChild(el('div', 'card', `<div class="info"><b>Barão Gaerik de Valmont</b><div class="desc">Senhor do feudo ao nordeste e dono do Porto Grilhão, o único farol que abre a Névoa. Ele joga pelas mesmas regras que você: gasta o que tem, perde o que perde, e só sabe o que espionou.</div></div>`));
+  box.appendChild(el('h3', 'sec', 'Seu nome no mundo'));
+  box.appendChild(el('div', 'card', `<div class=\"info\"><b>Fama: ${Vi.famaTexto(game)} (${game.fama})</b><div class=\"desc\">Baús de tesouro abertos: ${Vi.abertos(game)}/${game.baus.length} · melhor combo: x${game.combo.melhor}. Assaltar viajantes derruba a fama e as vilas aliadas mandam menos; ajudar o povo sobe a fama.</div></div>`));
   box.appendChild(el('h3', 'sec', 'Outros reinos (todos querem derrubar você)'));
   for (const r of game.reinos) {
     const df = Re.def(r.id), dist = Math.round(Math.hypot(game.king.x - r.x, game.king.y - r.y));

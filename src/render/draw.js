@@ -63,6 +63,11 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
   for (const p of g.barao.postos) { const px = p.x * TS - cam.x, py = p.y * TS - cam.y; if (px < -80 || py < -80 || px > vw + 80 || py > vh + 80) continue; itens.push({ y: (p.y + 1.5) * TS, f: () => ctx.drawImage(p.tomado ? postosSpr.meu : postosSpr.inimigo, Math.round(px - 64), Math.round(py - 64 + 30), 128, 120) }); }
   itens.push({ y: g.porto.y * TS, f: () => drawFarol(ctx, g.porto, cam, tempo) });
   for (const r of g.reinos || []) { const px = r.x * TS - cam.x, py = r.y * TS - cam.y; if (px < -160 || py < -160 || px > vw + 160 || py > vh + 160) continue; itens.push({ y: (r.y + 2) * TS, f: () => drawCapital(ctx, r, cam, tempo) }); }
+  for (const b of g.baus || []) {
+    if (b.aberto) continue; const px = b.x * TS - cam.x, py = b.y * TS - cam.y; if (px < -40 || py < -40 || px > vw + 40 || py > vh + 40) continue;
+    itens.push({ y: b.y * TS, f: () => drawBau(ctx, b, cam, tempo) });
+  }
+  for (const a of g.viajantes || []) { if (a.hp > 0) itens.push({ y: a.y * TS, f: () => drawSoldado(ctx, a, cam, tempo) }); }
   for (const v of g.vilas || []) {
     const px = v.x * TS - cam.x, py = v.y * TS - cam.y; if (px < -140 || py < -140 || px > vw + 140 || py > vh + 140) continue;
     itens.push({ y: (v.y - 1) * TS, f: () => drawVila(ctx, v, cam, tempo) });
@@ -112,6 +117,15 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
   return cam;
 }
 
+function drawBau(ctx, b, cam, tempo) {
+  const px = Math.round(b.x * TS - cam.x), py = Math.round(b.y * TS - cam.y);
+  const cor = b.raridade === 'epico' ? ['#b03a8a', '#f0c8ff'] : b.raridade === 'raro' ? ['#3a6ab0', '#c8e0ff'] : ['#8a5a2a', '#ffd070'];
+  const brilho = 0.5 + 0.5 * Math.sin(tempo * 4 + b.id);
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(px - 11, py + 6, 22, 5);
+  ctx.fillStyle = cor[0]; ctx.fillRect(px - 10, py - 6, 20, 14); ctx.fillStyle = '#00000044'; ctx.fillRect(px - 10, py + 4, 20, 4);
+  ctx.fillStyle = cor[1]; ctx.fillRect(px - 10, py - 6, 20, 3); ctx.fillRect(px - 2, py - 1, 4, 5);
+  if (b.raridade !== 'comum' || brilho > 0.85) { ctx.fillStyle = `rgba(255,255,200,${0.3 + brilho * 0.6})`; ctx.fillRect(px + 6 + Math.sin(tempo * 3) * 3, py - 12 - brilho * 4, 3, 3); }
+}
 function drawCapital(ctx, r, cam, tempo) {
   const df = defReino(r.id); const px = Math.round(r.x * TS - cam.x), py = Math.round(r.y * TS - cam.y);
   const cor = r.derrotado ? '#6a6a70' : df.cor;

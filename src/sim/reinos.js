@@ -74,7 +74,7 @@ export function passoReinos(g, dt, hooks) {
 
 export function aoMorrerSenhor(g, e, hooks) {
   const r = g.reinos.find((q) => q.id === e.cap); if (!r || r.derrotado) return;
-  r.derrotado = true; r.ativo = false;
+  r.derrotado = true; r.ativo = false; g.fama = (g.fama || 0) + 8;
   for (const x of g.ents) if (x.cap === r.id && x.hp > 0) { x.hp = 0; x.sumiu = true; }
   hooks.premio(g, r);
   const falta = g.reinos.filter((q) => !q.derrotado).length + (g.porto.derrotado ? 0 : 1);

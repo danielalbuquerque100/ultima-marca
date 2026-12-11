@@ -59,6 +59,12 @@ export function recrutar(g, tipo) {
   return null;
 }
 
+// companheiro de graça (não gasta recurso nem camponês): o rei começa acompanhado
+export function darSoldado(g, tipo, x, y) {
+  const s = { id: g.nextId++, tipo, x, y, hp: 0, hpMax: 0, nivel: 1, xp: 0, cd: 0, wind: 0, flash: 0, face: 1, kb: 0, kx: 0, ky: 0, alvo: null, anda: 0 };
+  s.hpMax = hpMaxDe(g, s); s.hp = s.hpMax; g.soldados.push(s); return s;
+}
+
 export function melhorar(g, que) {
   const n = g.equip[que]; if (n >= EQUIP_MAX) return 'Já está no máximo.';
   if (!temForja(g)) return 'Precisa de uma Forja.';
