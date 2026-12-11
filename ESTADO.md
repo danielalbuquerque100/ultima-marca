@@ -30,3 +30,7 @@ Prompt em `conteudo/PROMPT-CHATGPT.md` (blocos 0 a 8). O Claude manda os blocos 
 - Conteúdo do ChatGPT recebido: personagens, historia, missoes, eventos (ligado ao jogo), itens, construcoes_unidades_feiticos, como_jogar_chatgpt (rascunho, revisar antes de trocar o texto embutido). Falta: barao_ia_falas.json (bloco 8 enviado).
 - Falta para 1.0: ligar itens/missões/história/falas do Barão ao jogo, arte e interface de acabamento, balanceamento por simulação (passivo cai ~dia 18), teste offline e fps no Chrome real/celular.
 - Jogo novo exige digitar APAGAR e guarda backup; derrota (forte cai) é permanente e salva.
+
+## Atualização (arte/UI + cartas)
+- Feito: tema medieval, icones pixel art, minimapa, decoracoes do terreno, espuma, clima por estacao, particulas, tremida, cartas e falas do Barão (barao_ia_falas.json).
+- Todo o conteudo do ChatGPT recebido (8 arquivos). Ligados ao jogo: eventos, falas do Barão, como_jogar embutido. Ainda NAO ligados: itens, missoes, historia (marcos), construcoes/unidades/feiticos (textos), personagens.

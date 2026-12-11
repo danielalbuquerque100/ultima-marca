@@ -134,13 +134,13 @@ function danoNoInimigo(g, e, dano, porRei) {
   e.hp -= dano; e.flash = 0.12;
   fx(g, e.x, e.y - 0.8, String(dano), '#ffffff');
   if (e.hp <= 0) {
-    Gu.aoMorrer(g, e, { msg });
+    Gu.aoMorrer(g, e, { msg }); if (tp.chefe) B.carta(g, 'derrota_barao', dayOf(g), true);
     if (porRei) { fx(g, e.x, e.y - 1.1, `+${tp.xp} xp`, '#ffe27a'); ganhaXp(g, tp.xp); }
     // butim (vai direto para o estoque quando o inimigo é do Barão; o rei só carrega o que cabe)
     if (tp.ouro) { if (e.partida || e.posto) g.estoque.ouro = Math.min(R.capacidade(g), g.estoque.ouro + tp.ouro); else if (R.cargaTotal(g) < R.CARGA_MAX) g.carga.ouro += tp.ouro; }
     if (tp.comida && R.cargaTotal(g) < R.CARGA_MAX) g.carga.comida += tp.comida;
     if (e.roubo) { for (const [r, v] of Object.entries(e.roubo)) g.estoque[r] = Math.min(R.capacidade(g), g.estoque[r] + v); msg(g, 'Você recuperou o que o saqueador levou.'); }
-    if (tp.espiao) { g.barao.espioesPegos++; g.inteligencia.dia = dayOf(g); g.inteligencia.tropas = { ...g.barao.tropas }; B.noticiaBarao(g, dayOf(g), 'Um espião do Barão foi capturado.'); msg(g, 'Espião do Barão capturado! Você descobriu a força dele.'); }
+    if (tp.espiao) { B.carta(g, 'espiao_capturado', dayOf(g)); g.barao.espioesPegos++; g.inteligencia.dia = dayOf(g); g.inteligencia.tropas = { ...g.barao.tropas }; B.noticiaBarao(g, dayOf(g), 'Um espião do Barão foi capturado.'); msg(g, 'Espião do Barão capturado! Você descobriu a força dele.'); }
   }
 }
 
@@ -187,6 +187,7 @@ function roubar(g, e, b) {
 }
 
 function sabotar(g, e, b) {
+  B.carta(g, 'sabotagem', dayOf(g));
   const c = R.CATALOGO[b.tipo];
   b.hp = Math.max(1, b.hp - b.hpMax * 0.4);
   for (const r of ['madeira', 'comida']) g.estoque[r] = Math.floor(g.estoque[r] * 0.8);
@@ -288,6 +289,7 @@ function pontoDeChegada(g) {
 const dirNome = (dx, dy) => { const a = Math.atan2(dy, dx) * 180 / Math.PI; const n = ['leste', 'sudeste', 'sul', 'sudoeste', 'oeste', 'noroeste', 'norte', 'nordeste']; return n[Math.round(((a + 360) % 360) / 45) % 8]; };
 
 export function enviarTropa(g, comp, obj, dia) {
+  if (obj === 'saque' && !g.barao.cartasUsadas?.length) B.carta(g, 'primeiro_saque', dia, true); else if (obj === 'cerco') B.carta(g, 'cerco', dia);
   const f = R.forte(g); const pt = pontoDeChegada(g); if (!pt) return false;
   const id = B.novaPartida(g, comp, obj, dia);
   const lista = []; for (const [t, n] of Object.entries(comp)) for (let j = 0; j < n; j++) lista.push(t);
@@ -302,7 +304,7 @@ export function enviarTropa(g, comp, obj, dia) {
 function tomouPosto(g, p) {
   const r = Object.keys(p.renda)[0], cap = R.capacidade(g);
   g.estoque.ouro = Math.min(cap, g.estoque.ouro + 40); g.estoque[r] = Math.min(cap, g.estoque[r] + 25);
-  ganhaXp(g, 60); g.barao.agressao++;
+  ganhaXp(g, 60); g.barao.agressao++; B.carta(g, 'jogador_forte', dayOf(g));
   msg(g, `Você tomou ${p.nome}! O Barão perde a renda dele. Saque: 40 ouro e 25 de ${R.NOMES_REC[r].toLowerCase()}.`);
   B.noticiaBarao(g, dayOf(g), `Você tomou ${p.nome}.`);
 }
@@ -415,6 +417,8 @@ export function step(g, input, dt) {
   if (g.diaEco < dayOf(g) && hourOf(g) >= 6) {
     g.diaEco = dayOf(g);
     Gu.tickDia(g, { msg });
+    if (g.diaEco % 9 === 0) B.carta(g, 'ameaca', g.diaEco);
+    else if (g.diaEco % 14 === 0) B.carta(g, 'oferta_paz', g.diaEco);
     { const ev = Ev.sortear(g, { dia: g.diaEco, estacao: seasonOf(g) }, g.rnd); if (ev) msg(g, 'Algo aconteceu no reino: ' + ev.titulo); }
     const limpou = M.tickDia(g, R.dentroDoRefugio(g, k.x, k.y)); if (limpou > 0) msg(g, 'A corrupção em você diminuiu.');
     const est = ESTACOES.indexOf(seasonOf(g));
@@ -433,13 +437,13 @@ export function step(g, input, dt) {
   S.passoSoldados(g, dt, TIPOS);
   B.passoPartidas(g, dt, { aviso: msg, dia: dayOf });
   B.passoPostos(g, dt, { spawn: novoInimigo, tomou: tomouPosto });
-  Gu.passoPorto(g, dt, { spawn: novoInimigo, msg });
+  Gu.passoPorto(g, dt, { spawn: novoInimigo, msg, fala: B.falaBatalha });
   M.passoMagia(g, dt, { dano: (gg, e, d) => danoNoInimigo(gg, e, d, true) });
   R.passoTorres(g, dt, (e, d) => danoNoInimigo(g, e, d, false));
   g.ents = g.ents.filter((e) => e.hp > 0);
   for (const f of g.fx) f.t += dt;
   if (g.fx.length) g.fx = g.fx.filter((f) => f.t < 0.9);
-  if (g.fimDeJogo) msg(g, 'O forte caiu. O reino acabou.');
+  if (g.fimDeJogo && !g.cartaFim) { g.cartaFim = true; B.carta(g, 'vitoria_barao', dayOf(g), true); msg(g, 'O forte caiu. O reino acabou.'); }
 }
 
 export function toSave(g) {

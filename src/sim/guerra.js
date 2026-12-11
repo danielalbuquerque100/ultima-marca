@@ -80,6 +80,7 @@ export function passoPorto(g, dt, hooks) {
       for (let i = 0; i < brut; i++) hooks.spawn(g, 'brutamontes', p.x + Math.cos(i * 2.4 + 1) * 2.5, p.y + Math.sin(i * 2.4 + 1) * 2.5, { porto: true, ancora });
       p.chefe = hooks.spawn(g, 'barao', p.x, p.y - 1, { porto: true, ancora, chefe: true }).id;
       hooks.msg(g, 'Você chegou ao Porto Grilhão. O Barão Gaerik de Valmont espera com a guarda dele!');
+      const fala = hooks.fala && hooks.fala(g); if (fala) hooks.msg(g, 'Barão Gaerik: «' + fala + '»');
     } else {                                                        // voltou: os sobreviventes reaparecem
       for (let i = 0; i < p.guardaN; i++) hooks.spawn(g, 'soldado', p.x + Math.cos(i * 1.3) * 4, p.y + Math.sin(i * 1.3) * 4 + 1, { porto: true, ancora });
       if (p.chefeHp > 0) { const c = hooks.spawn(g, 'barao', p.x, p.y - 1, { porto: true, ancora, chefe: true }); c.hp = p.chefeHp; p.chefe = c.id; }

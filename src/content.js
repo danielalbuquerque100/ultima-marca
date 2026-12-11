@@ -42,6 +42,10 @@ export const COMO_JOGAR_PADRAO = {
   dicas_carregamento: ['Soldado morto não volta. Cuide dos seus.'], avisos_inverno: [],
 };
 
+export async function carregarFalas() {
+  try { const r = await fetch('conteudo/barao_ia_falas.json', { cache: 'no-cache' }); if (!r.ok) throw new Error('sem arquivo'); const j = await r.json(); return Array.isArray(j.mensagens) ? j.mensagens : []; } catch { return []; }
+}
+
 export async function carregarEventos() {
   try { const r = await fetch('conteudo/eventos.json', { cache: 'no-cache' }); if (!r.ok) throw new Error('sem arquivo'); const j = await r.json(); return Array.isArray(j.eventos) ? j.eventos : []; } catch { return []; }
 }

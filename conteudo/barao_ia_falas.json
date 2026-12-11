@@ -1,0 +1,244 @@
+{
+  "mensagens": [
+    {
+      "id": "gaerik_primeiro_saque_01",
+      "quando": "primeiro_saque",
+      "tipo": "carta",
+      "texto": "Teu pai deixou uma coroa maior do que as terras que possuía. Vejo que decidiste repetir seus erros. Meus homens recolherão aquilo que consideram necessário. Recomendo que não ofereças resistência."
+    },
+    {
+      "id": "gaerik_primeiro_saque_02",
+      "quando": "primeiro_saque",
+      "tipo": "arauto",
+      "texto": "Por ordem de Gaerik de Valmont, entregai parte de vossas provisões. Aqueles que obedecerem conservarão suas casas. Aqueles que resistirem responderão pelas consequências."
+    },
+    {
+      "id": "gaerik_primeiro_saque_03",
+      "quando": "primeiro_saque",
+      "tipo": "carta",
+      "texto": "Não confundas esta incursão com uma guerra. Se eu desejasse tua morte, teria enviado um exército. Considera isto uma advertência."
+    },
+    {
+      "id": "gaerik_primeiro_saque_04",
+      "quando": "primeiro_saque",
+      "tipo": "carta",
+      "texto": "Ouvi dizer que armaste teus agricultores. Imagino quem cultivará a terra quando estiverem enterrados. Ainda tens tempo para abandonar essa loucura."
+    },
+    {
+      "id": "gaerik_jogador_fraco_01",
+      "quando": "jogador_fraco",
+      "tipo": "carta",
+      "texto": "Uma paliçada, alguns camponeses e um pedaço de metal sobre a cabeça. É isso que chamas de reino? Teu povo merece mais do que as ambições de um herdeiro."
+    },
+    {
+      "id": "gaerik_jogador_fraco_02",
+      "quando": "jogador_fraco",
+      "tipo": "carta",
+      "texto": "Meus informantes relatam dificuldades em teus celeiros. A fome não se curva diante de uma bandeira. Quanto mais insistires em governar sozinho, mais sofrerão aqueles que dependem de ti."
+    },
+    {
+      "id": "gaerik_jogador_fraco_03",
+      "quando": "jogador_fraco",
+      "tipo": "arauto",
+      "texto": "O senhor de Valmont oferece alimento e trabalho aos moradores da Marca que desejarem partir. Não serão punidos pelos erros de seu rei. Ninguém precisa morrer por uma coroa vazia."
+    },
+    {
+      "id": "gaerik_jogador_fraco_04",
+      "quando": "jogador_fraco",
+      "tipo": "carta",
+      "texto": "Continuas recrutando homens que mal conseguem alimentar suas famílias. Um soldado faminto é apenas um desertor que ainda carrega uma espada. Aprende isso antes que seja tarde."
+    },
+    {
+      "id": "gaerik_ameaca_01",
+      "quando": "ameaca",
+      "tipo": "carta",
+      "texto": "Aldermar não pode sustentar dezenas de pequenos senhores disputando seus últimos recursos. Uma única autoridade é necessária. Se não aceitares essa verdade, eu a imporei."
+    },
+    {
+      "id": "gaerik_oferta_paz_01",
+      "quando": "oferta_paz",
+      "tipo": "carta",
+      "texto": "Entrega-me o direito de cobrar tributos em tuas terras e receberás alimento e proteção. Poderás conservar tua coroa e governar tua pequena vila. Não exijo tua morte, apenas tua obediência. Considera quantas vidas essa decisão poderia poupar."
+    },
+    {
+      "id": "gaerik_sabotagem_01",
+      "quando": "sabotagem",
+      "tipo": "carta",
+      "texto": "Recebi notícias de problemas em teus depósitos. Que lamentável desperdício de recursos. Talvez devesses conhecer melhor aqueles a quem entregas as chaves do reino."
+    },
+    {
+      "id": "gaerik_sabotagem_02",
+      "quando": "sabotagem",
+      "tipo": "carta",
+      "texto": "Uma muralha protege contra homens que desejam entrar. Pouco serve contra aqueles que já estão dentro. Espero que teus conselheiros compreendam essa diferença."
+    },
+    {
+      "id": "gaerik_sabotagem_03",
+      "quando": "sabotagem",
+      "tipo": "carta",
+      "texto": "Ouvi dizer que tua produção sofreu uma interrupção. Não precisas procurar um inimigo para cada desgraça que te acontece. Às vezes, a incompetência de um governante é suficiente."
+    },
+    {
+      "id": "gaerik_sabotagem_04",
+      "quando": "sabotagem",
+      "tipo": "carta",
+      "texto": "Reconstruíste depressa aquilo que perdeste. Confesso que esperava encontrar maior desordem entre teus moradores. Começo a perceber que destruir tuas reservas não será suficiente."
+    },
+    {
+      "id": "gaerik_espiao_capturado_01",
+      "quando": "espiao_capturado",
+      "tipo": "carta",
+      "texto": "Soube que encontraste meu informante. Não te felicites cedo demais. Um homem capturado conhece apenas aquilo que lhe foi permitido conhecer."
+    },
+    {
+      "id": "gaerik_espiao_capturado_02",
+      "quando": "espiao_capturado",
+      "tipo": "carta",
+      "texto": "Edwin não passa de um homem tentando proteger sua família. Tu também utilizarias todos os meios disponíveis para salvar aqueles que amas. Julga-o como desejares, mas não finjas que somos tão diferentes."
+    },
+    {
+      "id": "gaerik_espiao_capturado_03",
+      "quando": "espiao_capturado",
+      "tipo": "carta",
+      "texto": "Admito que subestimei tua capacidade de perceber ameaças internas. Meus oficiais pagarão por esse erro. Não permitirei que a mesma falha aconteça novamente."
+    },
+    {
+      "id": "gaerik_jogador_forte_01",
+      "quando": "jogador_forte",
+      "tipo": "carta",
+      "texto": "Tua vila cresceu mais depressa do que meus conselheiros previram. Tens soldados, produção e moradores dispostos a defender tua bandeira. Talvez exista algum mérito em teu governo."
+    },
+    {
+      "id": "gaerik_jogador_forte_02",
+      "quando": "jogador_forte",
+      "tipo": "carta",
+      "texto": "Os mercadores começaram a comparar nossas terras. Alguns afirmam que preferem negociar contigo. Não imaginava que um reino tão pequeno pudesse ameaçar minha influência."
+    },
+    {
+      "id": "gaerik_jogador_forte_03",
+      "quando": "jogador_forte",
+      "tipo": "carta",
+      "texto": "Recebi relatos sobre tuas vitórias. Meus oficiais já não pronunciam teu nome com o mesmo desprezo. Seria imprudente continuar tratando-te como um simples herdeiro."
+    },
+    {
+      "id": "gaerik_jogador_forte_04",
+      "quando": "jogador_forte",
+      "tipo": "carta",
+      "texto": "Os senhores das Colinas e do Vale começam a olhar para tua bandeira. Não conquistaste apenas terras, conquistaste confiança. Devo reconhecer que essa é uma arma difícil de combater."
+    },
+    {
+      "id": "gaerik_jogador_forte_05",
+      "quando": "jogador_forte",
+      "tipo": "carta",
+      "texto": "Já não posso ignorar o tamanho de teu exército. Seria mais confortável acreditar que teu crescimento foi obra do acaso. Contudo, ninguém chega tão longe dependendo apenas da sorte. Meus homens foram instruídos a tratar-te como um adversário digno."
+    },
+    {
+      "id": "gaerik_oferta_paz_02",
+      "quando": "oferta_paz",
+      "tipo": "carta",
+      "texto": "Proponho uma trégua até o fim do inverno. Tu conservarás tuas terras, e eu conservarei as minhas. Poderemos permitir que nossas caravanas atravessem as fronteiras sem hostilidade. Não confundas minha disposição para negociar com uma renúncia às minhas ambições."
+    },
+    {
+      "id": "gaerik_ameaca_02",
+      "quando": "ameaca",
+      "tipo": "carta",
+      "texto": "Dizem que teus aliados seriam capazes de morrer por ti. Espero que compreendas a responsabilidade contida nessas palavras. Se continuares avançando, poderás descobrir quantos realmente estavam preparados para cumprir essa promessa."
+    },
+    {
+      "id": "gaerik_cerco_01",
+      "quando": "cerco",
+      "tipo": "arauto",
+      "texto": "O senhor de Valmont exige a abertura dos portões. Entregai vossas armas e os moradores serão poupados. Esta oferta permanecerá válida enquanto houver possibilidade de rendição."
+    },
+    {
+      "id": "gaerik_cerco_02",
+      "quando": "cerco",
+      "tipo": "fala_em_batalha",
+      "texto": "Não esperava encontrar muralhas como estas. Transformaste aquela aldeia miserável em uma verdadeira fortaleza. Mostra-me agora se teus soldados são tão resistentes quanto suas pedras."
+    },
+    {
+      "id": "gaerik_cerco_03",
+      "quando": "cerco",
+      "tipo": "fala_em_batalha",
+      "texto": "Então chegaste às minhas próprias muralhas. Há pouco tempo, mal conseguias defender teus campos. Deveria ter reconhecido tua determinação quando ainda podia contê-la."
+    },
+    {
+      "id": "gaerik_cerco_04",
+      "quando": "cerco",
+      "tipo": "fala_em_batalha",
+      "texto": "Não permitirei que Valmont caia diante de meus próprios homens. Construí estas defesas durante anos de fome e trabalho. Não entregarei tudo a alguém que desconhece o preço de mantê-las."
+    },
+    {
+      "id": "gaerik_cerco_05",
+      "quando": "cerco",
+      "tipo": "fala_em_batalha",
+      "texto": "Minhas muralhas estão cedendo. Meus oficiais pedem uma retirada que jamais imaginei considerar. Dize-me, rei da Marca, quantos homens ainda pretendes sacrificar para chegar até mim?"
+    },
+    {
+      "id": "gaerik_vitoria_01",
+      "quando": "vitoria_barao",
+      "tipo": "carta",
+      "texto": "Teus homens lutaram com coragem, mas coragem não alimenta um exército. As perdas que sofreste eram evitáveis. Reconstrói, se ainda possuis meios para isso."
+    },
+    {
+      "id": "gaerik_vitoria_02",
+      "quando": "vitoria_barao",
+      "tipo": "fala_em_batalha",
+      "texto": "A batalha terminou. Não perseguiremos aqueles que abandonarem suas armas. Preciso de trabalhadores vivos, não de mais campos cobertos de cadáveres."
+    },
+    {
+      "id": "gaerik_vitoria_03",
+      "quando": "vitoria_barao",
+      "tipo": "carta",
+      "texto": "Hoje a vitória pertence a Valmont. Contudo, aprendeste com cada derrota anterior e retornaste mais forte. Não cometerei o erro de acreditar que esta batalha encerrou nossa disputa."
+    },
+    {
+      "id": "gaerik_retirada_01",
+      "quando": "retirada",
+      "tipo": "fala_em_batalha",
+      "texto": "Recuem e preservem os sobreviventes. Não desperdiçarei soldados para proteger meu orgulho. Esta posição já não merece o sangue de meus homens."
+    },
+    {
+      "id": "gaerik_retirada_02",
+      "quando": "retirada",
+      "tipo": "carta",
+      "texto": "Conquistaste uma vitória que meus comandantes consideravam impossível. Preciso rever minhas decisões e preservar aquilo que ainda possuo. Não esperava ser obrigado a escrever estas palavras."
+    },
+    {
+      "id": "gaerik_retirada_03",
+      "quando": "retirada",
+      "tipo": "carta",
+      "texto": "Reinhart já não consegue sustentar nossas posições. Os homens estão cansados, e os celeiros não suportarão outra campanha. Pela primeira vez, considero a possibilidade de não conseguir deter-te."
+    },
+    {
+      "id": "gaerik_oferta_paz_03",
+      "quando": "oferta_paz",
+      "tipo": "carta",
+      "texto": "Reconhecerei tua independência e abandonarei minhas reivindicações sobre a Marca. Em troca, exijo que interrompas teu avanço e reconheças meu domínio sobre o Porto Grilhão. Ainda podemos governar esta ilha sem destruir um ao outro. Não sei quanto tempo meus comandantes aceitarão esperar por tua resposta."
+    },
+    {
+      "id": "gaerik_ameaca_03",
+      "quando": "ameaca",
+      "tipo": "carta",
+      "texto": "Perdi terras, homens e a confiança de antigos aliados. Ainda assim, não entregarei o farol sem resistência. Existem perigos além da Névoa que tua juventude não consegue imaginar. Temo que tua vitória condene aquilo que ambos tentamos salvar."
+    },
+    {
+      "id": "gaerik_derrota_forca",
+      "quando": "derrota_barao",
+      "tipo": "fala_em_batalha",
+      "texto": "Recordo a primeira vez que ouvi falar de teu pequeno exército. Ri quando disseram que lutavas ao lado de teus próprios homens. Agora compreendo por que continuaram seguindo-te. Ergue tua espada, rei da Marca, pois Aldermar pertence àquele que conseguiu defendê-la."
+    },
+    {
+      "id": "gaerik_derrota_astucia",
+      "quando": "derrota_barao",
+      "tipo": "fala_em_batalha",
+      "texto": "Meus soldados desertaram, minhas reservas acabaram e meus aliados escolheram tua bandeira. Passei tanto tempo contando espadas que me esqueci de contar homens. Derrotaste meu reino antes mesmo de enfrentar-me. Espero que saibas governar com a mesma inteligência com que aprendeste a vencer."
+    },
+    {
+      "id": "gaerik_derrota_magia",
+      "quando": "derrota_barao",
+      "tipo": "fala_em_batalha",
+      "texto": "Sinto o poder que carregas, mas também vejo as marcas que deixou em teu corpo. Nenhum homem deveria possuir tamanha força sem temer suas consequências. Venceste-me, porém tua verdadeira batalha ainda não terminou. Promete que não entregarás Aldermar à mesma escuridão da qual tentaste libertá-la."
+    }
+  ]
+}

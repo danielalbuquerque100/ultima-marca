@@ -207,3 +207,22 @@ export function passoPostos(g, dt, hooks) {
 
 export function serialize(g) { return { barao: g.barao, inteligencia: g.inteligencia }; }
 export function restaurar(g, s) { if (!s) return; if (s.barao) g.barao = s.barao; if (s.inteligencia) g.inteligencia = s.inteligencia; }
+
+// ---- cartas e falas do Barão (conteúdo do ChatGPT) ----
+let FALAS = [];
+export const definirFalas = (l) => { FALAS = Array.isArray(l) ? l.filter((f) => f && f.id && f.texto) : []; };
+export function carta(g, quando, dia, forcar = false) {
+  const b = g.barao; if (!FALAS.length) return false;
+  if (!forcar && dia - (b.ultimaCarta ?? -99) < 3) return false;
+  const usadas = b.cartasUsadas = b.cartasUsadas || [];
+  const todas = FALAS.filter((f) => f.quando === quando && f.tipo !== 'fala_em_batalha'); if (!todas.length) return false;
+  const novas = todas.filter((f) => !usadas.includes(f.id)); const pool = novas.length ? novas : todas;
+  const m = pool[Math.floor(g.rnd() * pool.length)]; usadas.push(m.id); b.ultimaCarta = dia;
+  g.carta = { texto: m.texto, tipo: m.tipo, quando };
+  noticia(g, dia, m.tipo === 'arauto' ? 'Um arauto do Barão trouxe uma mensagem.' : 'Você recebeu uma carta do Barão.');
+  return true;
+}
+export function falaBatalha(g) {
+  const f = FALAS.filter((x) => x.tipo === 'fala_em_batalha'); if (!f.length) return null;
+  return f[Math.floor(g.rnd() * f.length)].texto;
+}

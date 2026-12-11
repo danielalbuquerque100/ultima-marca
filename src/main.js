@@ -7,7 +7,7 @@ import * as B from './sim/barao.js';
 import * as Magia from './sim/magia.js';
 import * as Gu from './sim/guerra.js';
 import { proximoObjetivo } from './sim/objetivos.js';
-import { carregarEventos } from './content.js';
+import { carregarEventos, carregarFalas } from './content.js';
 import { drawWorld, renderMinimap, TS } from './render/draw.js';
 import { createInput } from './ui/input.js';
 import { imgIcone } from './render/ui.js';
@@ -37,6 +37,7 @@ function salvar(aviso) {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(toSave(game))); if (aviso) toast('Jogo salvo.'); } catch { toast('Não consegui salvar (sem espaço?).'); }
 }
 game = carregar();
+carregarFalas().then((l) => B.definirFalas(l));
 let listaEventos = [];
 carregarEventos().then((l) => { listaEventos = l; Ev.definirLista(game, l); });
 const input = createInput();
@@ -372,6 +373,8 @@ $('objetivo').addEventListener('click', () => abrir('caminho'));
 
 let evMostrado = null;
 function atualizaEvento() {
+  if (game.carta && !evMostrado) { evMostrado = { id: 'carta' }; $('evento').hidden = false; $('ev-titulo').textContent = game.carta.tipo === 'arauto' ? 'Mensagem do arauto do Barão' : 'Carta do Barão Gaerik de Valmont'; $('ev-texto').textContent = game.carta.texto; $('ev-escolhas').innerHTML = ''; $('ev-resultado').hidden = true; $('ev-ok').hidden = false; return; }
+  if (evMostrado && evMostrado.id === 'carta') return;
   const ev = game.eventos && Ev.eventoPendente(game); const caixa = $('evento');
   if (!ev) { if (evMostrado && !evMostrado.resultado) { caixa.hidden = true; evMostrado = null; } return; }
   if (evMostrado && evMostrado.id === ev.id) return;
@@ -379,7 +382,7 @@ function atualizaEvento() {
   const box = $('ev-escolhas'); box.innerHTML = '';
   ev.escolhas.forEach((c, i) => { const b = document.createElement('button'); b.textContent = c.texto; b.addEventListener('click', () => { const r = Ev.escolher(game, i, { dia: dayOf(game) }); box.innerHTML = ''; $('ev-resultado').hidden = false; $('ev-resultado').innerHTML = (r.texto ? r.texto + '<br>' : '') + '<b>' + (r.resumo || 'Sem efeito imediato.') + '</b>'; $('ev-ok').hidden = false; evMostrado.resultado = true; }); box.appendChild(b); });
 }
-$('ev-ok').addEventListener('click', () => { $('evento').hidden = true; evMostrado = null; });
+$('ev-ok').addEventListener('click', () => { $('evento').hidden = true; evMostrado = null; game.carta = null; });
 
 function atualizaMagias() {
   const mg = game.magia, box = $('magias');
@@ -403,7 +406,7 @@ const DT = 1 / 60;
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   tempo += dt;
-  if (!painelAberto && !document.hidden && !game.fimDeJogo && !(evMostrado || (game.eventos && game.eventos.pendente))) {
+  if (!painelAberto && !document.hidden && !game.fimDeJogo && !(evMostrado || game.carta || (game.eventos && game.eventos.pendente))) {
     acc += dt * (game.dormindo ? 20 : 1);
     const inp = input.ler();
     let primeiro = true, n = 0;
