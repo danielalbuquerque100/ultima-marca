@@ -415,7 +415,7 @@ function silhueta(c) { // versão toda branca (para o flash de dano)
 export function buildMobs() {
   const faz = (g, w, h) => { const c = cv(w, h); grade(c.getContext('2d'), g, 0, 0, PAL_MOB); return { n: c, f: silhueta(c), w, h }; };
   const inim = (tipo) => { const c = sprSoldado(tipo, 'lado', 0); return { n: c, f: silhueta(c), w: 12, h: 17 }; };
-  return { bandido: faz(BANDIDO, 13, 16), lobo: faz(LOBO, 16, 10), saqueador: inim('saqueador'), soldado: inim('soldado'), barao: inim('barao'), brutamontes: inim('brutamontes'), espiao: inim('espiao') };
+  return { bandido: faz(BANDIDO, 13, 16), lobo: faz(LOBO, 16, 10), saqueador: inim('saqueador'), soldado: inim('soldado'), barao: inim('barao'), brutamontes: inim('brutamontes'), espiao: inim('espiao'), ulfgar: inim('ulfgar'), ironar: inim('ironar'), velkan: inim('velkan'), alvar: inim('alvar') };
 }
 
 // ---------- soldados (12x17, 3 vistas x 3 quadros por tipo) ----------
@@ -428,6 +428,10 @@ const ROUPA = {
   saqueador: { corpo: '#5a4a3a', sombra: '#3e3228', topo: '#2a2a2a', luz: '#7a6650' },
   soldado: { corpo: '#9a2a2a', sombra: '#6e1d1d', topo: '#4a4a56', luz: '#c04a4a' },
   brutamontes: { corpo: '#3e3e4a', sombra: '#2a2a34', topo: '#1c1c24', luz: '#5a5a6a' },
+    ulfgar: { corpo: '#6b4a2a', sombra: '#4a321c', topo: '#3a2616', luz: '#8a6238' },
+  ironar: { corpo: '#7a7a86', sombra: '#54545e', topo: '#c9a23a', luz: '#a8a8b8' },
+  velkan: { corpo: '#5a2f7a', sombra: '#3b1f52', topo: '#9be86a', luz: '#8a52b8' },
+  alvar: { corpo: '#2f6a78', sombra: '#1f4752', topo: '#d6e8ea', luz: '#4f9aaa' },
   espiao: { corpo: '#4a4a55', sombra: '#34343d', topo: '#26262e', luz: '#666674' },
   barao: { corpo: '#5a1a1a', sombra: '#3a0f0f', topo: '#d4a830', luz: '#8a2a2a' },
 };

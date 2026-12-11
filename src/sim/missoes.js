@@ -85,6 +85,12 @@ export function aoAbate(g, e, porRei, h) {
   // butim raro do Barão: equipamento de chefe
   if (e.tipo === 'barao') for (const i of ITENS.filter((x) => x.origem === 'chefe' && x.id === 'espada_gaerik')) darItem(g, i.id);
 }
+const ITEM_CHEFE = { ulfgar: 'machado_ulfgar', ironar: 'martelo_ironar', velkan: 'cajado_velkan', alvar: 'sabre_alvar' };
+export function aoChefe(g, id, h) {
+  const s = mi(g); s.chefes = s.chefes || {}; s.chefes[id] = true; const it = item(ITEM_CHEFE[id]);
+  if (it) { darItem(g, it.id); { const pf = personagem('chefe_' + id), fala = pf && pf.falas && pf.falas.derrota && pf.falas.derrota[0]; if (fala && h) h.msg(g, `«${fala}»`); } h && h.msg(g, `Chefe derrotado! Você pegou: ${it.nome} (abra a Mochila, tecla I).`); }
+  g.estoque.ouro = Math.min(R.capacidade(g), g.estoque.ouro + 40);
+}
 export function aoMorrer(g) {
   const s = mi(g);
   for (const a of s.ativas) { const p = plano(missao(a.id)); if (p.ir || p.matar) { a.t = 0; a.n = 0; } }
@@ -150,10 +156,10 @@ const PRED = {
   uma_coroa_digna: (g) => g.king.nivel >= 8 && g.soldados.length >= 10,
   o_vale_sem_senhor: (g) => vis(g, 'vale_dourado'),
   sob_as_asas_dos_corvos: (g) => vis(g, 'floresta_corvina') && feitasReg(g, 'floresta_corvina') >= 1,
-  o_urso_corvino: (g) => feitasReg(g, 'floresta_corvina') >= 3,
-  o_coracao_da_montanha: (g) => vis(g, 'colinas_ferro') && feitasReg(g, 'colinas_ferro') >= 2,
-  a_fome_da_cinza: (g) => vis(g, 'pantano_cinza') && feitasReg(g, 'pantano_cinza') >= 2,
-  o_capitao_sem_mar: (g) => vis(g, 'costa_naufragos') && feitasReg(g, 'costa_naufragos') >= 2,
+  o_urso_corvino: (g) => !!(mi(g).chefes || {}).ulfgar,
+  o_coracao_da_montanha: (g) => !!(mi(g).chefes || {}).ironar,
+  a_fome_da_cinza: (g) => !!(mi(g).chefes || {}).velkan,
+  o_capitao_sem_mar: (g) => !!(mi(g).chefes || {}).alvar,
   a_primeira_centelha: (g) => ruinas(g) >= 1,
   o_preco_do_poder: (g) => (g.magia.aprendidos || []).length >= 2,
   a_verdade_do_pantano: (g) => ruinas(g) >= 2 && vis(g, 'pantano_cinza'),
@@ -165,7 +171,7 @@ const PRED = {
   a_marcha_da_ultima_marca: (g) => !!g.invasao || g.barao.postos.every((p) => p.tomado),
   a_ultima_batalha: (g) => !!g.vitoria || !!g.vitoriaVista,
 };
-const PREMIO_ITEM = { o_urso_corvino: 'machado_ulfgar', o_coracao_da_montanha: 'martelo_ironar', a_fome_da_cinza: 'cajado_velkan', o_capitao_sem_mar: 'sabre_alvar' };
+const PREMIO_ITEM = {};
 const DIA_ABRE = { reino: 1, ilha: 3, guerra: 4, magia: 5 };
 export const TRILHAS = ['reino', 'ilha', 'magia', 'guerra'];
 export const marcosDaTrilha = (t) => HISTORIA.marcos.filter((m) => m.trilha === t);

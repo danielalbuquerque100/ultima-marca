@@ -69,7 +69,7 @@ export function proximoObjetivo(g, ctx) {
 
   // ILHA
   const vistas = g.magia.ruinas.filter((r) => r.vista).length;
-  let ilha = vistas < g.magia.ruinas.length ? 'Explore a ilha: Vale Dourado a leste, Floresta Corvina ao norte, Colinas de Ferro e o Monte do Mosteiro mais longe. Leve armas e volte antes de anoitecer.' : 'A ilha está mapeada. O que falta é o Barão.';
+  let ilha = vistas < g.magia.ruinas.length ? 'Explore a ilha: Vale Dourado a leste, Floresta Corvina ao norte, Colinas de Ferro e o Monte do Mosteiro mais longe. Leve armas e volte antes de anoitecer. Quatro chefes opcionais guardam armas únicas (Floresta Corvina, Colinas de Ferro, Pântano de Cinza, Costa dos Náufragos): só os enfrente com soldados e equipamento.' : 'A ilha está mapeada. O que falta é o Barão.';
   trilhas.push({ trilha: 'ILHA', texto: ilha, prog: (vistas + postos) / (g.magia.ruinas.length + g.barao.postos.length) });
 
   // escolha da principal: alerta > primeira trilha com algo a fazer, por dia

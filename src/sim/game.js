@@ -20,8 +20,12 @@ export const SAVE_KEY = 'ultima-marca-save-v3';
 export const TIPOS = {
   bandido: { nome: 'Bandido', hp: 30, dano: 8, vel: 2.4, alcance: 1.05, aggro: 7, wind: 0.5, cd: 1.2, xp: 10, r: 0.34, ouro: 3 },
   lobo: { nome: 'Lobo', hp: 16, dano: 6, vel: 4.0, alcance: 0.95, aggro: 9, wind: 0.3, cd: 0.9, xp: 6, r: 0.3, comida: 4 },
-  // Tropas do Barão
-  saqueador: { nome: 'Saqueador', hp: 22, dano: 7, vel: 3.5, alcance: 1.0, aggro: 7, wind: 0.35, cd: 1.0, xp: 8, r: 0.32, ouro: 4, rouba: true },
+  // Chefes opcionais da ilha (um de cada; guardam equipamento único)
+  ulfgar: { nome: 'Ulfgar, o Urso Corvino', hp: 260, dano: 17, vel: 2.8, alcance: 1.5, aggro: 10, wind: 0.6, cd: 1.3, xp: 140, r: 0.42, escala: 1.6, chefeIlha: 'ulfgar' },
+  ironar: { nome: 'Ironar, Sentinela da Mina', hp: 380, dano: 24, vel: 1.9, alcance: 1.6, aggro: 9, wind: 0.85, cd: 1.9, xp: 210, r: 0.46, escala: 1.8, chefeIlha: 'ironar' },
+  velkan: { nome: 'Velkan, o Devorado pela Cinza', hp: 320, dano: 19, vel: 3.2, alcance: 1.4, aggro: 11, wind: 0.45, cd: 1.0, xp: 230, r: 0.4, escala: 1.5, chefeIlha: 'velkan' },
+  alvar: { nome: 'Alvar, o Capitão Afogado', hp: 300, dano: 21, vel: 3.3, alcance: 1.5, aggro: 10, wind: 0.5, cd: 1.15, xp: 230, r: 0.4, escala: 1.5, chefeIlha: 'alvar' },
+  // Tropas do Barão  saqueador: { nome: 'Saqueador', hp: 22, dano: 7, vel: 3.5, alcance: 1.0, aggro: 7, wind: 0.35, cd: 1.0, xp: 8, r: 0.32, ouro: 4, rouba: true },
   barao: { nome: 'Barão Gaerik de Valmont', hp: 420, dano: 20, vel: 2.9, alcance: 1.4, aggro: 14, wind: 0.55, cd: 1.1, xp: 250, r: 0.4, ouro: 0, escala: 1.4, chefe: true },
   soldado: { nome: 'Soldado de Valmont', hp: 48, dano: 10, vel: 2.7, alcance: 1.15, aggro: 8, wind: 0.5, cd: 1.2, xp: 14, r: 0.34, ouro: 6 },
   brutamontes: { nome: 'Brutamontes', hp: 120, dano: 19, vel: 2.0, alcance: 1.3, aggro: 7, wind: 0.75, cd: 1.7, xp: 32, r: 0.42, ouro: 15, cerco: 2.2, escala: 1.35 },
@@ -41,6 +45,27 @@ function achaChao(world, x, y) {
 function novoInimigo(g, tipo, x, y, extra = {}) {
   const e = { id: g.nextId++, tipo, x, y, hp: TIPOS[tipo].hp, kb: 0, kx: 0, ky: 0, wind: 0, cd: 0, flash: 0, face: 0, ...extra };
   g.ents.push(e); return e;
+}
+
+const CHEFES = { ulfgar: { reg: 'floresta_corvina', dx: -4, dy: -6 }, ironar: { reg: 'colinas_ferro', dx: 3, dy: 2 }, velkan: { reg: 'pantano_cinza', dx: 0, dy: 3 }, alvar: { reg: 'costa_naufragos' } };
+const casaChefe = {};
+function lugarChefe(g, id) {
+  if (casaChefe[g.seed + id]) return casaChefe[g.seed + id];
+  const c = CHEFES[id], R0 = REGIOES.find((r) => r.id === c.reg); let x, y;
+  if (R0.x >= 0) { x = R0.x + (c.dx || 0); y = R0.y + (c.dy || 0); }
+  else { const idx = REGIOES.indexOf(R0); let sx = 0, sy = 0, n = 0; const { region, w, h } = g.world; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (region[j * w + i] === idx && walkable(g.world, i, j)) { sx += i; sy += j; n++; } x = n ? sx / n : 60; y = n ? sy / n : 20; }
+  const [cx, cy] = achaChao(g.world, x, y); return (casaChefe[g.seed + id] = { x: cx, y: cy });
+}
+let chefeT = 0;
+function chefesIlha(g, dt) {
+  chefeT -= dt; if (chefeT > 0) return; chefeT = 2;
+  const k = g.king, s = g.mi;
+  for (const id of Object.keys(CHEFES)) {
+    if (s.chefes && s.chefes[id]) continue;
+    const l = lugarChefe(g, id), d = Math.hypot(k.x - l.x, k.y - l.y), vivo = g.ents.some((e) => e.tipo === id && e.hp > 0);
+    if (!vivo && d < 45) novoInimigo(g, id, l.x, l.y, { ancora: { x: l.x, y: l.y } });
+    if (d < 22 && !(s.avisos || (s.avisos = {}))[id]) { s.avisos[id] = true; const pf = Mi.personagem('chefe_' + id), fala = pf && pf.falas && pf.falas.primeiro_encontro && pf.falas.primeiro_encontro[0]; msg(g, `Você sente uma presença terrível por perto: ${TIPOS[id].nome}.${fala ? ' «' + fala + '»' : ''} Ele é bem mais forte que você. Volte com soldados e equipamento.`); }
+  }
 }
 
 function spawnInicial(g) {
@@ -137,7 +162,7 @@ function danoNoInimigo(g, e, dano, porRei) {
   fx(g, e.x, e.y - 0.8, String(dano), '#ffffff');
   if (e.hp <= 0) {
     Gu.aoMorrer(g, e, { msg }); if (tp.chefe) B.carta(g, 'derrota_barao', dayOf(g), true);
-    Mi.aoAbate(g, e, porRei, HK);
+    Mi.aoAbate(g, e, porRei, HK); if (tp.chefeIlha) Mi.aoChefe(g, tp.chefeIlha, HK);
     if (porRei) { fx(g, e.x, e.y - 1.1, `+${tp.xp} xp`, '#ffe27a'); ganhaXp(g, tp.xp); }
     // butim (vai direto para o estoque quando o inimigo é do Barão; o rei só carrega o que cabe)
     if (tp.ouro) { if (e.partida || e.posto) g.estoque.ouro = Math.min(R.capacidade(g), g.estoque.ouro + tp.ouro); else if (R.cargaTotal(g) < R.CARGA_MAX) g.carga.ouro += tp.ouro; }
@@ -441,7 +466,7 @@ export function step(g, input, dt) {
   B.passoPartidas(g, dt, { aviso: msg, dia: dayOf });
   B.passoPostos(g, dt, { spawn: novoInimigo, tomou: tomouPosto });
   Gu.passoPorto(g, dt, { spawn: novoInimigo, msg, fala: B.falaBatalha });
-  Mi.passo(g, dt, HK);
+  Mi.passo(g, dt, HK); chefesIlha(g, dt);
   M.passoMagia(g, dt, { dano: (gg, e, d) => danoNoInimigo(gg, e, d, true) });
   R.passoTorres(g, dt, (e, d) => danoNoInimigo(g, e, d, false));
   g.ents = g.ents.filter((e) => e.hp > 0);
