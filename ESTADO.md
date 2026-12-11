@@ -10,7 +10,7 @@
 5. [x] Soldados: quartel (6 vagas), forja, 4 tipos (milícia, lanceiro, arqueiro, cavaleiro), ordens (seguir, manter, atacar, recuar), contornam prédios, níveis por abates, morte permanente, cura no refúgio, comem 3/dia, equipamento arma/armadura até nível 3, aba Exército (tests/soldados.mjs)
 6. [x] IA do Barão: economia própria (renda, upkeep), 4 postos com guarnição que podem ser tomados, planejador por utilidade (espionar, crescer, treinar, fortificar, assediar, sabotar, cercar), tropas físicas (saqueador, soldado, brutamontes, espião) que chegam por terra, saque, sabotagem, retirada, aba Barão e setas de alerta (tests/barao.mjs: 100+ dias contra jogador passivo e jogador bom). PENDENTE de balanceamento: contra jogador passivo o forte cai por volta do dia 16 (cedo demais).
 7. [x] Magia: 5 ruínas com essência (11 no total) que ensinam 4 feitiços (Cura, Lâmina em brasa, Barreira, Tempestade), corrupção que pesa no corpo e só baixa com o tempo/descanso, botões e teclas 1-4 (tests/magia.mjs). Ritual da Irmandade para limpar corrupção fica para a etapa 8 e corrupção
-8. [ ] Trilhas, objetivos, Caminho de poder, Sala de Guerra e invasão
+8. [x] (núcleo: Próximo objetivo vivo, aba Caminho com 4 trilhas, Sala de Guerra com provisões, farol e batalha final com o Barão, vitória; falta integrar cartas/eventos/missões do ChatGPT)  [era: Trilhas, objetivos, Caminho de poder, Sala de Guerra e invasão
 9. [ ] Balanceamento e acabamento
 
 ## Conteúdo do ChatGPT

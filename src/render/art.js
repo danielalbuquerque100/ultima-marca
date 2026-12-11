@@ -415,7 +415,7 @@ function silhueta(c) { // versão toda branca (para o flash de dano)
 export function buildMobs() {
   const faz = (g, w, h) => { const c = cv(w, h); grade(c.getContext('2d'), g, 0, 0, PAL_MOB); return { n: c, f: silhueta(c), w, h }; };
   const inim = (tipo) => { const c = sprSoldado(tipo, 'lado', 0); return { n: c, f: silhueta(c), w: 12, h: 17 }; };
-  return { bandido: faz(BANDIDO, 13, 16), lobo: faz(LOBO, 16, 10), saqueador: inim('saqueador'), soldado: inim('soldado'), brutamontes: inim('brutamontes'), espiao: inim('espiao') };
+  return { bandido: faz(BANDIDO, 13, 16), lobo: faz(LOBO, 16, 10), saqueador: inim('saqueador'), soldado: inim('soldado'), barao: inim('barao'), brutamontes: inim('brutamontes'), espiao: inim('espiao') };
 }
 
 // ---------- soldados (12x17, 3 vistas x 3 quadros por tipo) ----------
@@ -429,6 +429,7 @@ const ROUPA = {
   soldado: { corpo: '#9a2a2a', sombra: '#6e1d1d', topo: '#4a4a56', luz: '#c04a4a' },
   brutamontes: { corpo: '#3e3e4a', sombra: '#2a2a34', topo: '#1c1c24', luz: '#5a5a6a' },
   espiao: { corpo: '#4a4a55', sombra: '#34343d', topo: '#26262e', luz: '#666674' },
+  barao: { corpo: '#5a1a1a', sombra: '#3a0f0f', topo: '#d4a830', luz: '#8a2a2a' },
 };
 function sprSoldado(tipo, vista, frame) {
   const c = cv(12, 17), x = c.getContext('2d'), P = ROUPA[tipo];

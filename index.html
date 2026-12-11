@@ -35,7 +35,7 @@
   </div>
 
   <div id="objetivo">
-    <b>Próximo objetivo</b>
+    <b id="obj-titulo">Próximo objetivo</b>
     <span id="obj-texto">Explore a Marca. Em breve: o Refúgio, para construir e se defender.</span>
   </div>
 
@@ -59,6 +59,7 @@
 <div id="toast"></div>
 
 <div id="sono" hidden><div>Zzz… o tempo passa.</div><button id="btn-acordar">Acordar</button></div>
+<div id="vitoria" hidden><h2>Vitória!</h2><p>O Barão caiu e o farol do Porto Grilhão acendeu. A Névoa começa a se abrir: o continente espera. (A segunda parte da história vem em breve.)</p><button id="btn-vitoria-ok" class="grande">Continuar explorando</button></div>
 <div id="fim" hidden><h2>O forte caiu</h2><p>O reino acabou. A Marca foi tomada.</p><button id="btn-fim-novo" class="grande">Começar de novo</button></div>
 
 <div id="painel">
@@ -67,7 +68,9 @@
       <button id="aba-mapa">Mapa</button>
       <button id="aba-reino">Reino</button>
       <button id="aba-exercito">Exército</button>
+      <button id="aba-guerra">Guerra</button>
       <button id="aba-barao">Barão</button>
+      <button id="aba-caminho">Caminho</button>
       <button id="aba-construir">Construir</button>
       <button id="aba-como">Como jogar</button>
       <button id="aba-menu">Menu</button>
@@ -75,6 +78,8 @@
     </div>
     <div id="tab-mapa" hidden><canvas id="mapa-canvas"></canvas></div>
     <div id="tab-reino" hidden><div id="reino-conteudo"></div></div>
+    <div id="tab-guerra" hidden><div id="guerra-conteudo"></div></div>
+    <div id="tab-caminho" hidden><div id="caminho-conteudo"></div></div>
     <div id="tab-barao" hidden><div id="barao-conteudo"></div></div>
     <div id="tab-exercito" hidden><div id="exercito-conteudo"></div></div>
     <div id="tab-construir" hidden><div id="constr-lista"></div></div>

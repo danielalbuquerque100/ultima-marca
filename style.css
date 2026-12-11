@@ -45,6 +45,14 @@ h3.sec { margin: 14px 0 6px; color: #d9b866; font-size: 15px; }
 #magias button { background: rgba(60,30,100,.88); color: #e6d8ff; border: 1px solid #a98be0; border-radius: 10px; padding: 7px 11px; font: bold 13px Georgia, serif; min-width: 120px; text-align: left; }
 #magias button[disabled] { opacity: .45; }
 .st-corr { color: #d38bff; }
+.pbar { height: 7px; background: #1a120a; border: 1px solid #5a4528; border-radius: 4px; margin: 5px 0; overflow: hidden; }
+.pbar i { display: block; height: 100%; }
+.card.alerta { border-color: #d9503a; background: rgba(120,30,20,.35); }
+#objetivo { cursor: pointer; }
+#objetivo.alerta { border-color: #e0553a; background: rgba(110,25,15,.82); }
+#vitoria { position: fixed; inset: 0; background: rgba(10,8,4,.9); color: #f3e3b0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 30px; gap: 14px; z-index: 50; font-family: Georgia, serif; }
+#vitoria[hidden] { display: none; }
+#vitoria h2 { font-size: 40px; color: #ffd24a; margin: 0; }
 #toast { position: fixed; left: 50%; bottom: 245px; max-width: 92vw; text-align: center; transform: translateX(-50%); background: rgba(0,0,0,.85); padding: 8px 14px; border-radius: 6px; opacity: 0; transition: opacity .25s; pointer-events: none; font-size: 14px; }
 #toast.on { opacity: 1; }
 #painel { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: none; align-items: center; justify-content: center; padding: 10px; touch-action: auto; }

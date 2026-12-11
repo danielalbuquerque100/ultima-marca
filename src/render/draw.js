@@ -54,6 +54,7 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
   const itens = arvores.map((a) => ({ y: a.y, f: () => desenhaArvore(a) }));
   for (const e of g.ents) itens.push({ y: e.y * TS, f: () => drawMob(ctx, e, cam, tempo) });
   for (const p of g.barao.postos) { const px = p.x * TS - cam.x, py = p.y * TS - cam.y; if (px < -80 || py < -80 || px > vw + 80 || py > vh + 80) continue; itens.push({ y: (p.y + 1.5) * TS, f: () => ctx.drawImage(p.tomado ? postosSpr.meu : postosSpr.inimigo, Math.round(px - 64), Math.round(py - 64 + 30), 128, 120) }); }
+  itens.push({ y: g.porto.y * TS, f: () => drawFarol(ctx, g.porto, cam, tempo) });
   for (const r of g.magia.ruinas) itens.push({ y: r.y * TS + 8, f: () => drawRuina(ctx, r, cam, tempo) });
   for (const s of g.soldados) itens.push({ y: s.y * TS, f: () => drawSoldado(ctx, s, cam, tempo) });
   for (const b of g.constr) {
@@ -105,6 +106,18 @@ function drawRuina(ctx, r, cam, tempo) {
   ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = gr; ctx.fillRect(px - 50, py - 50, 100, 90); ctx.globalCompositeOperation = 'source-over';
   ctx.fillStyle = '#e9d9ff'; ctx.fillRect(px - 3, py - 10 - Math.round(pulso * 3), 6, 6);
   if (r.prog > 0) { ctx.fillStyle = '#000'; ctx.fillRect(px - 22, py - 44, 44, 6); ctx.fillStyle = '#c9a8ff'; ctx.fillRect(px - 21, py - 43, 42 * Math.min(1, r.prog / 3), 4); }
+}
+
+function drawFarol(ctx, p, cam, tempo) {
+  const px = Math.round(p.x * TS - cam.x), py = Math.round(p.y * TS - cam.y);
+  if (px < -100 || py < -200 || px > cam.vw + 100 || py > cam.vh + 100) return;
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(px, py + 6, 34, 9, 0, 0, 7); ctx.fill();
+  const tijolo = (x, y, w, h, c) => { ctx.fillStyle = '#23232b'; ctx.fillRect(px + x - 1, py + y - 1, w + 2, h + 2); ctx.fillStyle = c; ctx.fillRect(px + x, py + y, w, h); };
+  tijolo(-18, -110, 36, 112, '#b8b4a6'); for (let i = 0; i < 6; i++) tijolo(-18, -104 + i * 20, 36, 8, i % 2 ? '#9a2a2a' : '#d8d4c4');
+  tijolo(-24, -124, 48, 14, '#4a4a56'); tijolo(-14, -144, 28, 20, '#ffe9a0');
+  const luz = 0.6 + 0.4 * Math.sin(tempo * 2.2); ctx.globalCompositeOperation = 'lighter';
+  const gr = ctx.createRadialGradient(px, py - 134, 4, px, py - 134, 90); gr.addColorStop(0, `rgba(255,220,120,${(0.7 * luz).toFixed(2)})`); gr.addColorStop(1, 'rgba(255,200,80,0)'); ctx.fillStyle = gr; ctx.fillRect(px - 100, py - 230, 200, 200); ctx.globalCompositeOperation = 'source-over';
+  tijolo(-34, -2, 68, 10, '#6a5a44');
 }
 
 function drawMagia(ctx, g, cam, tempo) {

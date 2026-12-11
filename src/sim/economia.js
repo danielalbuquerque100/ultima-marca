@@ -79,7 +79,7 @@ export function tickDia(g, dia, estacao, rnd = Math.random) {
     L.push(`+${g.estoque[r] - antes} ${r}` + (g.estoque[r] - antes < q ? ' (estoque cheio, perdeu ' + (q - (g.estoque[r] - antes)) + ')' : ''));
   }
   // comida
-  const consumo = Math.ceil((g.pop * COME_POR_DIA + (g.soldados ? g.soldados.length * 3 : 0)) * (g.guerra ? 1.3 : 1) * (estacao === 3 ? 1.2 : 1));
+  const consumo = Math.ceil((g.pop * COME_POR_DIA + (g.soldados && !(g.invasao && g.invasao.fase === 'marcha') ? g.soldados.length * 3 : 0)) * (g.guerra ? 1.3 : 1) * (estacao === 3 ? 1.2 : 1));
   if (g.estoque.comida >= consumo) { g.estoque.comida -= consumo; g.fome = 0; L.push(`-${consumo} comida (${g.pop} pessoas${g.soldados && g.soldados.length ? ' e ' + g.soldados.length + ' soldados' : ''} comeram)`); moraliza(g, 1); }
   else {
     const faltou = consumo - g.estoque.comida; g.estoque.comida = 0; g.fome++;
