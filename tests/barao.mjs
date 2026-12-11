@@ -25,9 +25,9 @@ function passivo(dias) {
 }
 
 // ---- jogador bom: constrói defesas, recruta, o rei luta ----
-function bom(dias) {
-  const g = newGame(1337); const f = R.forte(g);
-  isola(g);                      // este teste mede só a IA do Barão
+function bom(dias, seed = 1337) {
+  const g = newGame(process.env.SEED ? +process.env.SEED : seed); const f = R.forte(g);
+  if (!process.env.TUDO) isola(g);
   const cx = f.x + 1.5, cy = f.y + 1.5;
   const nada2 = nada; let ult = 0;
   const alvo = dias * DIA_SEG; let diaPlano = 0;

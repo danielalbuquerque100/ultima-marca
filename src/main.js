@@ -124,12 +124,12 @@ function desenharMapa() {
   for (const r of game.world.regioes) {
     if (r.x < 0) continue;
     x.fillStyle = r.cor; x.strokeStyle = '#000'; x.lineWidth = 3;
-    x.strokeText(r.nome, r.x * k, r.y * k - 6); x.fillText(r.nome, r.x * k, r.y * k - 6);
+    { const w = x.measureText(r.nome).width / 2 + 3, lx = Math.min(Math.max(r.x * k, w), s - w); x.strokeText(r.nome, lx, r.y * k - 6); x.fillText(r.nome, lx, r.y * k - 6); }
     x.beginPath(); x.arc(r.x * k, r.y * k, 3, 0, 7); x.fill();
   }
   for (const r of game.magia.ruinas) if (r.vista && !r.usada) { x.fillStyle = '#c9a8ff'; x.beginPath(); x.moveTo(r.x * k, r.y * k - 5); x.lineTo(r.x * k + 4, r.y * k + 3); x.lineTo(r.x * k - 4, r.y * k + 3); x.fill(); }
   { const p = game.porto; x.fillStyle = p.derrotado ? '#ffd24a' : '#fff'; x.strokeStyle = '#000'; x.lineWidth = 1; x.beginPath(); x.arc(p.x * k, p.y * k, 5, 0, 7); x.fill(); x.stroke(); }
-  for (const r of game.reinos) { x.fillStyle = r.derrotado ? '#777' : Re.def(r.id).cor; x.strokeStyle = '#000'; x.lineWidth = 1.5; x.fillRect(r.x * k - 6, r.y * k - 6, 12, 12); x.strokeRect(r.x * k - 6, r.y * k - 6, 12, 12); x.font = 'bold 10px Georgia'; x.fillStyle = '#fff'; x.strokeText(r.nome, r.x * k, r.y * k + 20); x.fillText(r.nome, r.x * k, r.y * k + 20); }
+  for (const r of game.reinos) { x.fillStyle = r.derrotado ? '#777' : Re.def(r.id).cor; x.strokeStyle = '#000'; x.lineWidth = 1.5; x.fillRect(r.x * k - 6, r.y * k - 6, 12, 12); x.strokeRect(r.x * k - 6, r.y * k - 6, 12, 12); x.font = 'bold 10px Georgia'; x.fillStyle = '#fff'; const w = x.measureText(r.nome).width / 2 + 3, lx = Math.min(Math.max(r.x * k, w), s - w); x.strokeText(r.nome, lx, r.y * k + 20); x.fillText(r.nome, lx, r.y * k + 20); }
   for (const v of game.vilas) { x.fillStyle = v.estado === 'hostil' ? '#ff4a3a' : v.estado === 'neutra' ? '#f0f0f0' : '#5ad05a'; x.beginPath(); x.arc(v.x * k, v.y * k, 3.5, 0, 7); x.fill(); x.strokeStyle = '#000'; x.lineWidth = 1; x.stroke(); }
   for (const p of game.barao.postos) { x.fillStyle = p.tomado ? '#3a6ae0' : '#d03030'; x.fillRect(p.x * k - 4, p.y * k - 4, 8, 8); x.strokeStyle = '#000'; x.lineWidth = 1; x.strokeRect(p.x * k - 4, p.y * k - 4, 8, 8); }
   for (const e of game.ents) if (e.partida && e.hp > 0) { x.fillStyle = '#ff5a3a'; x.beginPath(); x.arc(e.x * k, e.y * k, 2.5, 0, 7); x.fill(); }
