@@ -1,3 +1,4 @@
+[hidden] { display: none !important; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #14110f; color: #efe6d2; font-family: Georgia, 'Times New Roman', serif; touch-action: none; user-select: none; -webkit-user-select: none; }
 canvas#game { position: fixed; inset: 0; display: block; }
@@ -50,6 +51,14 @@ h3.sec { margin: 14px 0 6px; color: #d9b866; font-size: 15px; }
 .card.alerta { border-color: #d9503a; background: rgba(120,30,20,.35); }
 #objetivo { cursor: pointer; }
 #objetivo.alerta { border-color: #e0553a; background: rgba(110,25,15,.82); }
+#evento { position: fixed; inset: 0; background: rgba(8,6,3,.78); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 45; }
+#evento[hidden] { display: none; }
+#evento-caixa { max-width: 520px; width: 100%; background: linear-gradient(#2c2013,#1f160c); border: 2px solid #b98f45; border-radius: 12px; padding: 18px; color: #f0e2bd; font-family: Georgia, serif; box-shadow: 0 8px 40px #000; }
+#evento-caixa h2 { margin: 0 0 8px; color: #ffd98a; font-size: 22px; }
+#ev-texto { line-height: 1.45; margin: 0 0 14px; }
+#ev-escolhas button { display: block; width: 100%; text-align: left; margin: 7px 0; padding: 11px 13px; background: #3b2a16; color: #f6e8c4; border: 1px solid #8a6a38; border-radius: 9px; font: 15px Georgia, serif; }
+#ev-escolhas button:hover { background: #4d371c; }
+#ev-resultado { background: rgba(0,0,0,.3); border-left: 3px solid #d9b34a; padding: 9px 11px; line-height: 1.4; }
 #vitoria { position: fixed; inset: 0; background: rgba(10,8,4,.9); color: #f3e3b0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 30px; gap: 14px; z-index: 50; font-family: Georgia, serif; }
 #vitoria[hidden] { display: none; }
 #vitoria h2 { font-size: 40px; color: #ffd24a; margin: 0; }

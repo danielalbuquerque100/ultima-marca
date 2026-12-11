@@ -7,6 +7,7 @@ import * as S from './soldados.js';
 import * as B from './barao.js';
 import * as M from './magia.js';
 import * as Gu from './guerra.js';
+import * as Ev from './eventos.js';
 
 export const DIA_SEG = 240;              // 1 dia de jogo = 240 s reais (a 1x)
 export const DIAS_ESTACAO = 15;
@@ -61,11 +62,12 @@ export function newGame(seed = 1337) {
   };
   g.rnd = mulberry32(seed + 77);
   R.inicializarRefugio(g);
-  E.iniciarEconomia(g); g.diaEco = 1; S.iniciarSoldados(g); B.iniciarBarao(g); M.iniciarMagia(g); Gu.iniciarGuerra(g);
+  E.iniciarEconomia(g); g.diaEco = 1; S.iniciarSoldados(g); B.iniciarBarao(g); M.iniciarMagia(g); Gu.iniciarGuerra(g); Ev.iniciarEventos(g);
   spawnInicial(g);
   return g;
 }
 
+export { Ev };
 export const dayOf = (g) => Math.floor(g.t / DIA_SEG) + 1;
 export const hourOf = (g) => ((g.t % DIA_SEG) / DIA_SEG) * 24;
 export const seasonOf = (g) => ESTACOES[Math.floor((dayOf(g) - 1) / DIAS_ESTACAO) % 4];
@@ -413,6 +415,7 @@ export function step(g, input, dt) {
   if (g.diaEco < dayOf(g) && hourOf(g) >= 6) {
     g.diaEco = dayOf(g);
     Gu.tickDia(g, { msg });
+    { const ev = Ev.sortear(g, { dia: g.diaEco, estacao: seasonOf(g) }, g.rnd); if (ev) msg(g, 'Algo aconteceu no reino: ' + ev.titulo); }
     const limpou = M.tickDia(g, R.dentroDoRefugio(g, k.x, k.y)); if (limpou > 0) msg(g, 'A corrupção em você diminuiu.');
     const est = ESTACOES.indexOf(seasonOf(g));
     const L = E.tickDia(g, g.diaEco, est < 0 ? 0 : est);
@@ -440,7 +443,7 @@ export function step(g, input, dt) {
 }
 
 export function toSave(g) {
-  return { v: 3, seed: g.seed, t: g.t, king: g.king, ents: g.ents, nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g), exercito: S.serialize(g), barao: B.serialize(g), magia: M.serialize(g), guerra: Gu.serialize(g) };
+  return { v: 3, seed: g.seed, t: g.t, king: g.king, ents: g.ents, nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g), exercito: S.serialize(g), barao: B.serialize(g), magia: M.serialize(g), guerra: Gu.serialize(g), eventos: Ev.serialize(g) };
 }
 export function fromSave(s) {
   const g = newGame(s.seed);
@@ -453,6 +456,7 @@ export function fromSave(s) {
   B.restaurar(g, s.barao);
   M.restaurar(g, s.magia);
   Gu.restaurar(g, s.guerra);
+  Ev.restaurar(g, s.eventos);
   return g;
 }
 

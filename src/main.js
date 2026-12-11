@@ -1,4 +1,4 @@
-import { newGame, step, toSave, fromSave, dayOf, seasonOf, fmtHora, hourOf, xpParaNivel, dormir, SAVE_KEY } from './sim/game.js';
+import { newGame, step, toSave, fromSave, dayOf, seasonOf, fmtHora, hourOf, xpParaNivel, dormir, SAVE_KEY, Ev } from './sim/game.js';
 import { regionAt } from './sim/world.js';
 import * as R from './sim/refugio.js';
 import * as E from './sim/economia.js';
@@ -7,6 +7,7 @@ import * as B from './sim/barao.js';
 import * as Magia from './sim/magia.js';
 import * as Gu from './sim/guerra.js';
 import { proximoObjetivo } from './sim/objetivos.js';
+import { carregarEventos } from './content.js';
 import { drawWorld, renderMinimap, TS } from './render/draw.js';
 import { createInput } from './ui/input.js';
 import { carregarComoJogar } from './content.js';
@@ -36,6 +37,8 @@ function salvar(aviso) {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(toSave(game))); if (aviso) toast('Jogo salvo.'); } catch { toast('Não consegui salvar (sem espaço?).'); }
 }
 game = carregar();
+let listaEventos = [];
+carregarEventos().then((l) => { listaEventos = l; Ev.definirLista(game, l); });
 const input = createInput();
 
 // ---------- toast ----------
@@ -105,7 +108,7 @@ function desenharMapa() {
 }
 
 $('btn-salvar').addEventListener('click', () => salvar(true));
-function novoJogo() { localStorage.removeItem(SAVE_KEY); game = newGame(); mapaBase = null; colocando = null; fechar(); $('fim').hidden = true; toast('Novo jogo começado.'); }
+function novoJogo() { localStorage.removeItem(SAVE_KEY); game = newGame(); Ev.definirLista(game, listaEventos); mapaBase = null; colocando = null; fechar(); $('fim').hidden = true; toast('Novo jogo começado.'); }
 $('btn-novo').addEventListener('click', () => { if (confirm('Começar um jogo novo apaga o progresso atual. Continuar?')) novoJogo(); });
 $('btn-fim-novo').addEventListener('click', novoJogo);
 
@@ -326,7 +329,7 @@ function hud() {
   const mhtml = (mg.aprendidos.length || mg.essencia) ? `<span>✨ ${mg.essencia}</span>` + (mg.corrupcao > 0 ? `<span class="st-corr">☠ ${Math.round(mg.corrupcao)}</span>` : '') : '';
   const tudo = html + mhtml;
   if (tudo !== ultRec) { $('st-rec').innerHTML = tudo; ultRec = tudo; }
-  atualizaMagias(); atualizaObjetivo();
+  atualizaMagias(); atualizaObjetivo(); atualizaEvento();
   $('vitoria').hidden = !game.vitoria;
   while (game.msgs.length) toast(game.msgs.shift());
   const noiteAgora = hourOf(game) >= 18 || hourOf(game) < 5;
@@ -346,6 +349,17 @@ function atualizaObjetivo() {
   $('objetivo').classList.toggle('alerta', p.trilha === 'ALERTA'); $('obj-texto').textContent = p.texto;
 }
 $('objetivo').addEventListener('click', () => abrir('caminho'));
+
+let evMostrado = null;
+function atualizaEvento() {
+  const ev = game.eventos && Ev.eventoPendente(game); const caixa = $('evento');
+  if (!ev) { if (evMostrado && !evMostrado.resultado) { caixa.hidden = true; evMostrado = null; } return; }
+  if (evMostrado && evMostrado.id === ev.id) return;
+  evMostrado = { id: ev.id }; caixa.hidden = false; $('ev-titulo').textContent = ev.titulo; $('ev-texto').textContent = ev.texto; $('ev-resultado').hidden = true; $('ev-ok').hidden = true;
+  const box = $('ev-escolhas'); box.innerHTML = '';
+  ev.escolhas.forEach((c, i) => { const b = document.createElement('button'); b.textContent = c.texto; b.addEventListener('click', () => { const r = Ev.escolher(game, i, { dia: dayOf(game) }); box.innerHTML = ''; $('ev-resultado').hidden = false; $('ev-resultado').innerHTML = (r.texto ? r.texto + '<br>' : '') + '<b>' + (r.resumo || 'Sem efeito imediato.') + '</b>'; $('ev-ok').hidden = false; evMostrado.resultado = true; }); box.appendChild(b); });
+}
+$('ev-ok').addEventListener('click', () => { $('evento').hidden = true; evMostrado = null; });
 
 function atualizaMagias() {
   const mg = game.magia, box = $('magias');
@@ -369,7 +383,7 @@ const DT = 1 / 60;
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   tempo += dt;
-  if (!painelAberto && !document.hidden && !game.fimDeJogo) {
+  if (!painelAberto && !document.hidden && !game.fimDeJogo && !(evMostrado || (game.eventos && game.eventos.pendente))) {
     acc += dt * (game.dormindo ? 20 : 1);
     const inp = input.ler();
     let primeiro = true, n = 0;
