@@ -1,6 +1,6 @@
 // Service worker: rede primeiro (para atualizações chegarem), cache como reserva (funciona offline).
 const CACHE = 'ultima-marca-v2';
-const BASE = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icon.svg', 'src/main.js', 'src/content.js', 'src/sim/rng.js', 'src/sim/world.js', 'src/sim/game.js', 'src/sim/refugio.js', 'src/sim/economia.js', 'src/sim/soldados.js', 'src/render/draw.js', 'src/render/art.js','src/ui/input.js'];
+const BASE = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icon.svg', 'src/main.js', 'src/content.js', 'src/sim/rng.js', 'src/sim/world.js', 'src/sim/game.js', 'src/sim/refugio.js', 'src/sim/economia.js', 'src/sim/soldados.js', 'src/sim/barao.js', 'src/render/draw.js', 'src/render/art.js','src/ui/input.js'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(BASE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {

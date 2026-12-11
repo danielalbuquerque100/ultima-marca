@@ -4,6 +4,7 @@ import { mulberry32 } from './rng.js';
 import * as R from './refugio.js';
 import * as E from './economia.js';
 import * as S from './soldados.js';
+import * as B from './barao.js';
 
 export const DIA_SEG = 240;              // 1 dia de jogo = 240 s reais (a 1x)
 export const DIAS_ESTACAO = 15;
@@ -14,6 +15,11 @@ export const SAVE_KEY = 'ultima-marca-save-v3';
 export const TIPOS = {
   bandido: { nome: 'Bandido', hp: 30, dano: 8, vel: 2.4, alcance: 1.05, aggro: 7, wind: 0.5, cd: 1.2, xp: 10, r: 0.34, ouro: 3 },
   lobo: { nome: 'Lobo', hp: 16, dano: 6, vel: 4.0, alcance: 0.95, aggro: 9, wind: 0.3, cd: 0.9, xp: 6, r: 0.3, comida: 4 },
+  // Tropas do Barão
+  saqueador: { nome: 'Saqueador', hp: 22, dano: 7, vel: 3.5, alcance: 1.0, aggro: 7, wind: 0.35, cd: 1.0, xp: 8, r: 0.32, ouro: 4, rouba: true },
+  soldado: { nome: 'Soldado de Valmont', hp: 48, dano: 10, vel: 2.7, alcance: 1.15, aggro: 8, wind: 0.5, cd: 1.2, xp: 14, r: 0.34, ouro: 6 },
+  brutamontes: { nome: 'Brutamontes', hp: 120, dano: 19, vel: 2.0, alcance: 1.3, aggro: 7, wind: 0.75, cd: 1.7, xp: 32, r: 0.42, ouro: 15, cerco: 2.2, escala: 1.35 },
+  espiao: { nome: 'Espião', hp: 14, dano: 3, vel: 4.2, alcance: 1.0, aggro: 0, wind: 0.4, cd: 1.0, xp: 12, r: 0.28, ouro: 10, espiao: true },
 };
 
 export const xpParaNivel = (n) => 20 + n * 20;     // xp necessária do nível n para o n+1
@@ -48,10 +54,11 @@ export function newGame(seed = 1337) {
   const g = {
     seed, world, t: DIA_SEG * 0.25,       // começa às 06:00 do dia 1
     king: { x: m.x + 2.6, y: m.y + 3.2, vx: 0, vy: 0, face: 1, hp: 100, hpMax: 100, stam: 100, stamMax: 100, atkT: 0, atkHit: true, dodgeT: 0, dodgeCd: 0, hurtT: 0, regenT: 0, nivel: 1, xp: 0, dano: 12, coleta: 0, coletando: false },
-    ents: [], nextId: 1, fx: [], msgs: [], mortes: 0, dormindo: false, fimDeJogo: false, proxRaid: 3, raids: 0,
+    ents: [], nextId: 1, fx: [], msgs: [], mortes: 0, dormindo: false, fimDeJogo: false, proxRaid: Infinity, raids: 0,
   };
+  g.rnd = mulberry32(seed + 77);
   R.inicializarRefugio(g);
-  E.iniciarEconomia(g); g.diaEco = 1; S.iniciarSoldados(g);
+  E.iniciarEconomia(g); g.diaEco = 1; S.iniciarSoldados(g); B.iniciarBarao(g);
   spawnInicial(g);
   return g;
 }
@@ -117,13 +124,16 @@ export function morrer(g) {
 
 function danoNoInimigo(g, e, dano, porRei) {
   const tp = TIPOS[e.tipo];
+  if (e.hp <= 0) return;
   e.hp -= dano; e.flash = 0.12;
   fx(g, e.x, e.y - 0.8, String(dano), '#ffffff');
   if (e.hp <= 0) {
     if (porRei) { fx(g, e.x, e.y - 1.1, `+${tp.xp} xp`, '#ffe27a'); ganhaXp(g, tp.xp); }
-    // butim
-    if (tp.ouro && R.cargaTotal(g) < R.CARGA_MAX) g.carga.ouro += tp.ouro;
+    // butim (vai direto para o estoque quando o inimigo é do Barão; o rei só carrega o que cabe)
+    if (tp.ouro) { if (e.partida || e.posto) g.estoque.ouro = Math.min(R.capacidade(g), g.estoque.ouro + tp.ouro); else if (R.cargaTotal(g) < R.CARGA_MAX) g.carga.ouro += tp.ouro; }
     if (tp.comida && R.cargaTotal(g) < R.CARGA_MAX) g.carga.comida += tp.comida;
+    if (e.roubo) { for (const [r, v] of Object.entries(e.roubo)) g.estoque[r] = Math.min(R.capacidade(g), g.estoque[r] + v); msg(g, 'Você recuperou o que o saqueador levou.'); }
+    if (tp.espiao) { g.barao.espioesPegos++; g.inteligencia.dia = dayOf(g); g.inteligencia.tropas = { ...g.barao.tropas }; B.noticiaBarao(g, dayOf(g), 'Um espião do Barão foi capturado.'); msg(g, 'Espião do Barão capturado! Você descobriu a força dele.'); }
   }
 }
 
@@ -143,29 +153,70 @@ function golpeDoRei(g) {
   g.ents = g.ents.filter((e) => e.hp > 0);
 }
 
+const PREF_SAQUE = ['armazem', 'fazenda', 'mercado', 'serraria', 'pedreira', 'mina'];
 function alvoConstrucao(g, e) {
-  let best = null, bd = 45;
+  let best = null, bd = 90, bs = 1e9;
   for (const b of g.constr) {
     const c = R.CATALOGO[b.tipo]; const cx = b.x + c.w / 2, cy = b.y + c.h / 2;
     const d = Math.hypot(cx - e.x, cy - e.y) - Math.max(c.w, c.h) / 2;
-    if (d < bd) { bd = d; best = { b, cx, cy, d }; }
+    let score = d;
+    if (e.obj === 'saque' && PREF_SAQUE.includes(b.tipo)) score -= 14;       // saqueadores vão atrás de comida e ferro
+    if (e.obj === 'sabotagem') { if (PREF_SAQUE.includes(b.tipo) || b.tipo === 'quartel' || b.tipo === 'forja') score -= 30; else score += 20; }
+    if (e.obj === 'cerco' && (b.tipo === 'forte' || b.tipo === 'torre')) score -= 6;
+    if (score < bs && d < bd) { bs = score; best = { b, cx, cy, d }; }
   }
   return best;
+}
+
+// roubo: saqueador que acerta armazém/fazenda leva um pouco e foge quando está carregado
+function roubar(g, e, b) {
+  if (!['armazem', 'forte', 'fazenda', 'mercado'].includes(b.tipo)) return;
+  const rs = ['comida', 'ouro', 'ferro', 'madeira', 'pedra'].filter((r) => g.estoque[r] > 0);
+  if (!rs.length) return;
+  const r = rs[Math.floor(g.rnd() * rs.length)]; const q = Math.min(g.estoque[r], 3 + Math.floor(g.rnd() * 4));
+  g.estoque[r] -= q; e.roubo = e.roubo || {}; e.roubo[r] = (e.roubo[r] || 0) + q;
+  fx(g, b.x + 1, b.y, `-${q} ${R.NOMES_REC[r].toLowerCase()}`, '#ff9a6a');
+  if (Object.values(e.roubo).reduce((s, v) => s + v, 0) >= 20) { e.fuga = true; msg(g, 'Um saqueador está fugindo com o seu estoque! Mate-o antes que escape.'); }
+}
+
+function sabotar(g, e, b) {
+  const c = R.CATALOGO[b.tipo];
+  b.hp = Math.max(1, b.hp - b.hpMax * 0.4);
+  for (const r of ['madeira', 'comida']) g.estoque[r] = Math.floor(g.estoque[r] * 0.8);
+  msg(g, `Um espião do Barão incendiou ${c.nome.toLowerCase()}! Perdeu madeira e comida.`);
+  B.noticiaBarao(g, dayOf(g), `Sabotagem: ${c.nome} incendiado.`);
+  e.hp = 0; e.sumiu = true;
 }
 
 function passoInimigo(g, e, dt) {
   const k = g.king, tp = TIPOS[e.tipo], w = g.world;
   e.flash = Math.max(0, e.flash - dt);
   if (e.kb > 0) { e.kb -= dt; mover(w, e, e.kx * dt, e.ky * dt, tp.r, true); return; }
+  if (e.fuga) { // recuando do ataque (ou fugindo com o butim)
+    const f = R.forte(g); let ax = e.x - (f.x + 1.5), ay = e.y - (f.y + 1.5);
+    if (e.origem) { ax = e.origem.x - e.x; ay = e.origem.y - e.y; }          // foge de volta pelo caminho de onde veio
+    const ad = Math.hypot(ax, ay) || 1;
+    const sp = tp.vel * 1.15 * speedAt(w, e.x, e.y); mover(w, e, ax / ad * sp * dt, ay / ad * sp * dt, tp.r, true); e.face = Math.atan2(ay, ax); e.wind = 0; return;
+  }
+  if (tp.espiao) { // espião: vai direto a uma construção importante e a incendeia
+    const a = alvoConstrucao(g, e); if (!a) return;
+    e.face = Math.atan2(a.cy - e.y, a.cx - e.x);
+    if (a.d <= 1.3) { sabotar(g, e, a.b); return; }
+    const sp = tp.vel * speedAt(w, e.x, e.y);
+    const andou = mover(w, e, Math.cos(e.face) * sp * dt, Math.sin(e.face) * sp * dt, tp.r, true);
+    if (andou < sp * dt * 0.25) { const b = R.construcaoEm(g, Math.floor(e.x + Math.cos(e.face) * 0.8), Math.floor(e.y + Math.sin(e.face) * 0.8)); if (b) sabotar(g, e, b); }
+    return;
+  }
   // alvo: o rei ou um soldado, o que estiver mais perto dentro do alcance de visão
   let al = k.hp > 0 && Math.hypot(k.x - e.x, k.y - e.y) <= tp.aggro ? { x: k.x, y: k.y, s: null, d: Math.hypot(k.x - e.x, k.y - e.y) } : null;
   for (const s of g.soldados) { const sd = Math.hypot(s.x - e.x, s.y - e.y); if (s.hp > 0 && sd <= tp.aggro && (!al || sd < al.d - 0.5)) al = { x: s.x, y: s.y, s, d: sd }; }
+  if (e.ancora && Math.hypot(e.x - e.ancora.x, e.y - e.ancora.y) > 14) al = null;   // guarnição não persegue longe do posto
   const dx = (al ? al.x : k.x) - e.x, dy = (al ? al.y : k.y) - e.y, d = Math.hypot(dx, dy) || 0.001;
   if (e.cd > 0) e.cd -= dt;
   if (e.wind > 0) {
     e.wind -= dt;
     if (e.wind <= 0) { // golpe
-      if (e.alvoB && g.constr.includes(e.alvoB)) R.danificar(g, e.alvoB, tp.dano * 1.2);
+      if (e.alvoB && g.constr.includes(e.alvoB)) { R.danificar(g, e.alvoB, tp.dano * 1.2 * (tp.cerco || 1)); if (tp.rouba) roubar(g, e, e.alvoB); }
       else if (e.alvoS && e.alvoS.hp > 0) { if (Math.hypot(e.alvoS.x - e.x, e.alvoS.y - e.y) <= tp.alcance + 0.45) S.ferirSoldado(g, e.alvoS, tp.dano, e); }
       else if (Math.hypot(k.x - e.x, k.y - e.y) <= tp.alcance + 0.45) ferirRei(g, tp.dano, e);
       e.cd = tp.cd; e.alvoB = null; e.alvoS = null;
@@ -191,6 +242,11 @@ function passoInimigo(g, e, dt) {
     } else if (e.cd <= 0) { e.wind = tp.wind; e.alvoS = al.s; }
     return;
   }
+  if (e.ancora) { // guarnição de posto: volta ao seu lugar
+    const da = Math.hypot(e.x - e.ancora.x, e.y - e.ancora.y);
+    if (da > 2.2) { const ang = Math.atan2(e.ancora.y - e.y, e.ancora.x - e.x); e.face = ang; mover(w, e, Math.cos(ang) * tp.vel * 0.7 * dt, Math.sin(ang) * tp.vel * 0.7 * dt, tp.r, true); }
+    return;
+  }
   if (e.raid) { // invasores vão atrás das construções
     const a = alvoConstrucao(g, e);
     if (!a) return;
@@ -208,7 +264,43 @@ function passoInimigo(g, e, dt) {
   }
 }
 
-// Invasão (usada agora como teste de estresse; o Barão usará a mesma função na etapa 6).
+// ---- o Barão manda tropas de verdade: elas chegam por terra, de um ponto onde o caminho é livre ----
+function pontoDeChegada(g) {
+  const f = R.forte(g); const cx = f.x + 1.5, cy = f.y + 1.5;
+  const base = Math.atan2(62 - cy, 140 - cx);
+  const offs = [0, 0.25, -0.25, 0.5, -0.5, 0.8, -0.8, 1.1, -1.1, 1.5, -1.5, 2, -2];
+  for (const dist of [44, 36, 28]) for (const o of offs) {
+    const a = base + o, x = cx + Math.cos(a) * dist, y = cy + Math.sin(a) * dist;
+    if (!walkable(g.world, x, y, true)) continue;
+    let ok = true;
+    for (let t = 0; t <= 0.86; t += 0.02) if (!walkable(g.world, x + (cx - x) * t, y + (cy - y) * t, true)) { ok = false; break; }
+    if (ok) return { x, y, ang: a };
+  }
+  return null;
+}
+const dirNome = (dx, dy) => { const a = Math.atan2(dy, dx) * 180 / Math.PI; const n = ['leste', 'sudeste', 'sul', 'sudoeste', 'oeste', 'noroeste', 'norte', 'nordeste']; return n[Math.round(((a + 360) % 360) / 45) % 8]; };
+
+export function enviarTropa(g, comp, obj, dia) {
+  const f = R.forte(g); const pt = pontoDeChegada(g); if (!pt) return false;
+  const id = B.novaPartida(g, comp, obj, dia);
+  const lista = []; for (const [t, n] of Object.entries(comp)) for (let j = 0; j < n; j++) lista.push(t);
+  lista.forEach((t, i) => { const [x, y] = achaChao(g.world, pt.x + (i % 4) * 1.2, pt.y + Math.floor(i / 4) * 1.2); novoInimigo(g, t, x, y, { raid: true, obj, partida: id, origem: { x: pt.x, y: pt.y } }); });
+  g.raids++;
+  const dir = dirNome(pt.x - (f.x + 1.5), pt.y - (f.y + 1.5)), n = lista.length;
+  if (obj === 'saque') { const t = `Batedores: ${n} homens do Barão vêm do ${dir}, atrás de comida e ferro. Protejam o armazém!`; msg(g, t); B.noticiaBarao(g, dia, `Saqueadores (${n}) vindos do ${dir}.`); }
+  else if (obj === 'cerco') { const t = `ALERTA: o exército do Barão marcha contra o forte! ${n} homens vindos do ${dir}.`; msg(g, t); B.noticiaBarao(g, dia, `CERCO: ${n} homens vindos do ${dir}.`); }
+  return true;
+}
+
+function tomouPosto(g, p) {
+  const r = Object.keys(p.renda)[0], cap = R.capacidade(g);
+  g.estoque.ouro = Math.min(cap, g.estoque.ouro + 40); g.estoque[r] = Math.min(cap, g.estoque[r] + 25);
+  ganhaXp(g, 60); g.barao.agressao++;
+  msg(g, `Você tomou ${p.nome}! O Barão perde a renda dele. Saque: 40 ouro e 25 de ${R.NOMES_REC[r].toLowerCase()}.`);
+  B.noticiaBarao(g, dayOf(g), `Você tomou ${p.nome}.`);
+}
+
+// Invasão simples (usada nos testes de estresse).
 export function invasao(g, n, tipos = ['bandido']) {
   const f = R.forte(g); if (!f) return;
   const ang = -Math.PI / 2 - 0.6 + Math.random() * 0.4;     // vêm do norte/nordeste (lado do Barão)
@@ -317,6 +409,7 @@ export function step(g, input, dt) {
     const est = ESTACOES.indexOf(seasonOf(g));
     const L = E.tickDia(g, g.diaEco, est < 0 ? 0 : est);
     msg(g, `Dia ${g.diaEco}: ${L.slice(0, 2).join(' · ')}`);
+    if (!g.semBarao) B.tickBarao(g, g.diaEco, g.rnd, { enviar: enviarTropa, aviso: msg });
   }
 
   // invasão de teste: a cada dia, à noite
@@ -327,6 +420,8 @@ export function step(g, input, dt) {
 
   for (const e of g.ents) passoInimigo(g, e, dt);
   S.passoSoldados(g, dt, TIPOS);
+  B.passoPartidas(g, dt, { aviso: msg, dia: dayOf });
+  B.passoPostos(g, dt, { spawn: novoInimigo, tomou: tomouPosto });
   R.passoTorres(g, dt, (e, d) => danoNoInimigo(g, e, d, false));
   g.ents = g.ents.filter((e) => e.hp > 0);
   for (const f of g.fx) f.t += dt;
@@ -335,16 +430,17 @@ export function step(g, input, dt) {
 }
 
 export function toSave(g) {
-  return { v: 3, seed: g.seed, t: g.t, king: g.king, ents: g.ents, nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g), exercito: S.serialize(g) };
+  return { v: 3, seed: g.seed, t: g.t, king: g.king, ents: g.ents, nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g), exercito: S.serialize(g), barao: B.serialize(g) };
 }
 export function fromSave(s) {
   const g = newGame(s.seed);
   g.t = s.t; Object.assign(g.king, s.king);
   if (Array.isArray(s.ents)) g.ents = s.ents;
-  g.nextId = s.nextId || g.nextId; g.mortes = s.mortes || 0; g.proxRaid = s.proxRaid || 3; g.raids = s.raids || 0;
+  g.nextId = s.nextId || g.nextId; g.mortes = s.mortes || 0; g.proxRaid = s.proxRaid ?? Infinity; g.raids = s.raids || 0;
   R.restaurar(g, s.refugio);
   E.restaurar(g, s.economia);
   S.restaurar(g, s.exercito);
+  B.restaurar(g, s.barao);
   return g;
 }
 

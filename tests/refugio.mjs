@@ -7,7 +7,7 @@ let falhas = 0;
 const ok = (c, msg) => { console.log((c ? 'OK   ' : 'FALHA') + ' ' + msg); if (!c) falhas++; };
 const nada = { mx: 0, my: 0 };
 const rodar = (g, seg, inp = nada) => { for (let i = 0; i < seg * 60; i++) step(g, inp, 1 / 60); };
-const novo = () => { const g = newGame(1337); g.ents = []; g.proxRaid = 999; return g; };
+const novo = () => { const g = newGame(1337); g.ents = []; g.semBarao = true; g.proxRaid = 999; return g; };
 const rico = () => { const g = novo(); g.estoque = { madeira: 99, pedra: 99, comida: 99, ferro: 20, ouro: 50 }; return g; };
 const f0 = (g) => R.forte(g);
 
@@ -112,7 +112,7 @@ const f0 = (g) => R.forte(g);
 
 // 10. Invasão: aparece à noite no dia 3 e tem tamanho crescente
 {
-  const g = newGame(1337); g.ents = []; g.king.x = 10; g.king.y = 10;
+  const g = newGame(1337); g.ents = []; g.semBarao = true; g.proxRaid = 3; g.king.x = 10; g.king.y = 10;
   g.t = DIA_SEG * 2 + DIA_SEG * (20.9 / 24);
   rodar(g, 12);
   ok(g.raids >= 1 && g.ents.some((e) => e.raid), `primeira invasão chega na noite do dia 3 (${g.ents.length} invasores)`);

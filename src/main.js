@@ -3,6 +3,7 @@ import { regionAt } from './sim/world.js';
 import * as R from './sim/refugio.js';
 import * as E from './sim/economia.js';
 import * as S from './sim/soldados.js';
+import * as B from './sim/barao.js';
 import { drawWorld, renderMinimap, TS } from './render/draw.js';
 import { createInput } from './ui/input.js';
 import { carregarComoJogar } from './content.js';
@@ -40,7 +41,7 @@ function toast(msg) { const e = $('toast'); e.textContent = msg; e.classList.add
 
 // ---------- painel (Mapa / Construir / Como jogar / Menu) ----------
 let painelAberto = null, mapaBase = null;
-const abas = ['mapa', 'reino', 'exercito', 'construir', 'como', 'menu'];
+const abas = ['mapa', 'reino', 'exercito', 'barao', 'construir', 'como', 'menu'];
 function abrir(aba) {
   painelAberto = aba; $('painel').classList.add('on');
   for (const a of abas) { $('aba-' + a).classList.toggle('sel', a === aba); $('tab-' + a).hidden = a !== aba; }
@@ -48,6 +49,7 @@ function abrir(aba) {
   if (aba === 'construir') listaConstrucoes();
   if (aba === 'reino') telaReino();
   if (aba === 'exercito') telaExercito();
+  if (aba === 'barao') telaBarao();
   if (aba === 'menu') $('menu-info').textContent = `Dia ${dayOf(game)} · semente ${game.seed} · mortes ${game.mortes}`;
 }
 function fechar() { painelAberto = null; $('painel').classList.remove('on'); }
@@ -66,6 +68,7 @@ addEventListener('keydown', (e) => {
   if (k === 'm') painelAberto === 'mapa' ? fechar() : abrir('mapa');
   if (k === 'b') painelAberto === 'construir' ? fechar() : abrir('construir');
   if (k === 'r') painelAberto === 'reino' ? fechar() : abrir('reino');
+  if (k === 'v') painelAberto === 'barao' ? fechar() : abrir('barao');
   if (k === 'x') painelAberto === 'exercito' ? fechar() : abrir('exercito');
   if (k === 'o' && game.soldados.length) $('btn-ordem').click();
   if (k === 'enter' && colocando) confirmarColocar();
@@ -85,6 +88,8 @@ function desenharMapa() {
     x.strokeText(r.nome, r.x * k, r.y * k - 6); x.fillText(r.nome, r.x * k, r.y * k - 6);
     x.beginPath(); x.arc(r.x * k, r.y * k, 3, 0, 7); x.fill();
   }
+  for (const p of game.barao.postos) { x.fillStyle = p.tomado ? '#3a6ae0' : '#d03030'; x.fillRect(p.x * k - 4, p.y * k - 4, 8, 8); x.strokeStyle = '#000'; x.lineWidth = 1; x.strokeRect(p.x * k - 4, p.y * k - 4, 8, 8); }
+  for (const e of game.ents) if (e.partida && e.hp > 0) { x.fillStyle = '#ff5a3a'; x.beginPath(); x.arc(e.x * k, e.y * k, 2.5, 0, 7); x.fill(); }
   x.fillStyle = '#fff'; x.strokeStyle = '#e03030'; x.lineWidth = 3;
   x.beginPath(); x.arc(game.king.x * k, game.king.y * k, 5, 0, 7); x.fill(); x.stroke();
 }
@@ -147,7 +152,27 @@ function telaReino() {
   }
   box.parentElement.scrollTop = rolagem;
 }
-function telaExercito() {
+function telaBarao() {
+  const box = $('barao-conteudo'); const rolagem = box.parentElement.scrollTop; box.innerHTML = '';
+  const b = game.barao, dia = dayOf(game);
+  box.appendChild(el('div', 'card', `<div class="info"><b>Barão Gaerik de Valmont</b><div class="desc">Senhor do feudo ao nordeste e dono do Porto Grilhão, o único farol que abre a Névoa. Ele joga pelas mesmas regras que você: gasta o que tem, perde o que perde, e só sabe o que espionou.</div></div>`));
+  box.appendChild(el('h3', 'sec', 'Postos dele (vermelho no mapa)'));
+  for (const p of b.postos) {
+    const dist = Math.round(Math.hypot(game.king.x - p.x, game.king.y - p.y));
+    const rend = Object.entries(p.renda).map(([r, v]) => `+${v} ${R.NOMES_REC[r].toLowerCase()}/dia`).join(', ');
+    const st = p.tomado ? '<span style="color:#7ab0ff">Tomado por você</span>' : '<span style="color:#ff7a6a">Dominado pelo Barão</span>';
+    box.appendChild(el('div', 'card', `<div class="info"><b>${p.nome}</b> · ${st}<div class="desc">${p.desc} Dá ao Barão ${rend}.</div><div class="custo">A ${dist} tiles de você. ${p.tomado ? '' : (p.ativo ? `Guarnição à vista: ${p.vivos}. Derrote todos e fique 4 segundos no centro para tomar.` : 'Chegue perto para ver a guarnição.')}</div></div>`));
+  }
+  box.appendChild(el('h3', 'sec', 'O que você sabe da força dele'));
+  const idade = dia - game.inteligencia.dia;
+  if (game.inteligencia.tropas && idade <= 12) {
+    const t = game.inteligencia.tropas; const ruido = (n) => Math.max(0, Math.round(n * (0.85 + Math.random() * 0.3)));
+    box.appendChild(el('div', 'card', `<div class="info"><div class="desc">Informação de ${idade} dia(s) atrás (aproximada):</div>${Object.entries(t).map(([k, v]) => `<div>~${ruido(v)} ${B.NOME_TROPA[k]}</div>`).join('')}<div class="desc">Fortificação nível ${b.fortNivel}. Renda: ${Object.entries(B.renda(b)).map(([r, v]) => `${v} ${r}`).join(', ')}/dia.</div></div>`));
+  } else box.appendChild(el('div', 'card', '<div class="info"><div class="desc">Sem informação recente. Capturar um espião dele ou chegar perto de um posto mostra algo. Tome os postos dele para cortar a renda: sem ouro e comida, ele não cresce.</div></div>'));
+  box.appendChild(el('h3', 'sec', 'Notícias'));
+  box.appendChild(el('div', 'card', `<div class="info">${b.noticias.length ? b.noticias.slice(0, 12).map((n) => `<div>Dia ${n.dia}: ${n.txt}</div>`).join('') : '<div class="desc">Nada ainda.</div>'}</div>`));
+  box.parentElement.scrollTop = rolagem;
+}function telaExercito() {
   const box = $('exercito-conteudo'); const rolagem = box.parentElement.scrollTop; box.innerHTML = '';
   const cap = S.quartelCap(game);
   box.appendChild(el('div', 'card', `<div class="info"><b>Exército</b>: ${game.soldados.length} de ${cap} vagas no quartel · livres para recrutar: ${E.ocioso(game)} camponeses<div class="desc">Cada soldado come ${S.COME_SOLDADO} de comida por dia. Soldado que morre não volta; os feridos se curam dentro do refúgio.</div></div>`));

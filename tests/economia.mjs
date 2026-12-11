@@ -6,7 +6,7 @@ import * as E from '../src/sim/economia.js';
 let falhas = 0;
 const ok = (c, msg) => { console.log((c ? 'OK   ' : 'FALHA') + ' ' + msg); if (!c) falhas++; };
 const nada = { mx: 0, my: 0 };
-const novo = () => { const g = newGame(1337); g.ents = []; g.proxRaid = 99999; return g; };
+const novo = () => { const g = newGame(1337); g.ents = []; g.semBarao = true; g.proxRaid = 99999; return g; };
 // roda N dias com o rei parado dentro do refúgio (seguro)
 const dias = (g, n) => { const alvo = g.t + n * DIA_SEG; while (g.t < alvo) step(g, nada, 0.5); };
 const rnd = () => 0.5;

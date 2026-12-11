@@ -2,12 +2,12 @@
 import { T, W, H } from '../sim/world.js';
 import { hash2 } from '../sim/rng.js';
 import { noite, TIPOS } from '../sim/game.js';
-import { buildAtlas, buildKing, buildTrees, buildMobs, buildBuildings, buildSoldados, PX, ESCALA } from './art.js';
+import { buildAtlas, buildKing, buildTrees, buildMobs, buildBuildings, buildSoldados, buildPostos, PX, ESCALA } from './art.js';
 import { CATALOGO } from '../sim/refugio.js';
 
 export const TS = PX * ESCALA;     // 32 px na tela
 const COR_MINI = ['#1c3f5c', '#2f7090', '#d6c48c', '#5f8c3b', '#2f6330', '#8f9a54', '#7a7a86', '#4a5a38', '#9c7d52'];
-let atlas = null, rei = null, treeSprites = null, mobs = null, preds = null, soldados = null;
+let atlas = null, rei = null, treeSprites = null, mobs = null, preds = null, soldados = null, postosSpr = null;
 
 export function camera(g, vw, vh) {
   const cx = g.king.x * TS - vw / 2, cy = g.king.y * TS - vh / 2;
@@ -17,7 +17,7 @@ export function camera(g, vw, vh) {
 let passo = 0, ultX = null, ultY = null;
 
 export function drawWorld(ctx, g, vw, vh, tempo) {
-  if (!atlas) { atlas = buildAtlas(); rei = buildKing(); treeSprites = buildTrees(); mobs = buildMobs(); preds = buildBuildings(); soldados = buildSoldados(); }
+  if (!atlas) { atlas = buildAtlas(); rei = buildKing(); treeSprites = buildTrees(); mobs = buildMobs(); preds = buildBuildings(); soldados = buildSoldados(); postosSpr = buildPostos(); }
   ctx.imageSmoothingEnabled = false;
   const cam = camera(g, vw, vh); cam.vw = vw; cam.vh = vh;
   ctx.fillStyle = COR_MINI[0]; ctx.fillRect(0, 0, vw, vh);
@@ -53,6 +53,7 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
   // objetos que se ordenam por profundidade (y): árvores, inimigos e o rei
   const itens = arvores.map((a) => ({ y: a.y, f: () => desenhaArvore(a) }));
   for (const e of g.ents) itens.push({ y: e.y * TS, f: () => drawMob(ctx, e, cam, tempo) });
+  for (const p of g.barao.postos) { const px = p.x * TS - cam.x, py = p.y * TS - cam.y; if (px < -80 || py < -80 || px > vw + 80 || py > vh + 80) continue; itens.push({ y: (p.y + 1.5) * TS, f: () => ctx.drawImage(p.tomado ? postosSpr.meu : postosSpr.inimigo, Math.round(px - 64), Math.round(py - 64 + 30), 128, 120) }); }
   for (const s of g.soldados) itens.push({ y: s.y * TS, f: () => drawSoldado(ctx, s, cam, tempo) });
   for (const b of g.constr) {
     const c = CATALOGO[b.tipo];
@@ -69,6 +70,7 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
     ctx.strokeStyle = '#e8dcc0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ax - Math.cos(ang) * 8, ay - Math.sin(ang) * 8); ctx.lineTo(ax, ay); ctx.stroke();
   }
   drawFx(ctx, g, cam);
+  drawAlertas(ctx, g, cam, vw, vh);
   const n = noite(g);
   if (n > 0) {
     ctx.fillStyle = `rgba(8,12,38,${(n * 0.58).toFixed(3)})`; ctx.fillRect(0, 0, vw, vh);
@@ -158,7 +160,7 @@ function drawMob(ctx, e, cam, tempo) {
   const px = Math.round(e.x * TS - cam.x), py = Math.round(e.y * TS - cam.y);
   if (px < -40 || py < -40 || px > cam.vw + 40 || py > cam.vh + 40) return;
   const s = mobs[e.tipo], tp = TIPOS[e.tipo];
-  const w = s.w * ESCALA, h = s.h * ESCALA;
+  const esc = tp.escala || 1; const w = s.w * ESCALA * esc, h = s.h * ESCALA * esc;
   ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(px, py + 6, w * 0.4, 4, 0, 0, 7); ctx.fill();
   const espelha = Math.cos(e.face) < 0;
   const bob = e.wind > 0 ? 0 : Math.abs(Math.sin(tempo * 9 + e.id)) * -2;
@@ -212,4 +214,16 @@ export function renderMinimap(g) {
   for (let i = 0; i < W * H; i++) { const [r, gg, b] = rgb[g.world.tiles[i]]; img.data[i * 4] = r; img.data[i * 4 + 1] = gg; img.data[i * 4 + 2] = b; img.data[i * 4 + 3] = 255; }
   cx.putImageData(img, 0, 0);
   return c;
+}
+
+function drawAlertas(ctx, g, cam, vw, vh) { // setas vermelhas nas bordas apontando tropas do Barão fora da tela
+  const cx = vw / 2, cy = vh / 2; let n = 0;
+  for (const e of g.ents) {
+    if (!e.partida || e.hp <= 0 || e.fuga || n > 5) continue;
+    const sx = e.x * TS - cam.x, sy = e.y * TS - cam.y;
+    if (sx > 10 && sx < vw - 10 && sy > 10 && sy < vh - 10) continue;
+    const a = Math.atan2(sy - cy, sx - cx); const r = Math.min((vw / 2 - 26) / Math.abs(Math.cos(a) || 1e-6), (vh / 2 - 26) / Math.abs(Math.sin(a) || 1e-6));
+    const px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r;
+    ctx.save(); ctx.translate(px, py); ctx.rotate(a); ctx.fillStyle = 'rgba(220,40,40,.85)'; ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(-8, -9); ctx.lineTo(-8, 9); ctx.closePath(); ctx.fill(); ctx.restore(); n++;
+  }
 }

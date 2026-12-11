@@ -8,7 +8,7 @@ let falhas = 0;
 const ok = (c, msg) => { console.log((c ? 'OK   ' : 'FALHA') + ' ' + msg); if (!c) falhas++; };
 const nada = { mx: 0, my: 0 };
 const rodar = (g, seg) => { for (let i = 0; i < seg * 60; i++) step(g, nada, 1 / 60); };
-const rico = () => { const g = newGame(1337); g.ents = []; g.proxRaid = 99999; g.estoque = { madeira: 100, pedra: 100, comida: 100, ferro: 60, ouro: 100 }; g.pop = 20; return g; };
+const rico = () => { const g = newGame(1337); g.ents = []; g.semBarao = true; g.proxRaid = 99999; g.estoque = { madeira: 100, pedra: 100, comida: 100, ferro: 60, ouro: 100 }; g.pop = 20; return g; };
 const comQuartel = () => { const g = rico(); const f = R.forte(g); R.construir(g, 'quartel', f.x + 6, f.y + 6); g.estoque = { madeira: 100, pedra: 100, comida: 100, ferro: 60, ouro: 100 }; return g; };
 const bandido = (g, x, y) => { const e = { id: g.nextId++, tipo: 'bandido', x, y, hp: 30, kb: 0, kx: 0, ky: 0, wind: 0, cd: 0, flash: 0, face: 0 }; g.ents.push(e); return e; };
 

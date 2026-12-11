@@ -369,6 +369,23 @@ function sprForja() {
   rect(x, 20, H0 + 22, 8, 3, '#40454f'); rect(x, 21, H0 + 25, 6, 4, '#40454f'); rect(x, 20, H0 + 22, 8, 1, '#7c8290');                                       // bigorna
   return c;
 }
+function sprPosto(tomado) {
+  const c = cv(64, 60), x = c.getContext('2d');
+  x.fillStyle = 'rgba(0,0,0,.28)'; x.fillRect(4, 52, 56, 6);
+  // paliçada em volta
+  for (let i = 0; i < 14; i++) { const px = 4 + i * 4; rect(x, px, 26, 3, 24, '#7a5430'); rect(x, px, 26, 1, 24, '#9a6f43'); dot(x, px + 1, 25, '#7a5430'); dot(x, px + 1, 24, '#3b2514'); }
+  rect(x, 3, 36, 58, 1, '#3b2514'); rect(x, 3, 44, 58, 1, '#3b2514');
+  // portão
+  rect(x, 26, 34, 12, 16, '#2b1c10'); rect(x, 27, 35, 10, 15, '#5a3f26'); rect(x, 31, 35, 2, 15, '#3b2514');
+  // torre de vigia central
+  rect(x, 24, 8, 16, 18, '#6a4727'); for (let j = 0; j < 18; j += 3) rect(x, 24, 8 + j, 16, 1, '#4d3320');
+  rect(x, 22, 4, 20, 5, tomado ? '#2a4a9a' : '#8a2a2a'); rect(x, 22, 4, 20, 1, tomado ? '#4a6ac0' : '#b04a4a');
+  rect(x, 31, -6 + 6, 2, 0, '#000');
+  // mastro e bandeira
+  rect(x, 32, 0, 1, 6, '#5a3b22'); rect(x, 33, 0, 9, 5, tomado ? '#2a4a9a' : '#b02a34'); rect(x, 33, 0, 9, 1, tomado ? '#4a6ac0' : '#d04a54'); dot(x, 37, 2, '#e8dcc0');
+  return c;
+}
+export function buildPostos() { return { inimigo: sprPosto(false), meu: sprPosto(true) }; }
 export function buildBuildings() {
   return {
     quartel: { s: sprQuartel(), margem: MARGEM }, forja: { s: sprForja(), margem: MARGEM },
@@ -397,7 +414,8 @@ function silhueta(c) { // versão toda branca (para o flash de dano)
 }
 export function buildMobs() {
   const faz = (g, w, h) => { const c = cv(w, h); grade(c.getContext('2d'), g, 0, 0, PAL_MOB); return { n: c, f: silhueta(c), w, h }; };
-  return { bandido: faz(BANDIDO, 13, 16), lobo: faz(LOBO, 16, 10) };
+  const inim = (tipo) => { const c = sprSoldado(tipo, 'lado', 0); return { n: c, f: silhueta(c), w: 12, h: 17 }; };
+  return { bandido: faz(BANDIDO, 13, 16), lobo: faz(LOBO, 16, 10), saqueador: inim('saqueador'), soldado: inim('soldado'), brutamontes: inim('brutamontes'), espiao: inim('espiao') };
 }
 
 // ---------- soldados (12x17, 3 vistas x 3 quadros por tipo) ----------
@@ -406,6 +424,11 @@ const ROUPA = {
   lanceiro: { corpo: '#5f7aa8', sombra: '#445a82', topo: '#9a9aa4', luz: '#86a0cc' },
   arqueiro: { corpo: '#4f7a3a', sombra: '#385a28', topo: '#3f6a2e', luz: '#6fa050' },
   cavaleiro: { corpo: '#a8aab8', sombra: '#7c7e90', topo: '#c4c6d4', luz: '#d6d8e6' },
+  // tropas do Barão
+  saqueador: { corpo: '#5a4a3a', sombra: '#3e3228', topo: '#2a2a2a', luz: '#7a6650' },
+  soldado: { corpo: '#9a2a2a', sombra: '#6e1d1d', topo: '#4a4a56', luz: '#c04a4a' },
+  brutamontes: { corpo: '#3e3e4a', sombra: '#2a2a34', topo: '#1c1c24', luz: '#5a5a6a' },
+  espiao: { corpo: '#4a4a55', sombra: '#34343d', topo: '#26262e', luz: '#666674' },
 };
 function sprSoldado(tipo, vista, frame) {
   const c = cv(12, 17), x = c.getContext('2d'), P = ROUPA[tipo];
@@ -437,7 +460,7 @@ function sprSoldado(tipo, vista, frame) {
 }
 export function buildSoldados() {
   const out = {};
-  for (const tipo of Object.keys(ROUPA)) {
+  for (const tipo of ['milicia', 'lanceiro', 'arqueiro', 'cavaleiro']) {
     out[tipo] = { baixo: [], cima: [], lado: [], flash: {} };
     for (const v of ['baixo', 'cima', 'lado']) for (let f = 0; f < 3; f++) out[tipo][v].push(sprSoldado(tipo, v, f));
     for (const v of ['baixo', 'cima', 'lado']) out[tipo].flash[v] = out[tipo][v].map((c) => silhueta(c));
