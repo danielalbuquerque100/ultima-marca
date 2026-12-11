@@ -17,7 +17,7 @@ const HK = { msg: (g, t) => msg(g, t), fx: (...a) => fx(...a), xp: (g, x) => gan
 export const DIA_SEG = 240;              // 1 dia de jogo = 240 s reais (a 1x)
 export const DIAS_ESTACAO = 15;
 export const ESTACOES = ['Primavera', 'Verão', 'Outono', 'Inverno'];
-export const SAVE_KEY = 'ultima-marca-save-v3';
+export const SAVE_KEY = 'ultima-marca-save-v4';
 
 // Inimigos. Números "de verdade" serão balanceados na etapa 9.
 export const TIPOS = {
@@ -538,11 +538,13 @@ export function step(g, input, dt) {
 }
 
 export function toSave(g) {
-  return { fim: !!g.fimDeJogo, v: 3, seed: g.seed, t: g.t, king: g.king, ents: g.ents.filter((e) => !e.cap && !e.vila), reinos: Re.serialize(g), vilas: V.serialize(g), nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g), exercito: S.serialize(g), barao: B.serialize(g), magia: M.serialize(g), guerra: Gu.serialize(g), eventos: Ev.serialize(g), mi: Mi.serialize(g) };
+  return { fim: !!g.fimDeJogo, v: 4, seed: g.seed, t: g.t, king: g.king, ents: g.ents.filter((e) => !e.cap && !e.vila), reinos: Re.serialize(g), vilas: V.serialize(g), nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g), exercito: S.serialize(g), barao: B.serialize(g), magia: M.serialize(g), guerra: Gu.serialize(g), eventos: Ev.serialize(g), mi: Mi.serialize(g) };
 }
 export function fromSave(s) {
+  if (!s || s.v < 4) throw new Error('save de versão antiga');   // mundo mudou de tamanho: save velho não serve
   const g = newGame(s.seed);
   g.t = s.t; Object.assign(g.king, s.king); g.fimDeJogo = !!s.fim;
+  if (!walkable(g.world, g.king.x, g.king.y)) { const f = R.forte(g); [g.king.x, g.king.y] = achaChao(g.world, f.x + 1.5, f.y + 4); }
   if (Array.isArray(s.ents)) g.ents = s.ents;
   g.nextId = s.nextId || g.nextId; g.mortes = s.mortes || 0; g.proxRaid = s.proxRaid ?? Infinity; g.raids = s.raids || 0;
   R.restaurar(g, s.refugio);
