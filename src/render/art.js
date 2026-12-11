@@ -348,8 +348,30 @@ function sprMercado() {
   rect(x, 18, H0 + 28, 12, 4, '#c9b17a'); rect(x, 19, H0 + 28, 10, 1, '#e8dcb0');
   return c;
 }
+function sprQuartel() {
+  const c = cv(48, 32 + MARGEM), x = c.getContext('2d'); const H0 = MARGEM;
+  sombra(x, 48, 32 + MARGEM);
+  rect(x, 2, H0 + 16, 44, 14, '#8d8d96'); for (let j = 0; j < 14; j += 4) { rect(x, 2, H0 + 16 + j, 44, 1, '#5e5e68'); for (let i = (j / 4 % 2) * 4; i < 44; i += 8) rect(x, 2 + i, H0 + 16 + j, 1, 4, '#5e5e68'); }
+  rect(x, 2, H0 + 16, 44, 1, '#b8b8c2');
+  for (let j = 0; j < 14; j++) { const inset = Math.floor((13 - j) * 0.55); rect(x, 0 + inset, H0 + 3 + j, 48 - inset * 2, 1, j === 13 ? '#5a2a22' : (j % 3 === 0 ? '#9a3a30' : '#b04a3a')); } // telhado de telhas
+  rect(x, 19, H0 + 19, 10, 11, '#2b1c10'); rect(x, 20, H0 + 20, 8, 10, '#5a3f26'); rect(x, 23, H0 + 20, 2, 10, '#3b2514'); dot(x, 26, H0 + 25, '#e0b84a');
+  for (const px of [6, 38]) { rect(x, px, H0 + 21, 4, 5, '#1c140c'); rect(x, px + 1, H0 + 22, 2, 3, '#7a8aa0'); }
+  rect(x, 40, H0 - 4, 1, 12, '#5a3b22'); rect(x, 41, H0 - 4, 7, 5, '#2a4a9a'); rect(x, 41, H0 - 4, 7, 1, '#4a6ac0'); dot(x, 44, H0 - 2, '#e8dcc0'); dot(x, 45, H0 - 2, '#e8dcc0'); // bandeira azul
+  return c;
+}
+function sprForja() {
+  const c = cv(32, 32 + MARGEM), x = c.getContext('2d'); const H0 = MARGEM;
+  sombra(x, 32, 32 + MARGEM);
+  rect(x, 2, H0 + 14, 28, 15, '#7a7a84'); for (let j = 0; j < 15; j += 4) rect(x, 2, H0 + 14 + j, 28, 1, '#55555f'); rect(x, 2, H0 + 14, 28, 1, '#a4a4ae');
+  for (let j = 0; j < 11; j++) { const inset = Math.floor((10 - j) * 0.6); rect(x, inset, H0 + 4 + j, 32 - inset * 2, 1, j % 3 === 0 ? '#4a4a54' : '#5c5c68'); }
+  rect(x, 22, H0 - 6, 5, 12, '#6e6e78'); rect(x, 22, H0 - 6, 5, 1, '#9a9aa4'); dot(x, 24, H0 - 8, '#999'); dot(x, 25, H0 - 10, '#888'); dot(x, 23, H0 - 12, '#777');   // chaminé fumegando
+  rect(x, 6, H0 + 19, 11, 10, '#1c140c'); rect(x, 7, H0 + 23, 9, 6, '#e0561e'); rect(x, 8, H0 + 25, 7, 4, '#ffb02e'); rect(x, 10, H0 + 27, 3, 2, '#fff1a8'); // fornalha acesa
+  rect(x, 20, H0 + 22, 8, 3, '#40454f'); rect(x, 21, H0 + 25, 6, 4, '#40454f'); rect(x, 20, H0 + 22, 8, 1, '#7c8290');                                       // bigorna
+  return c;
+}
 export function buildBuildings() {
   return {
+    quartel: { s: sprQuartel(), margem: MARGEM }, forja: { s: sprForja(), margem: MARGEM },
     fazenda: { s: sprFazenda(), margem: 6 }, serraria: { s: sprSerraria(), margem: MARGEM }, pedreira: { s: sprPedreira(), margem: MARGEM },
     mina: { s: sprMina(), margem: MARGEM }, mercado: { s: sprMercado(), margem: 8 },
     forte: { s: sprForte(), margem: MARGEM }, casa: { s: sprCasa(), margem: MARGEM }, armazem: { s: sprArmazem(), margem: MARGEM },
@@ -376,6 +398,51 @@ function silhueta(c) { // versão toda branca (para o flash de dano)
 export function buildMobs() {
   const faz = (g, w, h) => { const c = cv(w, h); grade(c.getContext('2d'), g, 0, 0, PAL_MOB); return { n: c, f: silhueta(c), w, h }; };
   return { bandido: faz(BANDIDO, 13, 16), lobo: faz(LOBO, 16, 10) };
+}
+
+// ---------- soldados (12x17, 3 vistas x 3 quadros por tipo) ----------
+const ROUPA = {
+  milicia: { corpo: '#8a6a3a', sombra: '#6b4f2a', topo: '#6a4a28', luz: '#a8844c' },
+  lanceiro: { corpo: '#5f7aa8', sombra: '#445a82', topo: '#9a9aa4', luz: '#86a0cc' },
+  arqueiro: { corpo: '#4f7a3a', sombra: '#385a28', topo: '#3f6a2e', luz: '#6fa050' },
+  cavaleiro: { corpo: '#a8aab8', sombra: '#7c7e90', topo: '#c4c6d4', luz: '#d6d8e6' },
+};
+function sprSoldado(tipo, vista, frame) {
+  const c = cv(12, 17), x = c.getContext('2d'), P = ROUPA[tipo];
+  const frente = vista === 'baixo', costas = vista === 'cima', lado = vista === 'lado';
+  const pele = '#e8b890', cabelo = '#5a3a1e';
+  // pernas
+  const p = frame === 1 ? [0, 1] : frame === 2 ? [1, 0] : [0, 0];
+  rect(x, 3, 13 + p[0], 2, 3 - p[0], '#3d2e20'); rect(x, 7, 13 + p[1], 2, 3 - p[1], '#3d2e20');
+  rect(x, 3, 16 - (p[0] ? 0 : 0), 2, 1, '#241a10'); rect(x, 7, 16, 2, 1, '#241a10');
+  // tronco
+  rect(x, 2, 6, 8, 7, P.corpo); rect(x, 2, 6, 8, 1, P.luz); rect(x, 2, 12, 8, 1, P.sombra); rect(x, 2, 10, 8, 1, '#3d2e20'); // cinto
+  rect(x, 1, 7, 1, 4, P.sombra); rect(x, 10, 7, 1, 4, P.sombra);                                                           // braços
+  dot(x, 1, 11, pele); dot(x, 10, 11, pele);
+  // cabeça
+  rect(x, 3, 1, 6, 5, costas ? P.topo : pele);
+  if (frente) { dot(x, 4, 3, '#222'); dot(x, 7, 3, '#222'); rect(x, 5, 4, 2, 1, '#c98d6a'); }
+  if (lado) { dot(x, 7, 3, '#222'); }
+  // capacete / capuz
+  rect(x, 3, 0, 6, 2, P.topo); rect(x, 2, 1, 1, 3, P.topo); rect(x, 9, 1, 1, 3, P.topo);
+  if (costas) rect(x, 3, 1, 6, 4, P.topo);
+  if (tipo === 'cavaleiro') { rect(x, 5, -1 < 0 ? 0 : 0, 2, 1, '#b02a34'); dot(x, 5, 0, '#e04a4a'); dot(x, 6, 0, '#e04a4a'); rect(x, 5, 1, 2, 1, '#8a1f28'); }
+  if (tipo === 'arqueiro') { rect(x, 2, 2, 1, 4, P.topo); rect(x, 9, 2, 1, 4, P.topo); }
+  // arma
+  if (tipo === 'lanceiro') { rect(x, 11, 0, 1, 16, '#c9a066'); dot(x, 11, 0, '#d8dbe4'); dot(x, 11, 1, '#aeb2c0'); rect(x, 0, 7, 3, 5, '#7a5430'); rect(x, 0, 7, 3, 1, '#a87c4e'); }
+  else if (tipo === 'arqueiro') { for (let j = 3; j < 14; j++) dot(x, 10 + (j < 6 || j > 10 ? 1 : (j % 2 ? 0 : 1)) - (j > 5 && j < 11 ? 0 : 0), j, '#7a5430'); rect(x, 11, 3, 1, 11, '#e8dcc0'); dot(x, 11, 3, '#7a5430'); dot(x, 11, 13, '#7a5430'); }
+  else if (tipo === 'cavaleiro') { rect(x, 0, 6, 3, 7, '#b02a34'); rect(x, 0, 6, 3, 1, '#d8dbe4'); rect(x, 0, 12, 3, 1, '#d8dbe4'); dot(x, 1, 9, '#e8c24a'); rect(x, 11, 3, 1, 10, '#d8dbe4'); dot(x, 11, 13, '#6a4727'); dot(x, 10, 12, '#6a4727'); }
+  else { rect(x, 11, 7, 1, 5, '#9a9aa4'); dot(x, 11, 12, '#6a4727'); dot(x, 10, 12, '#6a4727'); rect(x, 0, 8, 2, 4, '#7a5430'); } // milícia: espada curta e escudo de madeira
+  return c;
+}
+export function buildSoldados() {
+  const out = {};
+  for (const tipo of Object.keys(ROUPA)) {
+    out[tipo] = { baixo: [], cima: [], lado: [], flash: {} };
+    for (const v of ['baixo', 'cima', 'lado']) for (let f = 0; f < 3; f++) out[tipo][v].push(sprSoldado(tipo, v, f));
+    for (const v of ['baixo', 'cima', 'lado']) out[tipo].flash[v] = out[tipo][v].map((c) => silhueta(c));
+  }
+  return out;
 }
 
 export function buildKing() {

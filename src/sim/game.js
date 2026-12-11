@@ -3,6 +3,7 @@ import { generateWorld, REGIOES, walkable, speedAt, tileAt, T } from './world.js
 import { mulberry32 } from './rng.js';
 import * as R from './refugio.js';
 import * as E from './economia.js';
+import * as S from './soldados.js';
 
 export const DIA_SEG = 240;              // 1 dia de jogo = 240 s reais (a 1x)
 export const DIAS_ESTACAO = 15;
@@ -50,7 +51,7 @@ export function newGame(seed = 1337) {
     ents: [], nextId: 1, fx: [], msgs: [], mortes: 0, dormindo: false, fimDeJogo: false, proxRaid: 3, raids: 0,
   };
   R.inicializarRefugio(g);
-  E.iniciarEconomia(g); g.diaEco = 1;
+  E.iniciarEconomia(g); g.diaEco = 1; S.iniciarSoldados(g);
   spawnInicial(g);
   return g;
 }
@@ -156,18 +157,22 @@ function passoInimigo(g, e, dt) {
   const k = g.king, tp = TIPOS[e.tipo], w = g.world;
   e.flash = Math.max(0, e.flash - dt);
   if (e.kb > 0) { e.kb -= dt; mover(w, e, e.kx * dt, e.ky * dt, tp.r, true); return; }
-  const dx = k.x - e.x, dy = k.y - e.y, d = Math.hypot(dx, dy) || 0.001;
+  // alvo: o rei ou um soldado, o que estiver mais perto dentro do alcance de visão
+  let al = k.hp > 0 && Math.hypot(k.x - e.x, k.y - e.y) <= tp.aggro ? { x: k.x, y: k.y, s: null, d: Math.hypot(k.x - e.x, k.y - e.y) } : null;
+  for (const s of g.soldados) { const sd = Math.hypot(s.x - e.x, s.y - e.y); if (s.hp > 0 && sd <= tp.aggro && (!al || sd < al.d - 0.5)) al = { x: s.x, y: s.y, s, d: sd }; }
+  const dx = (al ? al.x : k.x) - e.x, dy = (al ? al.y : k.y) - e.y, d = Math.hypot(dx, dy) || 0.001;
   if (e.cd > 0) e.cd -= dt;
   if (e.wind > 0) {
     e.wind -= dt;
     if (e.wind <= 0) { // golpe
       if (e.alvoB && g.constr.includes(e.alvoB)) R.danificar(g, e.alvoB, tp.dano * 1.2);
-      else if (d <= tp.alcance + 0.45) ferirRei(g, tp.dano, e);
-      e.cd = tp.cd; e.alvoB = null;
+      else if (e.alvoS && e.alvoS.hp > 0) { if (Math.hypot(e.alvoS.x - e.x, e.alvoS.y - e.y) <= tp.alcance + 0.45) S.ferirSoldado(g, e.alvoS, tp.dano, e); }
+      else if (Math.hypot(k.x - e.x, k.y - e.y) <= tp.alcance + 0.45) ferirRei(g, tp.dano, e);
+      e.cd = tp.cd; e.alvoB = null; e.alvoS = null;
     }
     return;
   }
-  const reiPerto = k.hp > 0 && d <= tp.aggro;
+  const reiPerto = !!al;
   if (reiPerto) {
     e.face = Math.atan2(dy, dx);
     if (d > tp.alcance) {
@@ -183,7 +188,7 @@ function passoInimigo(g, e, dt) {
         const b = R.construcaoEm(g, Math.floor(e.x + Math.cos(e.face) * 0.8), Math.floor(e.y + Math.sin(e.face) * 0.8));
         if (b) { e.alvoB = b; e.wind = tp.wind; }
       }
-    } else if (e.cd <= 0) e.wind = tp.wind;
+    } else if (e.cd <= 0) { e.wind = tp.wind; e.alvoS = al.s; }
     return;
   }
   if (e.raid) { // invasores vão atrás das construções
@@ -321,6 +326,7 @@ export function step(g, input, dt) {
   }
 
   for (const e of g.ents) passoInimigo(g, e, dt);
+  S.passoSoldados(g, dt, TIPOS);
   R.passoTorres(g, dt, (e, d) => danoNoInimigo(g, e, d, false));
   g.ents = g.ents.filter((e) => e.hp > 0);
   for (const f of g.fx) f.t += dt;
@@ -329,7 +335,7 @@ export function step(g, input, dt) {
 }
 
 export function toSave(g) {
-  return { v: 3, seed: g.seed, t: g.t, king: g.king, ents: g.ents, nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g) };
+  return { v: 3, seed: g.seed, t: g.t, king: g.king, ents: g.ents, nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g), exercito: S.serialize(g) };
 }
 export function fromSave(s) {
   const g = newGame(s.seed);
@@ -338,5 +344,8 @@ export function fromSave(s) {
   g.nextId = s.nextId || g.nextId; g.mortes = s.mortes || 0; g.proxRaid = s.proxRaid || 3; g.raids = s.raids || 0;
   R.restaurar(g, s.refugio);
   E.restaurar(g, s.economia);
+  S.restaurar(g, s.exercito);
   return g;
 }
+
+S.configurar({ mover, danoInimigo: danoNoInimigo, fx, msg });

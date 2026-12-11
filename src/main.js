@@ -2,6 +2,7 @@ import { newGame, step, toSave, fromSave, dayOf, seasonOf, fmtHora, hourOf, xpPa
 import { regionAt } from './sim/world.js';
 import * as R from './sim/refugio.js';
 import * as E from './sim/economia.js';
+import * as S from './sim/soldados.js';
 import { drawWorld, renderMinimap, TS } from './render/draw.js';
 import { createInput } from './ui/input.js';
 import { carregarComoJogar } from './content.js';
@@ -39,13 +40,14 @@ function toast(msg) { const e = $('toast'); e.textContent = msg; e.classList.add
 
 // ---------- painel (Mapa / Construir / Como jogar / Menu) ----------
 let painelAberto = null, mapaBase = null;
-const abas = ['mapa', 'reino', 'construir', 'como', 'menu'];
+const abas = ['mapa', 'reino', 'exercito', 'construir', 'como', 'menu'];
 function abrir(aba) {
   painelAberto = aba; $('painel').classList.add('on');
   for (const a of abas) { $('aba-' + a).classList.toggle('sel', a === aba); $('tab-' + a).hidden = a !== aba; }
   if (aba === 'mapa') desenharMapa();
   if (aba === 'construir') listaConstrucoes();
   if (aba === 'reino') telaReino();
+  if (aba === 'exercito') telaExercito();
   if (aba === 'menu') $('menu-info').textContent = `Dia ${dayOf(game)} · semente ${game.seed} · mortes ${game.mortes}`;
 }
 function fechar() { painelAberto = null; $('painel').classList.remove('on'); }
@@ -53,6 +55,8 @@ for (const a of abas) $('aba-' + a).addEventListener('click', () => abrir(a));
 $('btn-mapa').addEventListener('click', () => abrir('mapa'));
 $('btn-construir').addEventListener('click', () => abrir('construir'));
 $('btn-reino').addEventListener('click', () => abrir('reino'));
+$('btn-exercito').addEventListener('click', () => abrir('exercito'));
+$('btn-ordem').addEventListener('click', () => { const i = (S.ORDENS.indexOf(game.ordem) + 1) % S.ORDENS.length; S.darOrdem(game, S.ORDENS[i]); toast(`Ordem: ${S.NOME_ORDEM[game.ordem]}. ${S.DESC_ORDEM[game.ordem]}`); });
 $('btn-como').addEventListener('click', () => abrir('como'));
 $('btn-menu').addEventListener('click', () => abrir('menu'));
 $('fechar').addEventListener('click', fechar);
@@ -62,6 +66,8 @@ addEventListener('keydown', (e) => {
   if (k === 'm') painelAberto === 'mapa' ? fechar() : abrir('mapa');
   if (k === 'b') painelAberto === 'construir' ? fechar() : abrir('construir');
   if (k === 'r') painelAberto === 'reino' ? fechar() : abrir('reino');
+  if (k === 'x') painelAberto === 'exercito' ? fechar() : abrir('exercito');
+  if (k === 'o' && game.soldados.length) $('btn-ordem').click();
   if (k === 'enter' && colocando) confirmarColocar();
 });
 
@@ -138,6 +144,34 @@ function telaReino() {
     const card = el('div', 'card', `<div class="info"><b>${NOMES[r]}</b> <span class="mini">(você tem ${game.estoque[r]})</span><div class="desc">comprar ${E.precoCompra(game, r)} · vender ${E.precoVenda(game, r)} ouro cada</div></div>`);
     for (const [txt, fn, q] of [['Vender 10', E.vender, 10], ['Comprar 10', E.comprar, 10]]) { const b = el('button', '', txt); b.addEventListener('click', () => { const e = fn(game, r, q); if (e) toast(e); telaReino(); }); card.appendChild(b); }
     box.appendChild(card);
+  }
+  box.parentElement.scrollTop = rolagem;
+}
+function telaExercito() {
+  const box = $('exercito-conteudo'); const rolagem = box.parentElement.scrollTop; box.innerHTML = '';
+  const cap = S.quartelCap(game);
+  box.appendChild(el('div', 'card', `<div class="info"><b>Exército</b>: ${game.soldados.length} de ${cap} vagas no quartel · livres para recrutar: ${E.ocioso(game)} camponeses<div class="desc">Cada soldado come ${S.COME_SOLDADO} de comida por dia. Soldado que morre não volta; os feridos se curam dentro do refúgio.</div></div>`));
+  box.appendChild(el('h3', 'sec', 'Ordem atual: ' + S.NOME_ORDEM[game.ordem]));
+  const ord = el('div', 'card'); ord.appendChild(el('div', 'info', `<div class="desc">${S.DESC_ORDEM[game.ordem]} (tecla O troca de ordem)</div>`));
+  S.ORDENS.forEach((o) => { const b = el('button', game.ordem === o ? 'sel' : '', S.NOME_ORDEM[o]); b.addEventListener('click', () => { S.darOrdem(game, o); telaExercito(); }); ord.appendChild(b); });
+  ord.style.flexWrap = 'wrap'; box.appendChild(ord);
+  box.appendChild(el('h3', 'sec', 'Recrutar'));
+  for (const [id, t] of Object.entries(S.TIPOS_SOL)) {
+    const motivo = S.motivoNaoRecruta(game, id);
+    const card = el('div', 'card' + (motivo ? ' off' : ''), `<div class="info"><b>${t.nome}</b> <span class="mini">vida ${t.hp} · dano ${t.dano}${t.ranged ? ' · à distância' : ''}</span><div class="desc">${t.desc}</div><div class="custo">${R.custoTexto(t.custo)} + 1 camponês${motivo ? ` <span class="falta">· ${motivo}</span>` : ''}</div></div>`);
+    const b = el('button', '', 'Recrutar'); b.addEventListener('click', () => { const e = S.recrutar(game, id); if (e) toast(e); else toast(t.nome + ' recrutado.'); telaExercito(); });
+    card.appendChild(b); box.appendChild(card);
+  }
+  box.appendChild(el('h3', 'sec', 'Forja: equipamento'));
+  for (const [que, nome] of [['arma', 'Armas'], ['armadura', 'Armaduras']]) {
+    const n = game.equip[que];
+    const card = el('div', 'card', `<div class="info"><b>${nome}: ${S.NOME_EQUIP[que][n]}</b> <span class="mini">nível ${n}/${S.EQUIP_MAX}</span><div class="desc">${que === 'arma' ? '+15% de dano dos soldados e +3 de dano do rei por nível.' : '+12% de vida dos soldados e +8 de vida do rei por nível.'}</div>${n < S.EQUIP_MAX ? `<div class="custo">Próximo: ${S.NOME_EQUIP[que][n + 1]} — ${R.custoTexto(S.custoEquip(que, n))}</div>` : ''}</div>`);
+    if (n < S.EQUIP_MAX) { const b = el('button', '', 'Melhorar'); b.addEventListener('click', () => { const e = S.melhorar(game, que); toast(e || 'Equipamento melhorado.'); telaExercito(); }); card.appendChild(b); }
+    box.appendChild(card);
+  }
+  if (game.soldados.length) {
+    box.appendChild(el('h3', 'sec', 'Seus soldados'));
+    box.appendChild(el('div', 'card', `<div class="info">${game.soldados.map((s) => `${S.TIPOS_SOL[s.tipo].nome} nv${s.nivel} · vida ${Math.ceil(s.hp)}/${s.hpMax}`).join('<br>')}</div>`));
   }
   box.parentElement.scrollTop = rolagem;
 }
@@ -223,6 +257,7 @@ function hud() {
   while (game.msgs.length) toast(game.msgs.shift());
   const noiteAgora = hourOf(game) >= 18 || hourOf(game) < 5;
   $('btn-dormir').hidden = !(emCasa && noiteAgora && !game.dormindo);
+  const bo = $('btn-ordem'); bo.hidden = !game.soldados.length; if (!bo.hidden && bo.textContent !== S.NOME_ORDEM[game.ordem]) bo.textContent = S.NOME_ORDEM[game.ordem];
   $('sono').hidden = !game.dormindo;
   $('fim').hidden = !game.fimDeJogo;
   atualizaColocar();

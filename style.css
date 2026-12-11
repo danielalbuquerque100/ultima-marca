@@ -39,7 +39,8 @@ button:active, button.on { background: #6b5530; }
 .card.off button { opacity: .45; }
 .card button.sel { background: #7a5a22; border-color: #e0b84a; }
 h3.sec { margin: 14px 0 6px; color: #d9b866; font-size: 15px; }
-#tab-reino, #tab-construir, #tab-como { overflow-y: auto; max-height: calc(100vh - 150px); }
+#acoes #btn-ordem { width: 66px; height: 66px; background: rgba(40,70,120,.85); font-size: 11px; line-height: 1.1; }
+#tab-reino, #tab-exercito, #tab-construir, #tab-como { overflow-y: auto; max-height: calc(100vh - 150px); }
 #toast { position: fixed; left: 50%; bottom: 245px; max-width: 92vw; text-align: center; transform: translateX(-50%); background: rgba(0,0,0,.85); padding: 8px 14px; border-radius: 6px; opacity: 0; transition: opacity .25s; pointer-events: none; font-size: 14px; }
 #toast.on { opacity: 1; }
 #painel { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: none; align-items: center; justify-content: center; padding: 10px; touch-action: auto; }

@@ -7,7 +7,7 @@
 2. [x] Rei e combate: golpe em arco, esquiva com invulnerabilidade, fôlego, nível/XP, bandidos e lobos com IA, morte = acorda no dia seguinte ferido (13 testes em tests/combate.mjs).
 3. [x] Refúgio: forte, casa, armazém, paliçada, muralha, portão (só o rei passa), torre que atira, fogueira; estoque com limite, carga que se perde se morrer, coletar madeira/pedra/ferro, reparar, dormir, invasões noturnas de teste (tests/refugio.mjs, 25 verificações)
 4. [x] Economia e povo: população e moradias, trabalhadores por prédio (fazenda, serraria, pedreira, mina), comida e fome, estações (inverno quase sem comida), impostos x moral, economia de guerra (colapsa), mercado com preço variável, relatório diário, aba Reino (tests/economia.mjs, 60 dias sem jogador estáveis)
-5. [ ] Soldados
+5. [x] Soldados: quartel (6 vagas), forja, 4 tipos (milícia, lanceiro, arqueiro, cavaleiro), ordens (seguir, manter, atacar, recuar), contornam prédios, níveis por abates, morte permanente, cura no refúgio, comem 3/dia, equipamento arma/armadura até nível 3, aba Exército (tests/soldados.mjs)
 6. [ ] IA do Barão
 7. [ ] Magia e corrupção
 8. [ ] Trilhas, objetivos, Caminho de poder, Sala de Guerra e invasão
@@ -16,7 +16,7 @@
 ## Conteúdo do ChatGPT
 Prompt em `conteudo/PROMPT-CHATGPT.md` (blocos 0 a 8). O Claude manda os blocos pelo Chrome do Daniel (ChatGPT logado) e grava as respostas em `conteudo/`.
 - Recebido e validado: `personagens.json` (21 personagens).
-- Recebido e validado: `historia.json` (prólogo 5, 24 marcos, epílogo 3). Em andamento: missoes.json. Faltam: eventos, itens, construcoes_unidades_feiticos, como_jogar, barao_ia_falas.
+- Recebido e validado: `historia.json` (prólogo 5, 24 marcos, epílogo 3). `missoes.json` (40 missões). Em andamento: eventos.json. Faltam: itens, construcoes_unidades_feiticos, como_jogar, barao_ia_falas.
 - O jogo funciona sem eles (usa textos provisórios). Os JSON ainda não são lidos pelo jogo (integração na etapa 8).
 - Método: clipboard do Windows (copiar bloco -> colar -> botão Copiar da resposta -> script limpa o markdown e valida o JSON).
 

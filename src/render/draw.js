@@ -2,12 +2,12 @@
 import { T, W, H } from '../sim/world.js';
 import { hash2 } from '../sim/rng.js';
 import { noite, TIPOS } from '../sim/game.js';
-import { buildAtlas, buildKing, buildTrees, buildMobs, buildBuildings, PX, ESCALA } from './art.js';
+import { buildAtlas, buildKing, buildTrees, buildMobs, buildBuildings, buildSoldados, PX, ESCALA } from './art.js';
 import { CATALOGO } from '../sim/refugio.js';
 
 export const TS = PX * ESCALA;     // 32 px na tela
 const COR_MINI = ['#1c3f5c', '#2f7090', '#d6c48c', '#5f8c3b', '#2f6330', '#8f9a54', '#7a7a86', '#4a5a38', '#9c7d52'];
-let atlas = null, rei = null, treeSprites = null, mobs = null, preds = null;
+let atlas = null, rei = null, treeSprites = null, mobs = null, preds = null, soldados = null;
 
 export function camera(g, vw, vh) {
   const cx = g.king.x * TS - vw / 2, cy = g.king.y * TS - vh / 2;
@@ -17,7 +17,7 @@ export function camera(g, vw, vh) {
 let passo = 0, ultX = null, ultY = null;
 
 export function drawWorld(ctx, g, vw, vh, tempo) {
-  if (!atlas) { atlas = buildAtlas(); rei = buildKing(); treeSprites = buildTrees(); mobs = buildMobs(); preds = buildBuildings(); }
+  if (!atlas) { atlas = buildAtlas(); rei = buildKing(); treeSprites = buildTrees(); mobs = buildMobs(); preds = buildBuildings(); soldados = buildSoldados(); }
   ctx.imageSmoothingEnabled = false;
   const cam = camera(g, vw, vh); cam.vw = vw; cam.vh = vh;
   ctx.fillStyle = COR_MINI[0]; ctx.fillRect(0, 0, vw, vh);
@@ -53,6 +53,7 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
   // objetos que se ordenam por profundidade (y): árvores, inimigos e o rei
   const itens = arvores.map((a) => ({ y: a.y, f: () => desenhaArvore(a) }));
   for (const e of g.ents) itens.push({ y: e.y * TS, f: () => drawMob(ctx, e, cam, tempo) });
+  for (const s of g.soldados) itens.push({ y: s.y * TS, f: () => drawSoldado(ctx, s, cam, tempo) });
   for (const b of g.constr) {
     const c = CATALOGO[b.tipo];
     if (b.x * TS + c.w * TS < cam.x - 20 || b.x * TS > cam.x + vw + 20 || b.y * TS + c.h * TS < cam.y - 60 || b.y * TS > cam.y + vh + 20) continue;
@@ -133,6 +134,24 @@ function drawKing(ctx, g, cam) {
   ctx.drawImage(spr, -12, -14 + bob * ESCALA, 12 * ESCALA, 17 * ESCALA);
   ctx.restore();
   if (vista !== 'cima') espada(ctx, g, px, py);
+}
+
+function drawSoldado(ctx, s, cam, tempo) {
+  const px = Math.round(s.x * TS - cam.x), py = Math.round(s.y * TS - cam.y);
+  if (px < -40 || py < -40 || px > cam.vw + 40 || py > cam.vh + 40) return;
+  const c = Math.cos(s.face), sn = Math.sin(s.face);
+  const vista = sn > 0.72 ? 'baixo' : sn < -0.72 ? 'cima' : 'lado';
+  const espelha = vista === 'lado' && c < 0;
+  const fr = s.anda > 0 ? ((Math.floor(tempo * 7 + s.id) % 4) === 1 ? 1 : (Math.floor(tempo * 7 + s.id) % 4) === 3 ? 2 : 0) : 0;
+  const set = soldados[s.tipo]; const spr = (s.flash > 0 ? set.flash[vista] : set[vista])[fr];
+  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(px, py + 12, 9, 3.5, 0, 0, 7); ctx.fill();
+  ctx.save(); ctx.translate(px, py - 6 + (s.wind > 0 ? -2 : 0));
+  if (espelha) ctx.scale(-1, 1);
+  ctx.drawImage(spr, -12, -14 + (fr === 0 ? 0 : -2), 12 * ESCALA, 17 * ESCALA);
+  ctx.restore();
+  // pontinhos de nível e barra de vida quando ferido
+  for (let i = 0; i < s.nivel - 1; i++) { ctx.fillStyle = '#ffd24a'; ctx.fillRect(px - 8 + i * 4, py - 26, 3, 3); }
+  if (s.hp < s.hpMax) { ctx.fillStyle = '#000'; ctx.fillRect(px - 12, py - 22, 24, 4); ctx.fillStyle = '#4ac36a'; ctx.fillRect(px - 11, py - 21, 22 * Math.max(0, s.hp / s.hpMax), 2); }
 }
 
 function drawMob(ctx, e, cam, tempo) {
