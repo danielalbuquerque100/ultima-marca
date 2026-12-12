@@ -371,12 +371,17 @@ function telaAjudantes() {
   const es = game.escudeiro;
   if (!es) box.appendChild(el('div', 'card', '<div class="info"><div class="desc">Você ainda não tem um escudeiro.</div></div>'));
   else {
-    box.appendChild(el('div', 'card', `<div class="info"><b>${es.nome}</b> · ordem atual: <b>${Es.ORDENS[es.ordem].nome}</b><div class="desc">Seu ajudante de confiança. Dê uma ordem e ele cumpre sozinho. Ele também luta contra quem chegar perto.</div></div>`));
+    box.appendChild(el('div', 'card', `<div class="info"><b>${es.nome}</b> (nível ${es.nivel}, vida ${Math.round(es.hp)}/${es.hpMax}${es.caido > 0 ? ', caído' : ''}) · ordem atual: <b>${Es.ORDENS[es.ordem].nome}</b><div class="desc">Seu ajudante de confiança. Dê uma ordem e ele cumpre sozinho. Ele também luta contra quem chegar perto.</div></div>`));
     for (const [id, O] of Object.entries(Es.ORDENS)) {
       const card = el('div', 'card' + (es.ordem === id ? ' sel' : ''), `<div class="info"><b>${O.icone} ${O.nome}</b><div class="desc">${O.desc}</div></div>`);
       const b = el('button', es.ordem === id ? 'sel' : '', es.ordem === id ? 'Em andamento' : 'Mandar'); b.addEventListener('click', () => { Es.dar(game, id); toast(`${es.nome}: ${O.nome}.`); telaAjudantes(); }); card.appendChild(b); box.appendChild(card);
     }
   }
+  box.appendChild(el('h3', 'sec', 'Camponeses que seguem você'));
+  const ns = An.seguidores(game).length;
+  const cs = el('div', 'card', `<div class="info"><b>🧑‍🌾 Seguindo (${ns}/${An.SEG_MAX})</b><div class="desc">Chegue perto de um camponês e chame. Ele anda com você e ajuda a carregar (+${An.SEG_CARGA} cada). Dá para conversar com eles pelo botão 💬.</div></div>`);
+  const bs = el('button', '', 'Chamar camponês'); bs.addEventListener('click', () => { const e = An.chamarSeguidor(game, msgJogo); if (e) toast(e); telaAjudantes(); }); cs.appendChild(bs);
+  const bd = el('button', '', 'Dispensar todos'); bd.addEventListener('click', () => { An.dispensar(game); telaAjudantes(); }); cs.appendChild(bd); box.appendChild(cs);
   box.appendChild(el('h3', 'sec', 'Bois de carga'));
   const n = (game.animais || []).length;
   const card = el('div', 'card', `<div class="info"><b>🐂 Bois (${n}/${An.BOI_MAX})</b><div class="desc">Cada boi por perto aumenta sua mochila em +${An.BOI_CARGA}. Compre no refúgio ou numa vila aliada. Mochila agora: ${R.cargaMax(game)}.</div><div class="custo">${An.BOI_CUSTO} de ouro</div></div>`);
@@ -652,7 +657,7 @@ function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   tempo += dt;
   if (!painelAberto && !document.hidden && !game.fimDeJogo && !(evMostrado || game.carta || (game.eventos && game.eventos.pendente))) {
-    acc += dt * (game.dormindo ? 20 : 1);
+    if (game.parada > 0) { game.parada -= dt; } else acc += dt * (game.dormindo ? 20 : 1);
     const inp = input.ler();
     let primeiro = true, n = 0;
     while (acc >= DT && n < 160) { step(game, primeiro ? inp : { mx: inp.mx, my: inp.my, coletar: inp.coletar }, DT); primeiro = false; acc -= DT; n++; }

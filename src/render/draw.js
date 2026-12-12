@@ -63,6 +63,7 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
   for (const p of g.barao.postos) { const px = p.x * TS - cam.x, py = p.y * TS - cam.y; if (px < -80 || py < -80 || px > vw + 80 || py > vh + 80) continue; itens.push({ y: (p.y + 1.5) * TS, f: () => ctx.drawImage(p.tomado ? postosSpr.meu : postosSpr.inimigo, Math.round(px - 64), Math.round(py - 64 + 30), 128, 120) }); }
   itens.push({ y: g.porto.y * TS, f: () => drawFarol(ctx, g.porto, cam, tempo) });
   for (const r of g.reinos || []) { const px = r.x * TS - cam.x, py = r.y * TS - cam.y; if (px < -160 || py < -160 || px > vw + 160 || py > vh + 160) continue; itens.push({ y: (r.y + 2) * TS, f: () => drawCapital(ctx, r, cam, tempo) }); }
+  for (const e of g.ents) if (e.tele) itens.push({ y: -1e9, f: () => drawTele(ctx, e, cam) });
   for (const b of g.baus || []) {
     if (b.aberto) continue; const px = b.x * TS - cam.x, py = b.y * TS - cam.y; if (px < -40 || py < -40 || px > vw + 40 || py > vh + 40) continue;
     itens.push({ y: b.y * TS, f: () => drawBau(ctx, b, cam, tempo) });
@@ -75,7 +76,7 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
   }
   for (const r of g.magia.ruinas) itens.push({ y: r.y * TS + 8, f: () => drawRuina(ctx, r, cam, tempo) });
   for (const s of g.soldados) itens.push({ y: s.y * TS, f: () => drawSoldado(ctx, s, cam, tempo) });
-  if (g.escudeiro) itens.push({ y: g.escudeiro.y * TS, f: () => { drawSoldado(ctx, g.escudeiro, cam, tempo); drawEtiqueta(ctx, g.escudeiro, cam); } });
+  if (g.escudeiro && !(g.escudeiro.caido > 0)) itens.push({ y: g.escudeiro.y * TS, f: () => { drawSoldado(ctx, g.escudeiro, cam, tempo); drawEtiqueta(ctx, g.escudeiro, cam); } });
   for (const a of g.animais || []) itens.push({ y: a.y * TS, f: () => drawBoi(ctx, a, cam, tempo) });
   for (const s of g.aldeoes || []) itens.push({ y: s.y * TS, f: () => drawSoldado(ctx, s, cam, tempo) });
   for (const b of g.constr) {
@@ -221,6 +222,18 @@ function drawChuva(ctx, g, vw, vh, tempo) {
   for (let i = 0; i < 110; i++) { const x = ((i * 97.3 + tempo * 140) % (vw + 40)) - 20, y = ((i * 61.7 + tempo * 520) % (vh + 40)) - 20; ctx.moveTo(x, y); ctx.lineTo(x - 3, y + 11); }
   ctx.stroke();
 }
+function drawTele(ctx, e, cam) {
+  const t = e.tele, px = t.x * TS - cam.x, py = t.y * TS - cam.y, p = 1 - t.t / t.total, r = t.r * TS;
+  ctx.save(); ctx.fillStyle = `rgba(255,40,30,${0.10 + 0.18 * p})`; ctx.strokeStyle = 'rgba(255,90,60,.9)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(px, py + 4, r, r * 0.7, 0, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,60,40,.38)'; ctx.beginPath(); ctx.ellipse(px, py + 4, r * p, r * 0.7 * p, 0, 0, 7); ctx.fill(); ctx.restore();
+}
+function drawArco(ctx, k, px, py) {
+  const q = 1 - k.atkT / 0.32; if (q < 0.1 || q > 0.95) return;
+  ctx.save(); ctx.lineCap = 'round';
+  for (let i = 0; i < 3; i++) { ctx.strokeStyle = `rgba(255,255,255,${0.75 - i * 0.22})`; ctx.lineWidth = 5 - i * 1.6; ctx.beginPath(); ctx.arc(px, py - 4, 24 + i * 3, k.face - 1.2 + q * 1.6, k.face - 0.2 + q * 1.6 + 0.4); ctx.stroke(); }
+  ctx.restore();
+}
 function drawKing(ctx, g, cam) {
   const k = g.king;
   const px = Math.round(k.x * TS - cam.x), py = Math.round(k.y * TS - cam.y);
@@ -246,6 +259,7 @@ function drawKing(ctx, g, cam) {
   }
   // espada atrás do rei quando olha para cima
   if (vista === 'cima') espada(ctx, g, px, py);
+  if (k.dodgeT > 0) { for (let i = 3; i >= 1; i--) { ctx.save(); ctx.globalAlpha = 0.2; ctx.translate(px - c * i * 11, py - s * i * 11 - (montado ? 13 : 6)); if (espelha) ctx.scale(-1, 1); ctx.drawImage(spr, -12, -14, 12 * ESCALA, 17 * ESCALA); ctx.restore(); } }
   ctx.save(); ctx.translate(px, py - (montado ? 13 : 6));
   if (k.dodgeT > 0) ctx.globalAlpha = 0.65;
   const bob = fr === 0 ? 0 : -1;
@@ -253,6 +267,7 @@ function drawKing(ctx, g, cam) {
   ctx.drawImage(spr, -12, -14 + bob * ESCALA, 12 * ESCALA, 17 * ESCALA);
   ctx.restore();
   if (vista !== 'cima') espada(ctx, g, px, py);
+  if (k.atkT > 0) drawArco(ctx, k, px, py);
 }
 
 const ICONE_ORDEM = { seguir: '', madeira: '🪓', pedra: '⛏️', palicada: '🧱', consertar: '🔧', guardar: '🛡️' };

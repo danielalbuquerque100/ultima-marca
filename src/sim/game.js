@@ -18,6 +18,7 @@ import * as Cq from './conquistas.js';
 import * as An from './animais.js';
 import * as Es from './escudeiro.js';
 import * as Fe from './ferramentas.js';
+import * as Ch from './chefes.js';
 const HK = { msg: (g, t) => msg(g, t), fx: (...a) => fx(...a), xp: (g, x) => ganhaXp(g, x) };
 
 export const DIA_SEG = 240;              // 1 dia de jogo = 240 s reais (a 1x)
@@ -65,8 +66,8 @@ function achaChao(world, x, y) {
 
 export const escalaDia = (g) => 1 + Math.min(1.6, (dayOf(g) - 1) * 0.018);   // inimigos ficam mais fortes com o tempo
 function novoInimigo(g, tipo, x, y, extra = {}) {
-  const mult = extra.escala || 1; delete extra.escala;
-  const e = { id: g.nextId++, tipo, x, y, hp: Math.round(TIPOS[tipo].hp * mult), hpMax: Math.round(TIPOS[tipo].hp * mult), dm: mult, kb: 0, kx: 0, ky: 0, wind: 0, cd: 0, flash: 0, face: 0, ...extra };
+  const mult = extra.escala || 1; delete extra.escala; const bossK = Ch.ehChefe(TIPOS[tipo]) ? 1.6 : 1;
+  const e = { id: g.nextId++, tipo, x, y, hp: Math.round(TIPOS[tipo].hp * mult * bossK), hpMax: Math.round(TIPOS[tipo].hp * mult * bossK), dm: mult * (bossK > 1 ? 1.15 : 1), kb: 0, kx: 0, ky: 0, wind: 0, cd: 0, flash: 0, face: 0, ...extra };
   g.ents.push(e); return e;
 }
 
@@ -144,7 +145,7 @@ function mover(world, o, dx, dy, raio, inimigo = false) {
 
 const ganhaOuro = (g, n) => { g.estoque.ouro = Math.min(R.capacidade(g), g.estoque.ouro + n); };
 const dirNome4 = (a, b) => { const dx = b[0] - a.x, dy = b[1] - a.y; return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'leste' : 'oeste') : (dy > 0 ? 'sul' : 'norte'); };
-const HKV = { dano: (...a) => danoNoInimigo(...a), som: (g, n) => som(g, n), refugio: (g, x, y) => R.dentroDoRefugio(g, x, y), dir: dirNome4, spawn: (...a) => novoInimigo(...a), msg: (...a) => msg(...a), escala: (g) => escalaDia(g), ganhaOuro, ganhaXp: (...a) => ganhaXp(...a), fx: (...a) => fx(...a), cap: (g) => R.capacidade(g), contaBaus: () => {} };
+const HKV = { ferir: (...a) => ferirRei(...a), dano: (...a) => danoNoInimigo(...a), som: (g, n) => som(g, n), refugio: (g, x, y) => R.dentroDoRefugio(g, x, y), dir: dirNome4, spawn: (...a) => novoInimigo(...a), msg: (...a) => msg(...a), escala: (g) => escalaDia(g), ganhaOuro, ganhaXp: (...a) => ganhaXp(...a), fx: (...a) => fx(...a), cap: (g) => R.capacidade(g), contaBaus: () => {} };
 export const som = (g, n) => { if (g.som.length < 14) g.som.push(n); };
 const fx = (g, x, y, txt, cor) => {
   g.fx.push({ x, y, txt, cor, t: 0 }); if (g.fx.length > 40) g.fx.shift();
@@ -192,13 +193,14 @@ export function morrer(g) {
   g.morreu = true;
 }
 
-function danoNoInimigo(g, e, dano, porRei) {
+function danoNoInimigo(g, e, dano, porRei, crit) {
   const tp = TIPOS[e.tipo];
   if (e.hp <= 0) return;
   e.hp -= dano; e.flash = 0.12; if (porRei) e.furia = 14;       // quem apanha persegue sem limite
-  fx(g, e.x, e.y - 0.8, String(dano), '#ffffff');
+  fx(g, e.x, e.y - 0.8, crit ? dano + '!' : String(dano), crit ? '#ffcc33' : '#ffffff');
+  if (porRei) { g.parada = Math.max(g.parada || 0, crit ? 0.08 : 0.04); g.tremor = Math.max(g.tremor || 0, crit ? 0.35 : 0.12); }
   if (e.hp <= 0) {
-    som(g, 'morte'); Gu.aoMorrer(g, e, { msg }); if (tp.chefe) B.carta(g, 'derrota_barao', dayOf(g), true);
+    som(g, 'morte'); if (porRei) { g.tremor = Math.max(g.tremor || 0, Ch.ehChefe(tp) ? 0.9 : 0.3); g.parada = Math.max(g.parada || 0, Ch.ehChefe(tp) ? 0.2 : 0.07); } Gu.aoMorrer(g, e, { msg }); if (tp.chefe) B.carta(g, 'derrota_barao', dayOf(g), true);
     Mi.aoAbate(g, e, porRei, HK); if (tp.chefeIlha) Mi.aoChefe(g, tp.chefeIlha, HK); if (tp.senhor) Re.aoMorrerSenhor(g, e, { msg, premio: premioReino });
     if (porRei) { fx(g, e.x, e.y - 1.1, `+${tp.xp} xp`, '#ffe27a'); ganhaXp(g, tp.xp); Vi.abate(g, HKV); }
     // butim (vai direto para o estoque quando o inimigo é do Barão; o rei só carrega o que cabe)
@@ -220,7 +222,7 @@ function golpeDoRei(g) {
     let da = Math.abs(a - k.face); if (da > Math.PI) da = 2 * Math.PI - da;
     if (da > 1.15) continue;                     // fora do arco (~66° para cada lado)
     e.kb = 0.14; e.kx = Math.cos(a) * 7; e.ky = Math.sin(a) * 7; e.wind = 0;
-    danoNoInimigo(g, e, Math.round((k.dano + Mi.bonusDano(g)) * M.fatorDanoCausado(g)), true);
+    const crit = !g.semCrit && g.rnd() < 0.16; danoNoInimigo(g, e, Math.round((k.dano + Mi.bonusDano(g)) * M.fatorDanoCausado(g) * (crit ? 1.8 : 1)), true, crit);
   }
   Vi.golpeViajantes(g, Math.round((k.dano + Mi.bonusDano(g)) * M.fatorDanoCausado(g)), HKV);
   g.ents = g.ents.filter((e) => e.hp > 0);
@@ -282,6 +284,7 @@ function passoInimigo(g, e, dt) {
     return;
   }
   // alvo: o rei ou um soldado, o que estiver mais perto dentro do alcance de visão
+  if (Ch.passo(g, e, dt, tp, HKV)) return;
   if (e.furia > 0) e.furia -= dt;
   if ((tp.chefeIlha || tp.senhor) && e.cd <= 0 && !e.wind) { const dd = Math.hypot(k.x - e.x, k.y - e.y); if (e.dashT > 0) { e.dashT -= dt; const a = Math.atan2(k.y - e.y, k.x - e.x); mover(w, e, Math.cos(a) * tp.vel * 3.2 * dt, Math.sin(a) * tp.vel * 3.2 * dt, tp.r, true); e.face = a; return; } if (dd > tp.alcance + 1.2 && dd < 9 && k.hp > 0 && (e.dashCd = (e.dashCd || 0) - dt) <= 0) { e.dashT = 0.45; e.dashCd = 4 + g.rnd() * 2; return; } }
   const aggro = e.furia > 0 ? tp.aggro * 2.5 : tp.aggro;
@@ -494,14 +497,14 @@ export function step(g, input, dt) {
     k.vx = Math.cos(k.face) * 15; k.vy = Math.sin(k.face) * 15;
   }
   if (input.atacar && k.atkT <= 0 && k.dodgeT <= 0 && k.stam >= 10) {
-    som(g, 'golpe'); k.atkT = 0.32; k.atkHit = false; k.stam -= 10; k.regenT = 0.7; k.coleta = 0;
+    som(g, 'golpe'); k.atkT = (g.combo && g.combo.n >= 5) ? 0.25 : 0.32; k.atkHit = false; k.stam -= 10; k.regenT = 0.7; k.coleta = 0;
     let alvo = null, md = 2.6;
     for (const e of g.ents) { const d = Math.hypot(e.x - k.x, e.y - k.y); if (d < md) { md = d; alvo = e; } }
     if (alvo) k.face = Math.atan2(alvo.y - k.y, alvo.x - k.x);
   }
   if (input.montar) { const er = Vi.alternaCavalo(g, msg); if (er) msg(g, er); }
   if (input.feitico) { const er = M.lancar(g, input.feitico, { fx, msg }); if (er) msg(g, er); }
-  if (k.atkT > 0 && !k.atkHit && k.atkT <= 0.16) { k.atkHit = true; golpeDoRei(g); }
+  if (k.atkT > 0 && !k.atkHit && k.atkT <= (g.combo && g.combo.n >= 5 ? 0.12 : 0.16)) { k.atkHit = true; golpeDoRei(g); }
 
   const coletando = input.coletar && k.atkT <= 0 && k.dodgeT <= 0 && k.hp > 0 && !g.dormindo;
   if (coletando) { if (M.colher(g, dt, { fx, msg })) k.coletando = true; else coletar(g, dt); } else { k.coletando = false; k.coleta = 0; }

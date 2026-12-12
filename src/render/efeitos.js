@@ -20,6 +20,7 @@ export function atualiza(g, tempo, cam, vw, vh, TS) {
   const dt = Math.max(0, Math.min(0.1, tempo - ultT)); ultT = tempo; if (!dt) return;
   const k = g.king, kx = k.x * TS, ky = k.y * TS;
   tremor = Math.max(0, tremor - dt * 1.8);
+  if (g.tremor) { tremer(g.tremor); g.tremor = 0; }
   // rei ferido: sangue-faísca vermelha + tremida
   if (ultHpRei !== null && k.hp < ultHpRei - 0.5 && k.hp > 0) { jorra(kx, ky - 10, 10, '#d8352c', 150, 0.45, 3, 380); tremer(Math.min(1, 0.35 + (ultHpRei - k.hp) / 40)); }
   ultHpRei = k.hp;

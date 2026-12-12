@@ -1,4 +1,4 @@
-﻿// Escudeiro: um ajudante de verdade. Dê uma ordem e ele cumpre sozinho: cortar madeira, quebrar pedra,
+// Escudeiro: um ajudante de verdade. Dê uma ordem e ele cumpre sozinho: cortar madeira, quebrar pedra,
 // levantar uma paliçada em volta do forte, consertar o que foi quebrado, guardar um ponto ou seguir você.
 // Ele também luta contra quem chegar perto.
 import { walkable, tileAt, T } from './world.js';
@@ -41,13 +41,17 @@ function proximaPalicada(g, e) {
 
 export function passoEscudeiro(g, dt, hooks) {
   const e = g.escudeiro; if (!e) return; const k = g.king; e.trabalhando = false; if (e.flash > 0) e.flash -= dt; e.cd -= dt; e.t += dt;
+  if (e.caido > 0) { e.caido -= dt; e.anda = 0; if (e.caido <= 0) { e.hp = e.hpMax; e.x = k.x - 1.5; e.y = k.y + 1; hooks.msg(g, `${e.nome} se recuperou e voltou ao trabalho.`); } return; }
+  if (e.hp < e.hpMax) e.hp = Math.min(e.hpMax, e.hp + 0.6 * dt);
+  for (const en of g.ents) { if (en.hp <= 0 || Math.hypot(en.x - e.x, en.y - e.y) > 1.5) continue; en.sofreE = (en.sofreE || 0) - dt; if (en.sofreE <= 0) { en.sofreE = 1.1; e.hp -= 5 * (en.dm || 1); e.flash = 0.1; } }
+  if (e.hp <= 0) { e.caido = 45; e.hp = 0; hooks.msg(g, `${e.nome} caiu em combate! Volta em 45 segundos.`); hooks.fx(g, e.x, e.y - 1.2, 'caiu', '#ff5a4a'); return; }
   if (Math.hypot(e.x - k.x, e.y - k.y) > 60 && e.ordem === 'seguir') { e.x = k.x - 1.5; e.y = k.y + 1; }
   // luta: ataca o inimigo mais perto (defende o rei e o reino)
   let alvo = null, md = e.ordem === 'guardar' ? 6 : 5;
   for (const en of g.ents) { if (en.hp <= 0) continue; const d = Math.hypot(en.x - e.x, en.y - e.y); if (d < md) { md = d; alvo = en; } }
   if (alvo) {
     if (md > 1.2) anda(g, e, alvo.x, alvo.y, 4.2, dt);
-    else if (e.cd <= 0) { e.cd = 0.9; e.face = Math.atan2(alvo.y - e.y, alvo.x - e.x); hooks.dano(g, alvo, 10 + k.nivel, false); e.flash = 0.1; }
+    else if (e.cd <= 0) { e.cd = 0.9; e.face = Math.atan2(alvo.y - e.y, alvo.x - e.x); hooks.dano(g, alvo, 8 + 2 * e.nivel + Math.floor(k.nivel / 2), false); e.flash = 0.1; if (alvo.hp <= 0) { e.xp = (e.xp || 0) + 6; if (e.xp >= 25 * e.nivel) { e.xp = 0; e.nivel++; e.hpMax += 20; e.hp = e.hpMax; hooks.msg(g, e.nome + ' subiu para o nível ' + e.nivel + '!'); hooks.fx(g, e.x, e.y - 1.4, 'NÍVEL ' + e.nivel, '#ffd24a'); } } }
     return;
   }
   if (e.ordem === 'seguir') { const alvoX = k.x - Math.cos(k.face) * 1.8, alvoY = k.y - Math.sin(k.face) * 1.8 + 0.8; if (Math.hypot(alvoX - e.x, alvoY - e.y) > 0.8) anda(g, e, alvoX, alvoY, 4.4, dt); return; }
@@ -87,5 +91,5 @@ export function passoEscudeiro(g, dt, hooks) {
     }
   }
 }
-export const serialize = (g) => (g.escudeiro ? { x: g.escudeiro.x, y: g.escudeiro.y, ordem: g.escudeiro.ordem, nome: g.escudeiro.nome } : null);
-export function restaurar(g, s, fx, fy) { const e = iniciarEscudeiro(g, s ? s.x : fx, s ? s.y : fy); if (s) { e.ordem = s.ordem; e.nome = s.nome || e.nome; } }
+export const serialize = (g) => (g.escudeiro ? { x: g.escudeiro.x, y: g.escudeiro.y, ordem: g.escudeiro.ordem, nome: g.escudeiro.nome, nivel: g.escudeiro.nivel, hpMax: g.escudeiro.hpMax, xp: g.escudeiro.xp || 0 } : null);
+export function restaurar(g, s, fx, fy) { const e = iniciarEscudeiro(g, s ? s.x : fx, s ? s.y : fy); if (s) { e.ordem = s.ordem; e.nome = s.nome || e.nome; e.nivel = s.nivel || 1; e.hpMax = s.hpMax || 100; e.hp = e.hpMax; e.xp = s.xp || 0; } }

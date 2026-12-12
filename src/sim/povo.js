@@ -61,6 +61,12 @@ export function passoPovo(g, dt, noite) {
   for (const a of g.aldeoes) {
     a.flash = Math.max(0, a.flash - dt);
     if (a.kb > 0) { a.kb -= dt; mover(w, a, a.kx * dt, a.ky * dt, 0.28); continue; }
+    if (a.segue) {   // camponês acompanhando o rei: anda atrás dele e ajuda a carregar
+      const k = g.king, ang = k.face + Math.PI, off = 2.2 + (a.id % 3) * 0.6, tx = k.x + Math.cos(ang) * off + (a.id % 2 ? 0.9 : -0.9), ty = k.y + Math.sin(ang) * off, dd = Math.hypot(tx - a.x, ty - a.y);
+      a.trabalhando = false;
+      if (dd > 40) { a.x = k.x; a.y = k.y + 1; } else if (dd > 0.7) { const base = Math.atan2(ty - a.y, tx - a.x), vl = Math.min(4.6, 1.6 + dd); let andou = 0; for (const off2 of [0, 0.8, -0.8, 1.5, -1.5]) { andou = mover(w, a, Math.cos(base + off2) * vl * dt, Math.sin(base + off2) * vl * dt, 0.28); if (andou > vl * dt * 0.35) break; } a.face = base; a.anda = andou > 0 ? (a.anda || 0) + dt : 0; } else a.anda = 0;
+      continue;
+    }
     let perigo = false;
     for (const e of g.ents) { if (e.hp > 0 && Math.abs(e.x - a.x) < 7 && Math.abs(e.y - a.y) < 7 && Math.hypot(e.x - a.x, e.y - a.y) < 7) { perigo = true; break; } }
     let dx, dy, vel = 1.9, parar = 0.2, trabalhando = false;
