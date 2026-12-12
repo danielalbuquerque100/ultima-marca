@@ -6,7 +6,7 @@ Regra: a v2.0 já está no ar. A v3 nasce neste ramo e só sobe com o "pode publ
 - Missões das vilas: cada vila aliada oferece 1 a 2 pedidos ("mate 5 lobos perto daqui", "traga 20 madeira", "escolte o mercador"). Prêmio em ouro, fama e item. Aparecem no painel "Próximo objetivo" e no mapa.
 - Missões diárias do reino: 3 metas curtas por dia com bônus.
 
-## Pacote 2: base que precisa de defesa
+## Pacote 2: base que precisa de defesa (PARTE FEITA: a cada 5 ataques vem um Grande Cerco com Capitão; falta moral do povo e reparo automático)
 - Ataques maiores e com plano (torre de cerco, escada, grupo de arqueiros). Muralha, torres e portão passam a fazer diferença.
 - Reparos automáticos pelo escudeiro durante o ataque; moral do povo cai se a base é saqueada.
 
@@ -27,4 +27,5 @@ Regra: a v2.0 já está no ar. A v3 nasce neste ramo e só sobe com o "pode publ
 ## Dúvidas que só o Daniel responde
 - Dificuldade geral: depois de jogar a v2.0, está fácil, certo ou difícil?
 - O som e a música estão bons?
+
 

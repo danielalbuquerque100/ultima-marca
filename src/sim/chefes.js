@@ -1,5 +1,5 @@
-﻿// Chefes de verdade: golpe no chão avisado (dá para esquivar), fúria abaixo de metade da vida e reforços.
-export const ehChefe = (tp) => !!(tp.chefe || tp.chefeIlha || tp.senhor);
+// Chefes de verdade: golpe no chão avisado (dá para esquivar), fúria abaixo de metade da vida e reforços.
+export const ehChefe = (tp) => !!(tp.chefe || tp.chefeIlha || tp.senhor || tp.capitao);
 export function passo(g, e, dt, tp, h) {
   if (!ehChefe(tp) || e.hp <= 0) return false;
   const k = g.king, fr = e.hp / e.hpMax;

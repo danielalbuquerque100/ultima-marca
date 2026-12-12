@@ -47,6 +47,7 @@ export const TIPOS = {
   nomade: { nome: 'Nômade do Deserto', hp: 34, dano: 9, vel: 4.0, alcance: 1.05, aggro: 9, wind: 0.35, cd: 0.9, xp: 12, r: 0.32, ouro: 6 },
   cacador: { nome: 'Caçador do Gelo', hp: 58, dano: 13, vel: 3.1, alcance: 1.15, aggro: 9, wind: 0.5, cd: 1.1, xp: 17, r: 0.34, ouro: 7 },
   minerador: { nome: 'Minerador Rebelde', hp: 64, dano: 12, vel: 2.6, alcance: 1.15, aggro: 7, wind: 0.6, cd: 1.2, xp: 16, r: 0.35, ouro: 8 },
+  capitao: { nome: 'Capitão do Cerco', hp: 300, dano: 22, vel: 2.8, alcance: 1.4, aggro: 16, wind: 0.6, cd: 1.2, xp: 120, r: 0.42, ouro: 70, escala: 1.5, capitao: true },
   karzano: { nome: 'Guerreiro de Karzan', hp: 40, dano: 10, vel: 3.7, alcance: 1.05, aggro: 8, wind: 0.4, cd: 1.0, xp: 13, r: 0.32, ouro: 6 },
   nordico: { nome: 'Guerreiro do Gelo', hp: 78, dano: 14, vel: 2.5, alcance: 1.2, aggro: 8, wind: 0.6, cd: 1.3, xp: 20, r: 0.36, ouro: 8 },
   morvano: { nome: 'Soldado de Morvane', hp: 52, dano: 12, vel: 3.0, alcance: 1.1, aggro: 8, wind: 0.5, cd: 1.1, xp: 16, r: 0.34, ouro: 7 },
@@ -389,7 +390,7 @@ function tomouPosto(g, p) {
 }
 
 // Invasão simples (usada nos testes de estresse).
-export function invasao(g, n, tipos = ['bandido']) {
+export function invasao(g, n, tipos = ['bandido'], grande = false) {
   const f = R.forte(g); if (!f) return;
   const ang = g.rnd() * 6.283;                              // vêm de qualquer direção (todo mundo quer você)
   const cx = f.x + 1.5 + Math.cos(ang) * 26, cy = f.y + 1.5 + Math.sin(ang) * 26;
@@ -398,6 +399,7 @@ export function invasao(g, n, tipos = ['bandido']) {
     novoInimigo(g, tipos[i % tipos.length], x, y, { raid: true, escala: escalaDia(g) });
   }
   g.raids++;
+  if (grande) { const [x, y] = achaChao(g.world, cx - 1.5, cy - 1.5); novoInimigo(g, 'capitao', x, y, { raid: true, escala: escalaDia(g) }); msg(g, `GRANDE CERCO! ${n} invasores e um Capitão marcham para o refúgio. Reforce muralhas e torres!`); g.tremor = 0.5; som(g, 'alerta'); return; }
   msg(g, `Invasores se aproximam do refúgio (${n})! Prepare a defesa.`);
 }
 // reino rival manda tropa de verdade: chega por terra, vinda da direção da capital dele
@@ -552,7 +554,8 @@ export function step(g, input, dt) {
   if (dayOf(g) >= g.proxRaid && hourOf(g) >= 21 && hourOf(g) < 23) {
     const dia = dayOf(g); g.proxRaid = dia + Math.max(1, 3 - Math.floor(dia / 20));
     const tipos = ['bandido', 'bandido', 'lobo']; if (dia >= 16) tipos.push('soldado'); if (dia >= 30) tipos.push('brutamontes');
-    invasao(g, Math.min(14, 1 + Math.floor(dia / 4)), tipos);
+    g.cercoN = (g.cercoN || 0) + 1; const grande = !g.semBarao && g.cercoN % 5 === 0 && dia >= 10; if (grande && dia >= 12) tipos.push('brutamontes');
+    invasao(g, grande ? Math.min(22, Math.ceil((1 + Math.floor(dia / 4)) * 1.8)) : Math.min(14, 1 + Math.floor(dia / 4)), tipos, grande);
   }
 
   for (const e of g.ents) passoInimigo(g, e, dt);
@@ -572,7 +575,7 @@ export function step(g, input, dt) {
 }
 
 export function toSave(g) {
-  return { fim: !!g.fimDeJogo, v: 4, seed: g.seed, t: g.t, king: g.king, ents: g.ents.filter((e) => !e.cap && !e.vila), reinos: Re.serialize(g), vida: Vi.serialize(g), cavalo: g.cavalo || null, loot: Lt.serialize(g), pedidos: Pe.serialize(g), ferram: g.ferram, animais: An.serialize(g), escudeiro: Es.serialize(g), conq: Cq.serialize(g), abates: g.abates || 0, salvos: g.salvos || 0, vilas: V.serialize(g), nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g), exercito: S.serialize(g), barao: B.serialize(g), magia: M.serialize(g), guerra: Gu.serialize(g), eventos: Ev.serialize(g), mi: Mi.serialize(g) };
+  return { fim: !!g.fimDeJogo, v: 4, seed: g.seed, t: g.t, king: g.king, ents: g.ents.filter((e) => !e.cap && !e.vila), reinos: Re.serialize(g), vida: Vi.serialize(g), cercoN: g.cercoN || 0, cavalo: g.cavalo || null, loot: Lt.serialize(g), pedidos: Pe.serialize(g), ferram: g.ferram, animais: An.serialize(g), escudeiro: Es.serialize(g), conq: Cq.serialize(g), abates: g.abates || 0, salvos: g.salvos || 0, vilas: V.serialize(g), nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g), exercito: S.serialize(g), barao: B.serialize(g), magia: M.serialize(g), guerra: Gu.serialize(g), eventos: Ev.serialize(g), mi: Mi.serialize(g) };
 }
 export function fromSave(s) {
   if (!s || s.v < 4) throw new Error('save de versão antiga');   // mundo mudou de tamanho: save velho não serve
@@ -587,7 +590,7 @@ export function fromSave(s) {
   B.restaurar(g, s.barao);
   M.restaurar(g, s.magia);
   Gu.restaurar(g, s.guerra);
-  Ev.restaurar(g, s.eventos); Mi.restaurar(g, s.mi); Re.restaurar(g, s.reinos); Vi.restaurar(g, s.vida); if (s.cavalo) g.cavalo = s.cavalo; Cq.restaurar(g, s.conq); Lt.restaurar(g, s.loot); Pe.restaurar(g, s.pedidos); g.ferram = s.ferram || { machado: 1, picareta: 1 }; An.restaurar(g, s.animais); Es.restaurar(g, s.escudeiro, g.king.x - 1.5, g.king.y + 1); g.abates = s.abates || 0; g.salvos = s.salvos || 0;
+  Ev.restaurar(g, s.eventos); Mi.restaurar(g, s.mi); Re.restaurar(g, s.reinos); Vi.restaurar(g, s.vida); if (s.cavalo) g.cavalo = s.cavalo; Cq.restaurar(g, s.conq); g.cercoN = s.cercoN || 0; Lt.restaurar(g, s.loot); Pe.restaurar(g, s.pedidos); g.ferram = s.ferram || { machado: 1, picareta: 1 }; An.restaurar(g, s.animais); Es.restaurar(g, s.escudeiro, g.king.x - 1.5, g.king.y + 1); g.abates = s.abates || 0; g.salvos = s.salvos || 0;
   if (!s.vida && !g.soldados.length) { const f0 = R.forte(g); S.darSoldado(g, 'milicia', f0.x + 1.8, f0.y + 4.4); S.darSoldado(g, 'milicia', f0.x + 3.4, f0.y + 4.4); msg(g, 'Dois milicianos leais se juntaram a você.'); } V.restaurar(g, s.vilas);
   return g;
 }
