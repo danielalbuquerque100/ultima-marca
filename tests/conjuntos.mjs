@@ -7,4 +7,5 @@ g.loot.eq.armadura=mk("armadura","guardiao"); const b2=Lt.bonus(g).vida; ok(b2==
 g.loot.eq.amuleto=mk("amuleto","guardiao"); const b3=Lt.bonus(g); ok(b3.dano===6 && b3.vida>=b2+40,"3 peças dão o bônus maior");
 g.loot.eq.amuleto=mk("amuleto","sombra"); ok(Lt.bonus(g).vida===b2,"peças de conjuntos diferentes não somam");
 let achou=false; for(let i=0;i<60;i++){ const it=Lt.gerar(g,"lendario"); if(it.conj){ achou=true; break; } } ok(achou,"itens épicos e lendários podem vir de um conjunto");
-console.log(falhas?`\n${falhas} FALHA(S)`:"\nTodos os testes de conjuntos passaram"); process.exit(falhas?1:0);
+const lg=Lt.gerar(g,"lendario"); for(let i=0;i<80&&!lg.conj;i++){} let nomeOk=true; for(let i=0;i<80;i++){ const it=Lt.gerar(g,"lendario"); if(it.conj && !/\S+ \S+.*\[/.test(it.nome)) nomeOk=false; } ok(nomeOk,"itens de conjunto têm nome completo");`nconsole.log(falhas?`\n${falhas} FALHA(S)`:"\nTodos os testes de conjuntos passaram"); process.exit(falhas?1:0);
+

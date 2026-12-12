@@ -31,7 +31,7 @@ export function gerar(g, raridade) {
   while (afs.length < R.n && guard++ < 30) { const a = pool[Math.floor(g.rnd() * pool.length)]; if (afs.some((x) => x.id === a)) continue; afs.push({ id: a, v: Math.max(1, Math.round(AFIXOS[a].base * R.mult * (0.8 + g.rnd() * 0.4) * (1 + 0.04 * (g.king.nivel - 1)))) }); }
   const nome = `${S.bases[Math.floor(g.rnd() * S.bases.length)]} ${AFIXOS[afs[0].id].suf}`;
   const conj = (raridade === 'epico' || raridade === 'lendario') && g.rnd() < 0.5 ? Object.keys(CONJUNTOS)[Math.floor(g.rnd() * 3)] : null;
-  return { id: g.loot.prox++, slot, raridade, nome: conj ? ` [${CONJUNTOS[conj].nome}]` : nome, afs, conj };
+  return { id: g.loot.prox++, slot, raridade, nome: conj ? nome + ' [' + CONJUNTOS[conj].nome + ']' : nome, afs, conj };
 }
 function sorteiaRar(g, tabela) { const r = g.rnd(); let acc = 0; for (const [rar, p] of tabela) { acc += p; if (r < acc) return rar; } return tabela[tabela.length - 1][0]; }
 const TAB = { comum: [['comum', 0.8], ['raro', 0.2]], raro: [['raro', 0.7], ['epico', 0.3]], epico: [['epico', 0.72], ['lendario', 0.28]], chefe: [['epico', 0.6], ['lendario', 0.4]], mob: [['comum', 0.85], ['raro', 0.15]] };
