@@ -213,6 +213,9 @@ function telaReino() {
   box.appendChild(el('h3', 'sec', 'Economia de guerra'));
   const gu = el('div', 'card', `<div class="info"><b>${game.guerra ? 'LIGADA' : 'Desligada'}</b><div class="desc">Ligada: +25% de madeira, pedra e ferro, impostos +50%. Custa: o povo come 30% mais e a moral cai 4 por dia. Se a moral ou a comida acabar, ela colapsa.</div></div>`);
   const bg = el('button', game.guerra ? 'sel' : '', game.guerra ? 'Desligar' : 'Ligar'); bg.addEventListener('click', () => { const e = E.definirGuerra(game, !game.guerra); if (e) toast(e); telaReino(); }); gu.appendChild(bg); box.appendChild(gu);
+  // festa (taverna)
+  { const tv = game.constr.some((b) => b.tipo === 'taverna'); const card = el('div', 'card' + (tv ? '' : ' off'), `<div class="info"><b>🍻 Festa na taverna</b><div class="desc">${tv ? 'Dê uma festa: +15 de moral e +3 de fama. Intervalo de ' + E.FESTA_ESPERA + ' dias.' : 'Construa uma Taverna para dar festas.'}</div><div class="custo">${E.FESTA_CUSTO.ouro} ouro + ${E.FESTA_CUSTO.comida} comida</div></div>`);
+    if (tv) { const b = el('button', '', 'Dar festa'); b.addEventListener('click', () => { const e = E.festa(game, dayOf(game), msgJogo); if (e) toast(e); else A.som('moeda'); telaReino(); }); card.appendChild(b); } box.appendChild(card); }
   // mercado
   box.appendChild(el('h3', 'sec', 'Mercado'));
   if (!E.mercado(game)) box.appendChild(el('p', 'mini', 'Construa um Mercado para comprar e vender recursos.'));

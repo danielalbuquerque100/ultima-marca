@@ -578,7 +578,7 @@ export function step(g, input, dt) {
 }
 
 export function toSave(g) {
-  return { fim: !!g.fimDeJogo, v: 4, seed: g.seed, t: g.t, king: g.king, ents: g.ents.filter((e) => !e.cap && !e.vila), reinos: Re.serialize(g), vida: Vi.serialize(g), cercoN: g.cercoN || 0, cavalo: g.cavalo || null, loot: Lt.serialize(g), pedidos: Pe.serialize(g), ferram: g.ferram, animais: An.serialize(g), escudeiro: Es.serialize(g), conq: Cq.serialize(g), abates: g.abates || 0, salvos: g.salvos || 0, vilas: V.serialize(g), nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g), exercito: S.serialize(g), barao: B.serialize(g), magia: M.serialize(g), guerra: Gu.serialize(g), eventos: Ev.serialize(g), mi: Mi.serialize(g) };
+  return { fim: !!g.fimDeJogo, v: 4, seed: g.seed, t: g.t, king: g.king, ents: g.ents.filter((e) => !e.cap && !e.vila), reinos: Re.serialize(g), vida: Vi.serialize(g), cercoN: g.cercoN || 0, festaDia: g.festaDia, cavalo: g.cavalo || null, loot: Lt.serialize(g), pedidos: Pe.serialize(g), ferram: g.ferram, animais: An.serialize(g), escudeiro: Es.serialize(g), conq: Cq.serialize(g), abates: g.abates || 0, salvos: g.salvos || 0, vilas: V.serialize(g), nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g), exercito: S.serialize(g), barao: B.serialize(g), magia: M.serialize(g), guerra: Gu.serialize(g), eventos: Ev.serialize(g), mi: Mi.serialize(g) };
 }
 export function fromSave(s) {
   if (!s || s.v < 4) throw new Error('save de versão antiga');   // mundo mudou de tamanho: save velho não serve
@@ -593,7 +593,7 @@ export function fromSave(s) {
   B.restaurar(g, s.barao);
   M.restaurar(g, s.magia);
   Gu.restaurar(g, s.guerra);
-  Ev.restaurar(g, s.eventos); Mi.restaurar(g, s.mi); Re.restaurar(g, s.reinos); Vi.restaurar(g, s.vida); if (s.cavalo) g.cavalo = s.cavalo; Cq.restaurar(g, s.conq); g.cercoN = s.cercoN || 0; Lt.restaurar(g, s.loot); Pe.restaurar(g, s.pedidos); g.ferram = s.ferram || { machado: 1, picareta: 1 }; An.restaurar(g, s.animais); Es.restaurar(g, s.escudeiro, g.king.x - 1.5, g.king.y + 1); g.abates = s.abates || 0; g.salvos = s.salvos || 0;
+  Ev.restaurar(g, s.eventos); Mi.restaurar(g, s.mi); Re.restaurar(g, s.reinos); Vi.restaurar(g, s.vida); if (s.cavalo) g.cavalo = s.cavalo; Cq.restaurar(g, s.conq); g.cercoN = s.cercoN || 0; g.festaDia = s.festaDia; Lt.restaurar(g, s.loot); Pe.restaurar(g, s.pedidos); g.ferram = s.ferram || { machado: 1, picareta: 1 }; An.restaurar(g, s.animais); Es.restaurar(g, s.escudeiro, g.king.x - 1.5, g.king.y + 1); g.abates = s.abates || 0; g.salvos = s.salvos || 0;
   if (!s.vida && !g.soldados.length) { const f0 = R.forte(g); S.darSoldado(g, 'milicia', f0.x + 1.8, f0.y + 4.4); S.darSoldado(g, 'milicia', f0.x + 3.4, f0.y + 4.4); msg(g, 'Dois milicianos leais se juntaram a você.'); } V.restaurar(g, s.vilas);
   return g;
 }

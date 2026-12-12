@@ -42,6 +42,14 @@ export function definirGuerra(g, ligada) {
   g.guerra = !!ligada; return null;
 }
 
+export const FESTA_CUSTO = { ouro: 40, comida: 10 }, FESTA_ESPERA = 5;
+export function festa(g, dia, msg) {
+  if (!g.constr.some((b) => b.tipo === 'taverna')) return 'Construa uma Taverna para dar festas.';
+  if (g.festaDia !== undefined && dia - g.festaDia < FESTA_ESPERA) return `O povo ainda está cansado da última festa. Espere mais ${FESTA_ESPERA - (dia - g.festaDia)} dia(s).`;
+  if (g.estoque.ouro < FESTA_CUSTO.ouro || g.estoque.comida < FESTA_CUSTO.comida) return `Uma festa custa ${FESTA_CUSTO.ouro} de ouro e ${FESTA_CUSTO.comida} de comida.`;
+  g.estoque.ouro -= FESTA_CUSTO.ouro; g.estoque.comida -= FESTA_CUSTO.comida; g.festaDia = dia; g.moral = Math.min(100, g.moral + 15); g.fama = (g.fama || 0) + 3;
+  msg(g, 'FESTA na taverna! O povo canta o seu nome. +15 de moral, +3 de fama.'); return null;
+}
 export function mercado(g) { return g.constr.some((b) => b.tipo === 'mercado'); }
 export function precoCompra(g, r) { return Math.max(1, Math.round(g.precos[r] * 1.6 * 10) / 10); }
 export function precoVenda(g, r) { return Math.max(0.5, Math.round(g.precos[r] * 0.8 * 10) / 10); }
@@ -91,6 +99,7 @@ export function tickDia(g, dia, estacao, rnd = Math.random) {
   if (g.guerra) { ouro = Math.ceil(ouro * 1.5) + g.pop; dm -= 4; }
   if (ouro > 0) { const antes = g.estoque.ouro; g.estoque.ouro = Math.min(cap, antes + ouro); L.push(`+${g.estoque.ouro - antes} ouro de impostos (${im.nome}${g.guerra ? ', guerra' : ''})`); }
   moraliza(g, dm);
+  { const tv = Math.min(2, g.constr.filter((b) => b.tipo === 'taverna').length); if (tv) { moraliza(g, 3 * tv); L.push(`A taverna alegra o povo (+${3 * tv} de moral).`); } }
   // moral tende a voltar ao meio e cai se houver gente sem casa
   moraliza(g, (55 - g.moral) * 0.05);
   if (g.pop > alojamento(g)) { moraliza(g, -3); L.push('Gente sem casa: construa mais casas.'); }

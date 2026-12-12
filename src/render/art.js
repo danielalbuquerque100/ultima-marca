@@ -360,6 +360,16 @@ function sprMercado() {
   rect(x, 18, H0 + 28, 12, 4, '#c9b17a'); rect(x, 19, H0 + 28, 10, 1, '#e8dcb0');
   return c;
 }
+function sprTaverna() {
+  const c = cv(48, 32 + 8), x = c.getContext('2d'); const H0 = 8;
+  sombra(x, 48, 40);
+  rect(x, 2, H0 + 14, 44, 16, '#b89a6a'); rect(x, 2, H0 + 14, 44, 1, '#d8bc8a'); for (let j = 0; j < 16; j += 4) rect(x, 2, H0 + 17 + j, 44, 1, '#8a6f48');
+  for (let j = 0; j < 14; j++) { const inset = Math.floor((13 - j) * 0.45); rect(x, inset, H0 + 2 + j, 48 - inset * 2, 1, j === 13 ? '#3a1a14' : (j % 3 === 0 ? '#7a2e2a' : '#8e3a34')); }
+  rect(x, 20, H0 + 19, 9, 11, '#2b1c10'); rect(x, 21, H0 + 20, 7, 10, '#5a3f26'); dot(x, 26, H0 + 25, '#e0b84a');
+  rect(x, 6, H0 + 18, 7, 6, '#2a3a52'); rect(x, 7, H0 + 19, 5, 4, '#f0c85a'); rect(x, 35, H0 + 18, 7, 6, '#2a3a52'); rect(x, 36, H0 + 19, 5, 4, '#f0c85a');
+  rect(x, 38, H0 + 8, 1, 7, '#5a3b22'); rect(x, 39, H0 + 9, 7, 6, '#c9a066'); rect(x, 41, H0 + 10, 3, 4, '#f4e9c8'); rect(x, 44, H0 + 11, 1, 2, '#f4e9c8');  // placa com caneca
+  return c;
+}
 function sprQuartel() {
   const c = cv(48, 32 + MARGEM), x = c.getContext('2d'); const H0 = MARGEM;
   sombra(x, 48, 32 + MARGEM);
@@ -402,7 +412,7 @@ export function buildBuildings() {
   return {
     quartel: { s: sprQuartel(), margem: MARGEM }, forja: { s: sprForja(), margem: MARGEM },
     fazenda: { s: sprFazenda(), margem: 6 }, serraria: { s: sprSerraria(), margem: MARGEM }, pedreira: { s: sprPedreira(), margem: MARGEM },
-    mina: { s: sprMina(), margem: MARGEM }, mercado: { s: sprMercado(), margem: 8 },
+    mina: { s: sprMina(), margem: MARGEM }, mercado: { s: sprMercado(), margem: 8 }, taverna: { s: sprTaverna(), margem: 8 },
     forte: { s: sprForte(), margem: MARGEM }, casa: { s: sprCasa(), margem: MARGEM }, armazem: { s: sprArmazem(), margem: MARGEM },
     palicada: { s: sprPalicada(), margem: 6 }, muralha: { s: sprMuralha(), margem: 6 }, portao: { s: sprPortao(), margem: 6 },
     torre: { s: sprTorre(), margem: MARGEM + 10 }, fogueira: { s: [sprFogueira(0), sprFogueira(1)], margem: 4 },

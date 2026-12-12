@@ -10,11 +10,11 @@ Regra: a v2.0 já está no ar. A v3 nasce neste ramo e só sobe com o "pode publ
 - Ataques maiores e com plano (torre de cerco, escada, grupo de arqueiros). Muralha, torres e portão passam a fazer diferença.
 - Reparos automáticos pelo escudeiro durante o ataque; moral do povo cai se a base é saqueada.
 
-## Pacote 3: cidade viva (PARTE FEITA: moradores falam conforme moral, fama, cerco e pedidos; faltam mercado, taverna e festas)
+## Pacote 3: cidade viva (PARTE FEITA: moradores falam conforme moral, fama, cerco e pedidos; taverna (+3 moral/dia) e festas (+15 moral, +3 fama) feitas)
 - Casas, mercado e taverna que crescem com o reino. Moradores com nome, profissão e humor, que comentam o que você fez.
 - Festas e eventos de feira (preços melhores, itens raros no mercador).
 
-## Pacote 4: mais chefes e masmorras (PARTE FEITA: covil com Capitão guardando metade dos baús épicos; faltam cavernas com andares e conjuntos de itens)
+## Pacote 4: mais chefes e masmorras (PARTE FEITA: covil com Capitão guardando metade dos baús épicos; conjuntos de itens Guardião/Sombra/Tempestade feitos; faltam cavernas com andares)
 - Cavernas e ruínas com andares, chefes opcionais e itens lendários.
 - Raridade "set" (conjunto) para equipamentos.
 

@@ -27,6 +27,7 @@ export const CATALOGO = {
   mina: { nome: 'Mina de Ferro', w: 2, h: 2, custo: { madeira: 50, pedra: 30 }, hp: 220, solido: true, trabalho: { rec: 'ferro', taxa: 1.5, vagas: 3 }, desc: 'Ferro é raro: dá armas e armaduras melhores.' },
   quartel: { nome: 'Quartel', w: 3, h: 2, custo: { madeira: 60, pedra: 25 }, hp: 260, solido: true, desc: 'Abriga 6 soldados e permite recrutar. Soldados comem 3 de comida por dia.' },
   forja: { nome: 'Forja', w: 2, h: 2, custo: { madeira: 40, pedra: 30 }, hp: 220, solido: true, desc: 'Melhora armas e armaduras e libera lanceiros, arqueiros e cavaleiros.' },
+  taverna: { nome: 'Taverna', w: 3, h: 2, custo: { madeira: 50, pedra: 15 }, hp: 200, solido: true, taverna: true, desc: 'O povo se diverte: +3 de moral por dia (até 2 tavernas). Permite dar Festas.' },
   mercado: { nome: 'Mercado', w: 3, h: 2, custo: { madeira: 60, pedra: 20 }, hp: 180, solido: true, mercado: true, desc: 'Permite comprar e vender recursos por ouro. Os preços mudam todo dia.' },
 };
 
