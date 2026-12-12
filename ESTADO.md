@@ -43,3 +43,7 @@ Prompt em `conteudo/PROMPT-CHATGPT.md` (blocos 0 a 8). O Claude manda os blocos 
 ## V2 etapa 4-5 (11/12/2026)
 - Mundo 350x350, 14 biomas. Reinos rivais (reinos.js): Karzan, Hrafnholm, Morvane, com capital, senhor e ataques crescentes. Vilas (vilas.js): 7 neutras (aliar 30 ouro), 6 de bandidos (libertar). Fauna selvagem, escala de inimigos por dia, soldo dos soldados. Vitoria exige os 4 senhores derrotados.
 
+
+
+## v3 gigante (ramo v3-gigante, NÃO publicada, 11/12/2026)
+Som e música já publicados. No ramo: início magro (sem madeira/pedra/soldados), ferramentas (machado, picareta), mochila (bois, camponeses seguidores, cavalo de carga, ponto Mochila), escudeiro Tomé com ordens (madeira, pedra, paliçada, consertar, guardar; cai e evolui), baús, viajantes e mapa do tesouro, cavalo (comum/carga/guerra), caravana em perigo, combo e fama, habilidades, 21 conquistas, chuva, inimigos por região, chefes com golpe avisado, fúria e reforços, combate com crítico/tremor/pausa/arco, esquiva melhor, minimapa no celular. Publicar só com o ok do Daniel: mesclar v3-gigante na main e dar push. Pendente: equilíbrio em partida longa no celular (só ele confirma), sistema de equipamentos.

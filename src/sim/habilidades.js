@@ -17,5 +17,5 @@ export function gastar(g, id) {
   if (id === 'forca') k.dano += 3; if (id === 'vigor') { k.hpMax += 15; k.hp += 15; } if (id === 'folego') k.stamMax += 10;
   return null;
 }
-export const bonusSorte = (g) => 1 + 0.12 * (g.king.hab ? g.king.hab.sorte : 0);
+export const bonusSorte = (g) => (1 + 0.12 * (g.king.hab ? g.king.hab.sorte : 0)) * (1 + ((g.loot ? Object.values(g.loot.eq).reduce((s, it) => s + (it ? it.afs.filter((a) => a.id === 'sorte').reduce((q, a) => q + a.v, 0) : 0), 0) : 0)) / 100);
 export const bonusLider = (g) => 1 + 0.08 * (g.king.hab ? g.king.hab.lider : 0);

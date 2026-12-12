@@ -19,6 +19,7 @@ import * as An from './animais.js';
 import * as Es from './escudeiro.js';
 import * as Fe from './ferramentas.js';
 import * as Ch from './chefes.js';
+import * as Lt from './loot.js';
 const HK = { msg: (g, t) => msg(g, t), fx: (...a) => fx(...a), xp: (g, x) => ganhaXp(g, x) };
 
 export const DIA_SEG = 240;              // 1 dia de jogo = 240 s reais (a 1x)
@@ -113,6 +114,7 @@ export function newGame(seed = 1337, opts = {}) {
   };
   g.rnd = mulberry32(seed + 77);
   R.inicializarRefugio(g);
+  Lt.iniciar(g);
   g.ferram = opts.magro ? { machado: 0, picareta: 0 } : { machado: 1, picareta: 1 };
   if (opts.magro) g.estoque = { madeira: 0, pedra: 0, comida: 25, ferro: 0, ouro: 0 };
   E.iniciarEconomia(g); g.diaEco = 1; S.iniciarSoldados(g); B.iniciarBarao(g); M.iniciarMagia(g); Gu.iniciarGuerra(g); Ev.iniciarEventos(g); g.mi = Mi.novo(); P.iniciarPovo(g); Re.iniciarReinos(g); V.iniciarVilas(g); Vi.iniciarVida(g); An.iniciarAnimais(g); if (opts.magro) Es.iniciarEscudeiro(g, m.x + 2, m.y + 5); else { S.darSoldado(g, 'milicia', m.x + 1.8, m.y + 4.4); S.darSoldado(g, 'milicia', m.x + 3.4, m.y + 4.4); } g.proxRaid = 11; g.faunaT = 0;
@@ -145,7 +147,7 @@ function mover(world, o, dx, dy, raio, inimigo = false) {
 
 const ganhaOuro = (g, n) => { g.estoque.ouro = Math.min(R.capacidade(g), g.estoque.ouro + n); };
 const dirNome4 = (a, b) => { const dx = b[0] - a.x, dy = b[1] - a.y; return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'leste' : 'oeste') : (dy > 0 ? 'sul' : 'norte'); };
-const HKV = { ferir: (...a) => ferirRei(...a), dano: (...a) => danoNoInimigo(...a), som: (g, n) => som(g, n), refugio: (g, x, y) => R.dentroDoRefugio(g, x, y), dir: dirNome4, spawn: (...a) => novoInimigo(...a), msg: (...a) => msg(...a), escala: (g) => escalaDia(g), ganhaOuro, ganhaXp: (...a) => ganhaXp(...a), fx: (...a) => fx(...a), cap: (g) => R.capacidade(g), contaBaus: () => {} };
+const HKV = { drop: (...a) => Lt.dropa(...a), ferir: (...a) => ferirRei(...a), dano: (...a) => danoNoInimigo(...a), som: (g, n) => som(g, n), refugio: (g, x, y) => R.dentroDoRefugio(g, x, y), dir: dirNome4, spawn: (...a) => novoInimigo(...a), msg: (...a) => msg(...a), escala: (g) => escalaDia(g), ganhaOuro, ganhaXp: (...a) => ganhaXp(...a), fx: (...a) => fx(...a), cap: (g) => R.capacidade(g), contaBaus: () => {} };
 export const som = (g, n) => { if (g.som.length < 14) g.som.push(n); };
 const fx = (g, x, y, txt, cor) => {
   g.fx.push({ x, y, txt, cor, t: 0 }); if (g.fx.length > 40) g.fx.shift();
@@ -198,11 +200,12 @@ function danoNoInimigo(g, e, dano, porRei, crit) {
   if (e.hp <= 0) return;
   e.hp -= dano; e.flash = 0.12; if (porRei) e.furia = 14;       // quem apanha persegue sem limite
   fx(g, e.x, e.y - 0.8, crit ? dano + '!' : String(dano), crit ? '#ffcc33' : '#ffffff');
+  if (porRei) { const rb = Lt.bonus(g).roubo; if (rb) g.king.hp = Math.min(g.king.hpMax, g.king.hp + dano * rb / 100); }
   if (porRei) { g.parada = Math.max(g.parada || 0, crit ? 0.08 : 0.04); g.tremor = Math.max(g.tremor || 0, crit ? 0.35 : 0.12); }
   if (e.hp <= 0) {
     som(g, 'morte'); if (porRei) { g.tremor = Math.max(g.tremor || 0, Ch.ehChefe(tp) ? 0.9 : 0.3); g.parada = Math.max(g.parada || 0, Ch.ehChefe(tp) ? 0.2 : 0.07); } Gu.aoMorrer(g, e, { msg }); if (tp.chefe) B.carta(g, 'derrota_barao', dayOf(g), true);
     Mi.aoAbate(g, e, porRei, HK); if (tp.chefeIlha) Mi.aoChefe(g, tp.chefeIlha, HK); if (tp.senhor) Re.aoMorrerSenhor(g, e, { msg, premio: premioReino });
-    if (porRei) { fx(g, e.x, e.y - 1.1, `+${tp.xp} xp`, '#ffe27a'); ganhaXp(g, tp.xp); Vi.abate(g, HKV); }
+    if (porRei) { fx(g, e.x, e.y - 1.1, `+${tp.xp} xp`, '#ffe27a'); ganhaXp(g, tp.xp); Vi.abate(g, HKV); Lt.dropa(g, Ch.ehChefe(tp) ? 'chefe' : 'mob', HKV, Ch.ehChefe(tp) ? 1 : 0.04); }
     // butim (vai direto para o estoque quando o inimigo é do Barão; o rei só carrega o que cabe)
     if (tp.ouro) { if (e.partida || e.posto) g.estoque.ouro = Math.min(R.capacidade(g), g.estoque.ouro + tp.ouro); else if (R.cargaTotal(g) < R.cargaMax(g)) g.carga.ouro += tp.ouro; }
     if (tp.comida && R.cargaTotal(g) < R.cargaMax(g)) g.carga.comida += tp.comida;
@@ -222,7 +225,7 @@ function golpeDoRei(g) {
     let da = Math.abs(a - k.face); if (da > Math.PI) da = 2 * Math.PI - da;
     if (da > 1.15) continue;                     // fora do arco (~66° para cada lado)
     e.kb = 0.14; e.kx = Math.cos(a) * 7; e.ky = Math.sin(a) * 7; e.wind = 0;
-    const crit = !g.semCrit && g.rnd() < 0.16; danoNoInimigo(g, e, Math.round((k.dano + Mi.bonusDano(g)) * M.fatorDanoCausado(g) * (crit ? 1.8 : 1)), true, crit);
+    const crit = !g.semCrit && g.rnd() < 0.16 + Lt.bonus(g).crit / 100; danoNoInimigo(g, e, Math.round((k.dano + Mi.bonusDano(g) + Lt.bonus(g).dano) * M.fatorDanoCausado(g) * Vi.danoCavalo(g) * (crit ? 1.8 : 1)), true, crit);
   }
   Vi.golpeViajantes(g, Math.round((k.dano + Mi.bonusDano(g)) * M.fatorDanoCausado(g)), HKV);
   g.ents = g.ents.filter((e) => e.hp > 0);
@@ -511,7 +514,7 @@ export function step(g, input, dt) {
 
   if (k.hp > 0) {
     if (k.kbT > 0 || k.dodgeT > 0) mover(g.world, k, k.vx * dt, k.vy * dt, 0.32);
-    else { const sp = 4.7 * Vi.velCavalo(g) * speedAt(g.world, k.x, k.y) * (k.atkT > 0 ? 0.45 : 1) * (coletando && k.coletando ? 0.2 : 1); mover(g.world, k, mx * sp * dt, my * sp * dt, 0.32); }
+    else { const sp = 4.7 * (1 + Lt.bonus(g).vel / 100) * Vi.velCavalo(g) * speedAt(g.world, k.x, k.y) * (k.atkT > 0 ? 0.45 : 1) * (coletando && k.coletando ? 0.2 : 1); mover(g.world, k, mx * sp * dt, my * sp * dt, 0.32); }
   }
   if (k.regenT <= 0) k.stam = Math.min(k.stamMax, k.stam + 22 * M.fatorFolego(g) * dt);
 
@@ -567,7 +570,7 @@ export function step(g, input, dt) {
 }
 
 export function toSave(g) {
-  return { fim: !!g.fimDeJogo, v: 4, seed: g.seed, t: g.t, king: g.king, ents: g.ents.filter((e) => !e.cap && !e.vila), reinos: Re.serialize(g), vida: Vi.serialize(g), cavalo: g.cavalo || null, ferram: g.ferram, animais: An.serialize(g), escudeiro: Es.serialize(g), conq: Cq.serialize(g), abates: g.abates || 0, salvos: g.salvos || 0, vilas: V.serialize(g), nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g), exercito: S.serialize(g), barao: B.serialize(g), magia: M.serialize(g), guerra: Gu.serialize(g), eventos: Ev.serialize(g), mi: Mi.serialize(g) };
+  return { fim: !!g.fimDeJogo, v: 4, seed: g.seed, t: g.t, king: g.king, ents: g.ents.filter((e) => !e.cap && !e.vila), reinos: Re.serialize(g), vida: Vi.serialize(g), cavalo: g.cavalo || null, loot: Lt.serialize(g), ferram: g.ferram, animais: An.serialize(g), escudeiro: Es.serialize(g), conq: Cq.serialize(g), abates: g.abates || 0, salvos: g.salvos || 0, vilas: V.serialize(g), nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g), exercito: S.serialize(g), barao: B.serialize(g), magia: M.serialize(g), guerra: Gu.serialize(g), eventos: Ev.serialize(g), mi: Mi.serialize(g) };
 }
 export function fromSave(s) {
   if (!s || s.v < 4) throw new Error('save de versão antiga');   // mundo mudou de tamanho: save velho não serve
@@ -582,7 +585,7 @@ export function fromSave(s) {
   B.restaurar(g, s.barao);
   M.restaurar(g, s.magia);
   Gu.restaurar(g, s.guerra);
-  Ev.restaurar(g, s.eventos); Mi.restaurar(g, s.mi); Re.restaurar(g, s.reinos); Vi.restaurar(g, s.vida); if (s.cavalo) g.cavalo = s.cavalo; Cq.restaurar(g, s.conq); g.ferram = s.ferram || { machado: 1, picareta: 1 }; An.restaurar(g, s.animais); Es.restaurar(g, s.escudeiro, g.king.x - 1.5, g.king.y + 1); g.abates = s.abates || 0; g.salvos = s.salvos || 0;
+  Ev.restaurar(g, s.eventos); Mi.restaurar(g, s.mi); Re.restaurar(g, s.reinos); Vi.restaurar(g, s.vida); if (s.cavalo) g.cavalo = s.cavalo; Cq.restaurar(g, s.conq); Lt.restaurar(g, s.loot); g.ferram = s.ferram || { machado: 1, picareta: 1 }; An.restaurar(g, s.animais); Es.restaurar(g, s.escudeiro, g.king.x - 1.5, g.king.y + 1); g.abates = s.abates || 0; g.salvos = s.salvos || 0;
   if (!s.vida && !g.soldados.length) { const f0 = R.forte(g); S.darSoldado(g, 'milicia', f0.x + 1.8, f0.y + 4.4); S.darSoldado(g, 'milicia', f0.x + 3.4, f0.y + 4.4); msg(g, 'Dois milicianos leais se juntaram a você.'); } V.restaurar(g, s.vilas);
   return g;
 }

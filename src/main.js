@@ -16,6 +16,7 @@ import * as Cq from './sim/conquistas.js';
 import * as An from './sim/animais.js';
 import * as Es from './sim/escudeiro.js';
 import * as Fe from './sim/ferramentas.js';
+import * as Lt from './sim/loot.js';
 import * as A from './audio.js';
 import { proximoObjetivo } from './sim/objetivos.js';
 import { carregarEventos, carregarFalas, carregarConteudo, carregarDicas } from './content.js';
@@ -60,7 +61,7 @@ function toast(msg) { const e = $('toast'); e.textContent = msg; e.classList.add
 
 // ---------- painel (Mapa / Construir / Como jogar / Menu) ----------
 let painelAberto = null, mapaBase = null;
-const abas = ['inicio', 'mapa', 'reino', 'exercito', 'habilidades', 'conquistas', 'ajudantes', 'guerra', 'barao', 'caminho', 'missoes', 'mochila', 'construir', 'como', 'menu'];
+const abas = ['inicio', 'mapa', 'reino', 'exercito', 'habilidades', 'conquistas', 'equipamento', 'ajudantes', 'guerra', 'barao', 'caminho', 'missoes', 'mochila', 'construir', 'como', 'menu'];
 function abrir(aba) {
   painelAberto = aba; $('painel').classList.add('on');
   for (const a of abas) { $('aba-' + a).classList.toggle('sel', a === aba); $('tab-' + a).hidden = a !== aba; }
@@ -73,6 +74,7 @@ function abrir(aba) {
   if (aba === 'habilidades') telaHabilidades();
   if (aba === 'conquistas') telaConquistas();
   if (aba === 'ajudantes') telaAjudantes();
+  if (aba === 'equipamento') telaEquipamento();
   if (aba === 'barao') telaBarao();
   if (aba === 'guerra') telaGuerra();
   if (aba === 'caminho') telaCaminho();
@@ -81,11 +83,12 @@ function abrir(aba) {
   if (aba === 'menu') $('btn-restaurar').hidden = !localStorage.getItem(SAVE_KEY + '-backup');
   if (aba === 'menu') $('menu-info').textContent = `Dia ${dayOf(game)} · semente ${game.seed} · mortes ${game.mortes}`;
 }
-const TITULOS = { inicio: 'Menu', mapa: 'Mapa', reino: 'Povo e impostos', exercito: 'Soldados', habilidades: 'Habilidades', conquistas: 'Conquistas', ajudantes: 'Ajudantes e ferramentas', guerra: 'Guerra', barao: 'Inimigos', caminho: 'Objetivos e história', missoes: 'Missões', mochila: 'Mochila', construir: 'Construir', como: 'Ajuda', menu: 'Opções' };
+const TITULOS = { inicio: 'Menu', mapa: 'Mapa', reino: 'Povo e impostos', exercito: 'Soldados', habilidades: 'Habilidades', conquistas: 'Conquistas', ajudantes: 'Ajudantes e ferramentas', equipamento: 'Equipamento', guerra: 'Guerra', barao: 'Inimigos', caminho: 'Objetivos e história', missoes: 'Missões', mochila: 'Mochila', construir: 'Construir', como: 'Ajuda', menu: 'Opções' };
 const TILES = [
   ['construir', '🏰', 'Construir', 'Casas, fazendas, quartel, muros e torres.'],
   ['reino', '👥', 'Povo e impostos', 'Quantas pessoas, quem trabalha onde, comida e impostos.'],
   ['exercito', '⚔️', 'Soldados', 'Contrate e melhore soldados. Eles seguem você na batalha.'],
+  ['equipamento', '🗡️', 'Equipamento', 'Itens de baús e chefes: arma, armadura e amuleto.'],
   ['ajudantes', '🧑‍🌾', 'Ajudantes e ferramentas', 'Escudeiro, bois, machado e picareta.'],
   ['conquistas', '🏆', 'Conquistas', 'Metas que dão ouro e experiência.'],
   ['habilidades', '⭐', 'Habilidades', 'Gaste pontos para ficar mais forte.'],
@@ -357,6 +360,26 @@ function telaBarao() {
   box.appendChild(el('div', 'card', `<div class="info">${b.noticias.length ? b.noticias.slice(0, 12).map((n) => `<div>Dia ${n.dia}: ${n.txt}</div>`).join('') : '<div class="desc">Nada ainda.</div>'}</div>`));
   box.parentElement.scrollTop = rolagem;
 }
+function telaEquipamento() {
+  const box = $('equipamento-conteudo'); box.innerHTML = ''; const lo = game.loot, b = Lt.bonus(game);
+  const resumo = Object.entries(b).filter(([, v]) => v).map(([id, v]) => Lt.AFIXOS[id].txt(v)).join(' · ') || 'nenhum bônus ainda';
+  box.appendChild(el('div', 'card', `<div class="info"><b>Seu equipamento</b><div class="desc">Itens caem de baús, chefes e, raramente, de inimigos. Bônus atuais: ${resumo}.</div></div>`));
+  for (const [slot, S] of Object.entries(Lt.SLOTS)) {
+    const it = lo.eq[slot], R = it ? Lt.RARIDADES[it.raridade] : null;
+    const card = el('div', 'card', `<div class="info"><b>${S.icone} ${S.nome}</b>: ${it ? `<span style="color:${R.cor}">${it.nome}</span> <span class="mini">${R.nome}</span><div class="desc">${Lt.textoItem(it)}</div>` : '<span class="mini">vazio</span>'}</div>`);
+    if (it) { const bt = el('button', '', 'Tirar'); bt.addEventListener('click', () => { const e = Lt.desequipar(game, slot); if (e) toast(e); telaEquipamento(); }); card.appendChild(bt); }
+    box.appendChild(card);
+  }
+  box.appendChild(el('h3', 'sec', `Mochila de itens (${lo.inv.length}/24)`));
+  if (!lo.inv.length) box.appendChild(el('div', 'card', '<div class="info"><div class="desc">Vazia. Abra baús e derrote chefes para achar itens.</div></div>'));
+  for (const it of [...lo.inv].sort((p, q) => Lt.RARIDADES[q.raridade].n - Lt.RARIDADES[p.raridade].n)) {
+    const R = Lt.RARIDADES[it.raridade], S = Lt.SLOTS[it.slot];
+    const card = el('div', 'card', `<div class="info"><b style="color:${R.cor}">${it.nome}</b> <span class="mini">${R.nome} · ${S.nome}</span><div class="desc">${Lt.textoItem(it)}</div></div>`);
+    const be = el('button', '', 'Equipar'); be.addEventListener('click', () => { Lt.equipar(game, it.id); A.som('clique'); telaEquipamento(); }); card.appendChild(be);
+    const bv = el('button', '', 'Vender'); bv.addEventListener('click', () => { const v = Lt.vender(game, it.id); toast(`Vendido por ${v} de ouro.`); A.som('moeda'); telaEquipamento(); }); card.appendChild(bv);
+    box.appendChild(card);
+  }
+}
 function telaAjudantes() {
   const box = $('ajudantes-conteudo'); box.innerHTML = ''; const k = game.king;
   box.appendChild(el('h3', 'sec', 'Ferramentas'));
@@ -382,6 +405,13 @@ function telaAjudantes() {
   const cs = el('div', 'card', `<div class="info"><b>🧑‍🌾 Seguindo (${ns}/${An.SEG_MAX})</b><div class="desc">Chegue perto de um camponês e chame. Ele anda com você e ajuda a carregar (+${An.SEG_CARGA} cada). Dá para conversar com eles pelo botão 💬.</div></div>`);
   const bs = el('button', '', 'Chamar camponês'); bs.addEventListener('click', () => { const e = An.chamarSeguidor(game, msgJogo); if (e) toast(e); telaAjudantes(); }); cs.appendChild(bs);
   const bd = el('button', '', 'Dispensar todos'); bd.addEventListener('click', () => { An.dispensar(game); telaAjudantes(); }); cs.appendChild(bd); box.appendChild(cs);
+  box.appendChild(el('h3', 'sec', 'Cavalo'));
+  const cvl = Vi.cavalo(game);
+  if (!cvl.tem) box.appendChild(el('div', 'card', `<div class="info"><div class="desc">Você ainda não tem cavalo. Compre um numa vila aliada (${Vi.CAVALO_CUSTO} de ouro) e depois escolha aqui se ele será de carga ou de guerra.</div></div>`));
+  else for (const [id, C] of Object.entries(Vi.CAV_TIPOS)) {
+    const card = el('div', 'card' + (cvl.tipo === id ? ' sel' : ''), `<div class="info"><b>🐎 ${C.nome}</b><div class="desc">${C.desc}</div><div class="custo">${C.custo} de ouro</div></div>`);
+    const bc = el('button', cvl.tipo === id ? 'sel' : '', cvl.tipo === id ? 'Atual' : 'Escolher'); bc.addEventListener('click', () => { const e = Vi.trocaCavalo(game, id, msgJogo); if (e) toast(e); telaAjudantes(); }); card.appendChild(bc); box.appendChild(card);
+  }
   box.appendChild(el('h3', 'sec', 'Bois de carga'));
   const n = (game.animais || []).length;
   const card = el('div', 'card', `<div class="info"><b>🐂 Bois (${n}/${An.BOI_MAX})</b><div class="desc">Cada boi por perto aumenta sua mochila em +${An.BOI_CARGA}. Compre no refúgio ou numa vila aliada. Mochila agora: ${R.cargaMax(game)}.</div><div class="custo">${An.BOI_CUSTO} de ouro</div></div>`);

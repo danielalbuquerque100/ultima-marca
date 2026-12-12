@@ -3,7 +3,7 @@ export const BOI_CUSTO = 50, BOI_MAX = 2, BOI_CARGA = 30;
 export function iniciarAnimais(g) { g.animais = []; }
 export const SEG_MAX = 3, SEG_CARGA = 12;
 export const seguidores = (g) => (g.aldeoes || []).filter((a) => a.segue);
-export const cargaExtra = (g) => { const k = g.king; const perto = (a) => Math.hypot(a.x - k.x, a.y - k.y) < 18; return (g.animais || []).filter(perto).length * BOI_CARGA + seguidores(g).filter(perto).length * SEG_CARGA; };
+export const cargaExtra = (g) => { const k = g.king; const perto = (a) => Math.hypot(a.x - k.x, a.y - k.y) < 18; return (g.animais || []).filter(perto).length * BOI_CARGA + seguidores(g).filter(perto).length * SEG_CARGA + (g.cavalo && g.cavalo.montado && g.cavalo.tipo === 'carga' ? 40 : 0); };
 export function chamarSeguidor(g, msg) {
   if (seguidores(g).length >= SEG_MAX) return `Já são ${SEG_MAX} camponeses com você.`;
   const k = g.king; let b = null, bd = 25;

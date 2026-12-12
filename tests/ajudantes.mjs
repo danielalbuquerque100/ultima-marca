@@ -23,6 +23,8 @@ const ald=g.aldeoes.length; ok(ald>0,"há camponeses no jogo ("+ald+")");
 for(let i=0;i<30;i++) step(g,{mx:0,my:0},0.1); ok(An.chamarSeguidor(g,()=>{})===null && An.seguidores(g).length===1,"chama camponês");
 for(let i=0;i<200;i++){ g.king.x+=0.03; step(g,{mx:0,my:0},0.1);} const sg=An.seguidores(g)[0]; ok(Math.hypot(sg.x-g.king.x,sg.y-g.king.y)<6,"camponês acompanha o rei");
 ok(R.cargaMax(g)>=42,"seguidor aumenta a mochila ("+R.cargaMax(g)+")");
+// cavalos
+import("../src/sim/vida.js").then((Vi)=>{ const c=Vi.cavalo(g); c.tem=true; c.montado=true; g.estoque.ouro=500; ok(Vi.trocaCavalo(g,"carga",()=>{})===null && R.cargaMax(g)>=70,"cavalo de carga aumenta a mochila ("+R.cargaMax(g)+")"); Vi.trocaCavalo(g,"guerra",()=>{}); ok(Vi.velCavalo(g)===2.0 && Vi.danoCavalo(g)===1.3,"cavalo de guerra: mais veloz e +30% dano"); console.log(falhas?`\n${falhas} FALHA(S)`:`\nTodos os testes de ajudantes passaram`); process.exit(falhas?1:0); });
 // save
 const h=fromSave(JSON.parse(JSON.stringify(toSave(g)))); ok(h.escudeiro && h.ferram && Array.isArray(h.animais),"save guarda escudeiro, ferramentas e bois");
 // jogo normal (testes antigos) mantém ferramentas liberadas

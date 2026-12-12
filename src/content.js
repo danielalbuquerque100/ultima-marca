@@ -9,11 +9,22 @@ export const COMO_JOGAR_PADRAO = {
       dicas: ['Você não precisa ter pressa em atacar. Mas o Barão também não espera: ele cresce o tempo todo.'] },
     { id: 'controles_toque', titulo: 'Controles no celular', paragrafos: [
       'Joystick (canto esquerdo): arraste para andar.',
-      'Atacar: golpe de espada na direção em que você olha. Esquivar: um pulo rápido para o lado, gasta fôlego.'],
+      'Atacar: golpe de espada na direção em que você olha. Esquivar: um avanço rápido na direção em que você anda, gasta pouco fôlego e te protege do golpe.'],
       dicas: ['Esquivar no último instante evita muito dano.'] },
     { id: 'controles_teclado', titulo: 'Controles no computador', paragrafos: [
       'Andar: W A S D ou setas. Atacar: Espaço ou J. Esquivar: Shift ou K. Coletar/consertar/absorver: segure E.',
       'Painéis: R Reino, X Exército, V Barão, B Construir, M Mapa, Esc Menu. O: muda a ordem dos soldados. 1 a 4: feitiços.'] },
+    { id: 'ajudantes', titulo: 'Ajudantes, ferramentas e montaria', paragrafos: [
+      'No começo você tem quase nada. Corte madeira com as mãos, guarde no refúgio e faça um machado de madeira em ☰ → Ajudantes e ferramentas. Depois faça a picareta de pedra: sem ela a montanha (ferro) fica trancada. Com ferro, as ferramentas de ferro coletam quase 4 vezes mais rápido.',
+      'O escudeiro Tomé é seu ajudante: mande cortar madeira, quebrar pedra, construir a paliçada em volta do forte, consertar prédios ou guardar um ponto. Ele cumpre sozinho, luta contra quem chegar perto, pode cair em combate (volta em 45 segundos) e sobe de nível matando.',
+      'A mochila enche rápido: use bois (+30 cada, até 2), camponeses que seguem você (+12 cada, até 3), o cavalo de carga (+40 montado) e o ponto de habilidade Mochila.',
+      'Cavalo: compre numa vila aliada (80 de ouro), monte e desmonte com H. Depois escolha cavalo de carga ou de guerra (mais rápido, +30% de dano).'],
+      dicas: ['Os animais e camponeses só ajudam na mochila quando estão perto de você.'] },
+    { id: 'mundo', titulo: 'Mundo vivo, chefes e conquistas', paragrafos: [
+      'Há 48 baús espalhados pelo mundo (alguns guardados por bandidos) e viajantes andando entre as vilas: converse para ganhar o mapa de um tesouro, ou salve caravanas atacadas por bandidos. Assaltar viajantes derruba sua fama e as vilas aliadas passam a pagar menos.',
+      'Chefes avisam o golpe no chão com um círculo vermelho: saia dele ou esquive. Abaixo de metade da vida eles entram em fúria e chamam reforços.',
+      'Cada nível dá 1 ponto de habilidade (Força, Vigor, Fôlego, Sorte, Liderança, Mochila). Há 21 conquistas que pagam ouro e experiência. Às vezes chove.'],
+      dicas: ['Matar rápido forma combo: com 5 abates seguidos você ataca mais rápido. Golpes críticos aparecem em dourado.'] },
     { id: 'refugio', titulo: 'O Refúgio (sua base)', paragrafos: [
       'Construa na aba Construir: casas, fazenda, serraria, pedreira, mina, mercado, quartel, forja, paliçada, muralha, portão e torres. Torres atiram sozinhas; portões deixam você passar e barram inimigos.',
       'Colete madeira (floresta), pedra (colinas) e ferro (montanha) segurando Coletar, e volte ao refúgio para guardar. Se o rei morrer, perde o que carregava. Segurar Coletar de frente para um prédio ferido conserta (gasta madeira).',

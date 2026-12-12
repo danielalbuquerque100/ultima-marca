@@ -1,0 +1,15 @@
+﻿import { newGame, toSave, fromSave } from "../src/sim/game.js"; import * as Lt from "../src/sim/loot.js";
+let falhas=0; const ok=(c,m)=>{console.log((c?"OK   ":"FALHA")+" "+m); if(!c) falhas++;};
+const g=newGame(7); g.semCrit=true; g.king.nivel=10;
+const h={msg(){},fx(){},som(){}};
+const it=Lt.dropa(g,"chefe",h,1); ok(it && (it.raridade==="epico"||it.raridade==="lendario") && it.afs.length>=3,"chefe solta item épico ou lendário ("+it.nome+")");
+ok(g.loot.inv.length===1,"item vai para a mochila de itens");
+for(let i=0;i<40;i++) Lt.dropa(g,"raro",h,1);
+const hp0=g.king.hpMax; const comVida=g.loot.inv.find(x=>x.afs.some(a=>a.id==="vida")); const v=comVida.afs.find(a=>a.id==="vida").v;
+ok(Lt.equipar(g,comVida.id)===null && g.loot.eq[comVida.slot]===comVida,"equipa item");
+ok(g.king.hpMax>=hp0+v,"item com vida aumenta a vida máxima");
+Lt.desequipar(g,comVida.slot); ok(g.king.hpMax===hp0,"tirar devolve a vida máxima");
+const n=g.loot.inv.length, ouro=g.estoque.ouro; Lt.vender(g,g.loot.inv[0].id); ok(g.loot.inv.length===n-1 && g.estoque.ouro>ouro,"vender dá ouro");
+for(let i=0;i<60;i++) Lt.dropa(g,"comum",h,1); ok(g.loot.inv.length<=24,"mochila de itens respeita o limite 24");
+const x=fromSave(JSON.parse(JSON.stringify(toSave(g)))); ok(x.loot.inv.length===g.loot.inv.length,"itens sobrevivem ao save");
+console.log(falhas?`\n${falhas} FALHA(S)`:"\nTodos os testes de loot passaram"); process.exit(falhas?1:0);

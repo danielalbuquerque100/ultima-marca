@@ -81,6 +81,7 @@ function abre(g, b, hooks) {
   hooks.fx(g, b.x, b.y - 1.2, `+${ouro} ouro`, '#ffd24a'); hooks.fx(g, b.x, b.y - 0.4, `+${L.xp} xp`, '#9fd0ff');
   hooks.msg(g, `${L.nome} aberto! +${ouro} de ouro${extra.length ? ', ' + extra.join(', ') : ''} e +${L.xp} xp.`);
   hooks.contaBaus(g);
+  if (hooks.drop) hooks.drop(g, b.raridade, hooks, b.raridade === 'comum' ? 0.4 : 1);
 }
 
 export const abertos = (g) => g.baus.filter((b) => b.aberto).length;
@@ -129,7 +130,18 @@ export function comprarCavalo(g, msg) {
   g.estoque.ouro -= CAVALO_CUSTO; c.tem = true; c.montado = true; msg(g, 'Cavalo comprado! Toque no botão do cavalo (ou tecla H) para montar e desmontar. Montado você corre muito mais.'); return null;
 }
 export function alternaCavalo(g, msg) { const c = cavalo(g); if (!c.tem) return 'Você não tem cavalo. Compre um numa vila aliada.'; c.montado = !c.montado; msg(g, c.montado ? 'Você montou.' : 'Você desmontou.'); return null; }
-export const velCavalo = (g) => (g.cavalo && g.cavalo.montado ? 1.75 : 1);
+export const CAV_TIPOS = {
+  carga: { nome: 'Cavalo de carga', custo: 120, desc: 'Montado, aumenta sua mochila em +40. Um pouco mais lento.' },
+  guerra: { nome: 'Cavalo de guerra', custo: 150, desc: 'Montado, você é mais rápido e causa +30% de dano.' },
+};
+export function trocaCavalo(g, tipo, msg) {
+  const c = cavalo(g), t = CAV_TIPOS[tipo]; if (!c.tem) return 'Compre um cavalo primeiro, numa vila aliada.';
+  if (c.tipo === tipo) return 'Seu cavalo já é desse tipo.';
+  if (g.estoque.ouro < t.custo) return `Faltam ${t.custo - g.estoque.ouro} de ouro.`;
+  g.estoque.ouro -= t.custo; c.tipo = tipo; msg(g, `Seu cavalo agora é um ${t.nome.toLowerCase()}.`); return null;
+}
+export const velCavalo = (g) => (g.cavalo && g.cavalo.montado ? (g.cavalo.tipo === 'guerra' ? 2.0 : g.cavalo.tipo === 'carga' ? 1.55 : 1.75) : 1);
+export const danoCavalo = (g) => (g.cavalo && g.cavalo.montado && g.cavalo.tipo === 'guerra' ? 1.3 : 1);
 
 // ---- caravana em perigo: bandidos atacam um viajante; salve-o e ganhe fama e ouro ----
 export function passoEventos(g, dt, hooks) {
