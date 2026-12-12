@@ -18,7 +18,7 @@ Regra: a v2.0 já está no ar. A v3 nasce neste ramo e só sobe com o "pode publ
 - Cavernas e ruínas com andares, chefes opcionais e itens lendários.
 - Raridade "set" (conjunto) para equipamentos.
 
-## Pacote 5: depois da vitória (NÃO COMEÇADO: exige gerar um segundo mapa)
+## Pacote 5: depois da vitória (VERSÃO ENXUTA FEITA: depois da vitória um Arauto da Névoa ataca a cada 6 dias, cada um mais forte; o segundo mapa do continente ficou de fora)
 - Ao cair os 4 senhores, a Névoa abre e o continente aparece como segundo mapa, com portos e novas facções.
 
 ## Ordem sugerida

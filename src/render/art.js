@@ -437,7 +437,7 @@ function silhueta(c) { // versão toda branca (para o flash de dano)
 export function buildMobs() {
   const faz = (g, w, h) => { const c = cv(w, h); grade(c.getContext('2d'), g, 0, 0, PAL_MOB); return { n: c, f: silhueta(c), w, h }; };
   const inim = (tipo) => { const c = sprSoldado(tipo, 'lado', 0); return { n: c, f: silhueta(c), w: 12, h: 17 }; };
-  return { bandido: faz(BANDIDO, 13, 16), lobo: faz(LOBO, 16, 10), saqueador: inim('saqueador'), soldado: inim('soldado'), barao: inim('barao'), brutamontes: inim('brutamontes'), espiao: inim('espiao'), capitao: inim('capitao'), cultista: inim('cultista'), nomade: inim('nomade'), cacador: inim('cacador'), minerador: inim('minerador'), karzano: inim('karzano'), nordico: inim('nordico'), morvano: inim('morvano'), emir: inim('emir'), jarl: inim('jarl'), condessa: inim('condessa'), ulfgar: inim('ulfgar'), ironar: inim('ironar'), velkan: inim('velkan'), alvar: inim('alvar') };
+  return { bandido: faz(BANDIDO, 13, 16), lobo: faz(LOBO, 16, 10), saqueador: inim('saqueador'), soldado: inim('soldado'), barao: inim('barao'), brutamontes: inim('brutamontes'), espiao: inim('espiao'), arauto: inim('arauto'), capitao: inim('capitao'), cultista: inim('cultista'), nomade: inim('nomade'), cacador: inim('cacador'), minerador: inim('minerador'), karzano: inim('karzano'), nordico: inim('nordico'), morvano: inim('morvano'), emir: inim('emir'), jarl: inim('jarl'), condessa: inim('condessa'), ulfgar: inim('ulfgar'), ironar: inim('ironar'), velkan: inim('velkan'), alvar: inim('alvar') };
 }
 
 // ---------- soldados (12x17, 3 vistas x 3 quadros por tipo) ----------
@@ -456,6 +456,7 @@ const ROUPA = {
   ironar: { corpo: '#7a7a86', sombra: '#54545e', topo: '#c9a23a', luz: '#a8a8b8' },
   velkan: { corpo: '#5a2f7a', sombra: '#3b1f52', topo: '#9be86a', luz: '#8a52b8' },
   alvar: { corpo: '#2f6a78', sombra: '#1f4752', topo: '#d6e8ea', luz: '#4f9aaa' },
+  arauto: { corpo: '#2a2f55', sombra: '#171a33', topo: '#e8d58a', luz: '#6a7ad8' },
   capitao: { corpo: '#7a1e1e', sombra: '#4e1212', topo: '#c8c8d0', luz: '#a63a3a' },
   cultista: { corpo: '#3b4a2a', sombra: '#252f1a', topo: '#9ad05a', luz: '#5a6e3a' },
   nomade: { corpo: '#c9a46a', sombra: '#977a48', topo: '#e8dcc0', luz: '#e0c08a' },
