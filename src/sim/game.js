@@ -22,6 +22,8 @@ import * as Ch from './chefes.js';
 import * as Lt from './loot.js';
 import * as Pe from './pedidos.js';
 import * as Ca from './campanha.js';
+import * as Ms from './masmorras.js';
+import * as Su from './surpresas.js';
 const HK ={ msg: (g, t) => msg(g, t), fx: (...a) => fx(...a), xp: (g, x) => ganhaXp(g, x) };
 
 export const DIA_SEG = 240;              // 1 dia de jogo = 240 s reais (a 1x)
@@ -50,6 +52,12 @@ export const TIPOS = {
   cacador: { nome: 'Caçador do Gelo', hp: 58, dano: 13, vel: 3.1, alcance: 1.15, aggro: 9, wind: 0.5, cd: 1.1, xp: 17, r: 0.34, ouro: 7 },
   minerador: { nome: 'Minerador Rebelde', hp: 64, dano: 12, vel: 2.6, alcance: 1.15, aggro: 7, wind: 0.6, cd: 1.2, xp: 16, r: 0.35, ouro: 8 },
   arauto: { nome: 'Arauto da Névoa', hp: 900, dano: 30, vel: 3.0, alcance: 1.6, aggro: 20, wind: 0.55, cd: 1.1, xp: 400, r: 0.5, ouro: 250, escala: 1.9, capitao: true },
+  g_raizes: { nome: 'Guardião das Raízes', hp: 280, dano: 18, vel: 2.4, alcance: 1.6, aggro: 30, wind: 0.6, cd: 1.3, xp: 300, r: 0.5, ouro: 60, escala: 1.6, capitao: true, golpe: 'anel' },
+  g_tumulo: { nome: 'Rei do Túmulo', hp: 340, dano: 22, vel: 2.2, alcance: 1.5, aggro: 30, wind: 0.7, cd: 1.4, xp: 420, r: 0.46, ouro: 120, escala: 1.6, capitao: true, golpe: 'chuva', chama: 'soldado' },
+  g_lodo: { nome: 'Mãe do Lodo', hp: 360, dano: 20, vel: 2.0, alcance: 1.7, aggro: 30, wind: 0.6, cd: 1.3, xp: 480, r: 0.55, ouro: 90, escala: 1.6, capitao: true, golpe: 'nuvem', chama: 'cultista' },
+  g_abade: { nome: 'O Abade que Ainda Reza', hp: 380, dano: 24, vel: 3.0, alcance: 1.6, aggro: 30, wind: 0.5, cd: 1.1, xp: 600, r: 0.44, ouro: 150, escala: 1.7, capitao: true, golpe: 'marca', some: true },
+  g_jarl: { nome: 'Jarl Congelado de Hrafnholm', hp: 460, dano: 28, vel: 2.6, alcance: 1.7, aggro: 30, wind: 0.65, cd: 1.3, xp: 900, r: 0.5, ouro: 220, escala: 1.8, capitao: true, golpe: 'linha', chama: 'soldado' },
+  g_wyrm: { nome: 'Wyrm de Pedra', hp: 700, dano: 32, vel: 2.2, alcance: 2.2, aggro: 30, wind: 0.8, cd: 1.6, xp: 1400, r: 0.7, ouro: 400, escala: 2.0, capitao: true, golpe: 'fogo' },
   capitao: { nome: 'Capitão do Cerco', hp: 300, dano: 22, vel: 2.8, alcance: 1.4, aggro: 16, wind: 0.6, cd: 1.2, xp: 120, r: 0.42, ouro: 70, escala: 1.5, capitao: true },
   karzano: { nome: 'Guerreiro de Karzan', hp: 40, dano: 10, vel: 3.7, alcance: 1.05, aggro: 8, wind: 0.4, cd: 1.0, xp: 13, r: 0.32, ouro: 6 },
   nordico: { nome: 'Guerreiro do Gelo', hp: 78, dano: 14, vel: 2.5, alcance: 1.2, aggro: 8, wind: 0.6, cd: 1.3, xp: 20, r: 0.36, ouro: 8 },
@@ -126,7 +134,7 @@ export function newGame(seed = 1337, opts = {}) {
   Lt.iniciar(g); Pe.iniciar(g);
   g.ferram = opts.magro ? { machado: 0, picareta: 0 } : { machado: 1, picareta: 1 };
   if (opts.magro) g.estoque = { madeira: 0, pedra: 0, comida: 25, ferro: 0, ouro: 0 };
-  E.iniciarEconomia(g); g.diaEco = 1; S.iniciarSoldados(g); B.iniciarBarao(g); M.iniciarMagia(g); Gu.iniciarGuerra(g); Ca.iniciar(g); Ev.iniciarEventos(g); g.mi = Mi.novo(); P.iniciarPovo(g); Re.iniciarReinos(g); V.iniciarVilas(g); Vi.iniciarVida(g); An.iniciarAnimais(g); if (opts.magro) Es.iniciarEscudeiro(g, m.x + 2, m.y + 5); else { S.darSoldado(g, 'milicia', m.x + 1.8, m.y + 4.4); S.darSoldado(g, 'milicia', m.x + 3.4, m.y + 4.4); } g.proxRaid = 11; g.faunaT = 0;
+  E.iniciarEconomia(g); g.diaEco = 1; S.iniciarSoldados(g); B.iniciarBarao(g); M.iniciarMagia(g); Gu.iniciarGuerra(g); Ca.iniciar(g); Ms.iniciar(g, achaChao); Su.iniciar(g); Ev.iniciarEventos(g); g.mi = Mi.novo(); P.iniciarPovo(g); Re.iniciarReinos(g); V.iniciarVilas(g); Vi.iniciarVida(g); An.iniciarAnimais(g); if (opts.magro) Es.iniciarEscudeiro(g, m.x + 2, m.y + 5); else { S.darSoldado(g, 'milicia', m.x + 1.8, m.y + 4.4); S.darSoldado(g, 'milicia', m.x + 3.4, m.y + 4.4); } g.proxRaid = 11; g.faunaT = 0;
   for (const p of g.barao.postos) { const [px, py] = achaChao(world, p.x, p.y); p.x = px; p.y = py; }
   spawnInicial(g);
   return g;
@@ -171,6 +179,22 @@ function gaerik(g, valor) {
   else { if (b) { b.hp = 0; b.sumiu = true; } for (const e of g.ents) if (e.porto && e.hp > 0) { e.hp = 0; e.sumiu = true; } g.porto.derrotado = true; ganhaXp(g, 800); msg(g, 'O Barão Gaerik se rendeu e jurou lealdade. A guarda dele baixa as armas. O farol continua aceso.'); }
 }
 const CAH = { enfileira: (g, c) => Mi.enfileira(g, c), msg: (g, t) => msg(g, t), capacidade: (g) => R.capacidade(g), ganhaXp: (g, x) => ganhaXp(g, x), companheiro, gaerik, lugarChefe: (g, id) => lugarChefe(g, id) };
+// v4: o forte cresce com a história. Cada estágio: mais vida para o forte, povo mais animado e uma cena.
+const CASTELO = [null, null,
+  { nome: 'Forte de Pedra', texto: 'Pedreiros do Vale trocaram a base podre por pedra. Pela primeira vez em anos, o forte parece que vai durar.' },
+  { nome: 'Castelo da Marca', texto: 'Duas torres de pedra sobem dos lados do portão. Os viajantes já chamam o seu forte de castelo.' },
+  { nome: 'Castelo de Aldermar', texto: 'A torre de menagem está pronta, alta o bastante para ver o mar. Daqui de cima, a ilha parece sua.' },
+  { nome: 'Cidadela Real', texto: 'O estandarte dourado sobe ao topo. Não é mais um forte de madeira com doze famílias: é a sede de um reino.' }];
+export function castelo(g) {
+  if (!g.camp) return; const n = Math.min(5, Ca.ato(g)); if (n <= (g.castelo || 1)) return;
+  g.castelo = n; const f = R.forte(g); if (f) { f.hpMax = 900 + (n - 1) * 450; f.hp = f.hpMax; }
+  if (typeof g.moral === 'number') g.moral = Math.min(100, g.moral + 8);
+  const c = CASTELO[n]; Mi.enfileira(g, { titulo: `🏰 ${c.nome}`, texto: c.texto + ` (O forte agora aguenta ${900 + (n - 1) * 450} de dano.)` }); som(g, 'construir');
+}
+const HMS = { spawn: (...a) => novoInimigo(...a), achaChao: (...a) => achaChao(...a), msg: (...a) => msg(...a), som: (g, n) => som(g, n), enfileira: (g, c) => Mi.enfileira(g, c), nome: (t) => TIPOS[t].nome,
+  drop: (g, t, c) => Lt.dropa(g, t, HKV, c), capacidade: (g) => R.capacidade(g), ganhaXp: (g, x) => ganhaXp(g, x) };
+const HSU = { ...HMS, nivelZona: (g, x, y) => nivelZona(g, x, y), emCasa: (g) => R.dentroDoRefugio(g, g.king.x, g.king.y), perigo: (...a) => Ch.perigo(...a), darSoldado: (g, t, x, y) => S.darSoldado(g, t, x, y) };
+CAH.surpresa = (g, chave, i) => Su.escolher(g, chave, i, HSU);
 export { CAH, lugarChefe };
 // o chefe final aparece no farol quando chega a hora
 function arautoFinal(g) {
@@ -183,7 +207,7 @@ function arautoFinal(g) {
     msg(g, 'ALDRIC: «Venha, majestade. Venha ver o que a Névoa fez com duzentos anos de paciência.»'); g.tremor = 0.8; som(g, 'alerta');
   }
 }
-const HKV = { aoBau: (...a) => Pe.aoBau(...a), drop: (...a) => Lt.dropa(...a), ferir: (...a) => ferirRei(...a), dano: (...a) => danoNoInimigo(...a), som: (g, n) => som(g, n), refugio: (g, x, y) => R.dentroDoRefugio(g, x, y), dir: dirNome4, spawn: (...a) => novoInimigo(...a), msg: (...a) => msg(...a), escala: (g) => escalaDia(g), ganhaOuro, ganhaXp: (...a) => ganhaXp(...a), fx: (...a) => fx(...a), cap: (g) => R.capacidade(g), contaBaus: () => {} };
+const HKV = { aoBau: (...a) => Pe.aoBau(...a), drop: (...a) => Lt.dropa(...a), ferir: (...a) => ferirRei(...a), dano: (...a) => danoNoInimigo(...a), som: (g, n) => som(g, n), refugio: (g, x, y) => R.dentroDoRefugio(g, x, y), dir: dirNome4, spawn: (...a) => novoInimigo(...a), msg: (...a) => msg(...a), escala: (g) => escalaDia(g), ganhaOuro, ganhaXp: (...a) => ganhaXp(...a), fx: (...a) => fx(...a), cap: (g) => R.capacidade(g), contaBaus: () => {}, andavel: (g, x, y) => walkable(g.world, x, y, true) };
 export const som = (g, n) => { if (g.som.length < 14) g.som.push(n); };
 const fx = (g, x, y, txt, cor) => {
   g.fx.push({ x, y, txt, cor, t: 0 }); if (g.fx.length > 40) g.fx.shift();
@@ -234,6 +258,7 @@ export function morrer(g) {
 function danoNoInimigo(g, e, dano, porRei, crit) {
   const tp = TIPOS[e.tipo];
   if (e.hp <= 0 || e.rendido) return;
+  if (e.resist) dano = Math.max(1, Math.round(dano * (1 - e.resist)));   // couraça de pedra e afins
   e.hp -= dano; e.flash = 0.12; if (porRei) e.furia = 14;       // quem apanha persegue sem limite
   if (e.tipo === 'barao' && g.camp && !g.camp.escolhas.gaerik && e.hp < e.hpMax * 0.3) {   // v4: o Barão se rende e o rei decide
     e.hp = Math.max(1, e.hp); e.rendido = true; e.wind = 0; fx(g, e.x, e.y - 1.4, 'RENDIDO', '#ffe27a'); Ca.rendeGaerik(g, CAH); return;
@@ -612,7 +637,7 @@ export function step(g, input, dt) {
   B.passoPartidas(g, dt, { aviso: msg, dia: dayOf });
   B.passoPostos(g, dt, { spawn: novoInimigo, tomou: tomouPosto });
   Gu.passoPorto(g, dt, { spawn: novoInimigo, msg, fala: B.falaBatalha, podeBarao: (gg) => !gg.camp || Ca.ato(gg) >= 3 && (Ca.passoFeito(gg, 'postos') || !Ca.atual(gg)) });
-  Ca.passo(g, dt, CAH); arautoFinal(g);
+  Ca.passo(g, dt, CAH); arautoFinal(g); Ch.passoPerigos(g, dt, HKV); Ms.passo(g, dt, HMS); castelo(g); if (!g.semBarao) Su.passo(g, dt, HSU);
   Mi.passo(g, dt, HK); chefesIlha(g, dt); faunaSelvagem(g, dt); Vi.passoVida(g, dt, HKV); Cq.checa(g, HKV); An.passoAnimais(g, dt); Es.passoEscudeiro(g, dt, HKV); if (!g.semBarao) { Vi.passoEventos(g, dt, HKV); Vi.passoSocorro(g, HKV); }
   Re.passoReinos(g, dt, { spawn: novoInimigo, msg, dia: dayOf, escala: escalaDia });
   V.passo(g, dt, { spawn: novoInimigo, msg, dia: dayOf, escala: escalaDia, xp: ganhaXp });
@@ -625,11 +650,11 @@ export function step(g, input, dt) {
 }
 
 export function toSave(g) {
-  return { fim: !!g.fimDeJogo, v: 5, seed: g.seed, camp: Ca.serialize(g), t: g.t, king: g.king, ents: g.ents.filter((e) => !e.cap && !e.vila), reinos: Re.serialize(g), vida: Vi.serialize(g), cercoN: g.cercoN || 0, proxArauto: g.proxArauto, araN: g.araN || 0, festaDia: g.festaDia, cavalo: g.cavalo || null, loot: Lt.serialize(g), pedidos: Pe.serialize(g), ferram: g.ferram, animais: An.serialize(g), escudeiro: Es.serialize(g), conq: Cq.serialize(g), abates: g.abates || 0, salvos: g.salvos || 0, vilas: V.serialize(g), nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g), exercito: S.serialize(g), barao: B.serialize(g), magia: M.serialize(g), guerra: Gu.serialize(g), eventos: Ev.serialize(g), mi: Mi.serialize(g) };
+  return { fim: !!g.fimDeJogo, v: 5, seed: g.seed, camp: Ca.serialize(g), masm: Ms.serialize(g), sur: Su.serialize(g), castelo: g.castelo || 1, t: g.t, king: g.king, ents: g.ents.filter((e) => !e.cap && !e.vila && !e.masm), reinos: Re.serialize(g), vida: Vi.serialize(g), cercoN: g.cercoN || 0, proxArauto: g.proxArauto, araN: g.araN || 0, festaDia: g.festaDia, cavalo: g.cavalo || null, loot: Lt.serialize(g), pedidos: Pe.serialize(g), ferram: g.ferram, animais: An.serialize(g), escudeiro: Es.serialize(g), conq: Cq.serialize(g), abates: g.abates || 0, salvos: g.salvos || 0, vilas: V.serialize(g), nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g), exercito: S.serialize(g), barao: B.serialize(g), magia: M.serialize(g), guerra: Gu.serialize(g), eventos: Ev.serialize(g), mi: Mi.serialize(g) };
 }
 export function fromSave(s) {
   if (!s || s.v < 5) throw new Error('save de versão antiga');   // v4 (save v5): mundo novo e maior, save velho não serve
-  const g = newGame(s.seed); Ca.restaurar(g, s.camp);
+  const g = newGame(s.seed); Ca.restaurar(g, s.camp); Ms.restaurar(g, s.masm); Su.restaurar(g, s.sur); g.castelo = s.castelo || 1;
   g.t = s.t; Object.assign(g.king, s.king); g.fimDeJogo = !!s.fim;
   if (!walkable(g.world, g.king.x, g.king.y)) { const f = R.forte(g); [g.king.x, g.king.y] = achaChao(g.world, f.x + 1.5, f.y + 4); }
   if (Array.isArray(s.ents)) g.ents = s.ents;

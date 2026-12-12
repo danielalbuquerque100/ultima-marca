@@ -339,6 +339,7 @@ export function passo(g, dt, h) {
 // a escolha numa carta de decisão
 export function escolher(g, carta, i, h) {
   if (carta.chave === 'gaerik') return escolherGaerik(g, i, h);
+  if (carta.chave && carta.chave.startsWith('sur_')) return h.surpresa ? h.surpresa(g, carta.chave, i) : '';
   const p = PASSOS.find((q) => q.escolhas && q.escolhas.chave === carta.chave); if (!p) return '';
   const op = p.escolhas.ops[i]; if (!op) return '';
   g.camp.escolhas[carta.chave] = op.valor;

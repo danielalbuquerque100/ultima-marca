@@ -52,8 +52,8 @@ export function passoVida(g, dt, hooks) {
     const d = Math.hypot(b.x - k.x, b.y - k.y);
     if (b.guarda && !b.guardaNasceu && d < 17) {
       b.guardaNasceu = true; const n = b.raridade === 'epico' ? 4 : 2;
-      for (let i = 0; i < n; i++) hooks.spawn(g, 'bandido', b.x + Math.cos(i * 2.2) * 2.5, b.y + Math.sin(i * 2.2) * 2.5, { selv: true, ancora: { x: b.x, y: b.y }, escala: hooks.escala(g) });
-      if (b.raridade === 'epico' && b.id % 2 === 0) { hooks.spawn(g, 'capitao', b.x, b.y - 3, { selv: true, ancora: { x: b.x, y: b.y }, escala: Math.max(1, hooks.escala(g) * 0.9), covil: b.id }); hooks.msg(g, 'Um COVIL! Um capitão e seus homens guardam um tesouro épico. Perigoso, mas o prêmio é enorme.'); }
+      for (let i = 0; i < n; i++) hooks.spawn(g, 'bandido', b.x + Math.cos(i * 2.2) * 2.5, b.y + Math.sin(i * 2.2) * 2.5, { selv: true, ancora: { x: b.x, y: b.y } });   // v4: força da região
+      if (b.raridade === 'epico' && b.id % 2 === 0) { hooks.spawn(g, 'capitao', b.x, b.y - 3, { selv: true, ancora: { x: b.x, y: b.y }, covil: b.id }); hooks.msg(g, 'Um COVIL! Um capitão e seus homens guardam um tesouro épico. Perigoso, mas o prêmio é enorme.'); }
       else hooks.msg(g, 'Bandidos guardam um baú de tesouro por perto!');
     }
     if (d < 1.4 && !g.ents.some((e) => e.hp > 0 && e.selv && Math.hypot(e.x - b.x, e.y - b.y) < 6)) abre(g, b, hooks);

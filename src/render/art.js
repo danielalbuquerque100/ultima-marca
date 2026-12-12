@@ -437,7 +437,7 @@ function silhueta(c) { // versão toda branca (para o flash de dano)
 export function buildMobs() {
   const faz = (g, w, h) => { const c = cv(w, h); grade(c.getContext('2d'), g, 0, 0, PAL_MOB); return { n: c, f: silhueta(c), w, h }; };
   const inim = (tipo) => { const c = sprSoldado(tipo, 'lado', 0); return { n: c, f: silhueta(c), w: 12, h: 17 }; };
-  return { bandido: faz(BANDIDO, 13, 16), lobo: faz(LOBO, 16, 10), saqueador: inim('saqueador'), soldado: inim('soldado'), barao: inim('barao'), brutamontes: inim('brutamontes'), espiao: inim('espiao'), arauto: inim('arauto'), capitao: inim('capitao'), cultista: inim('cultista'), nomade: inim('nomade'), cacador: inim('cacador'), minerador: inim('minerador'), karzano: inim('karzano'), nordico: inim('nordico'), morvano: inim('morvano'), emir: inim('emir'), jarl: inim('jarl'), condessa: inim('condessa'), ulfgar: inim('ulfgar'), ironar: inim('ironar'), velkan: inim('velkan'), alvar: inim('alvar') };
+  return { bandido: faz(BANDIDO, 13, 16), lobo: faz(LOBO, 16, 10), saqueador: inim('saqueador'), soldado: inim('soldado'), barao: inim('barao'), brutamontes: inim('brutamontes'), espiao: inim('espiao'), arauto: inim('arauto'), capitao: inim('capitao'), cultista: inim('cultista'), nomade: inim('nomade'), cacador: inim('cacador'), minerador: inim('minerador'), karzano: inim('karzano'), nordico: inim('nordico'), morvano: inim('morvano'), emir: inim('emir'), jarl: inim('jarl'), condessa: inim('condessa'), ulfgar: inim('ulfgar'), ironar: inim('ironar'), velkan: inim('velkan'), alvar: inim('alvar'), aldric: inim('aldric'), g_raizes: inim('g_raizes'), g_tumulo: inim('g_tumulo'), g_lodo: inim('g_lodo'), g_abade: inim('g_abade'), g_jarl: inim('g_jarl'), g_wyrm: inim('g_wyrm') };
 }
 
 // ---------- soldados (12x17, 3 vistas x 3 quadros por tipo) ----------
@@ -457,6 +457,13 @@ const ROUPA = {
   velkan: { corpo: '#5a2f7a', sombra: '#3b1f52', topo: '#9be86a', luz: '#8a52b8' },
   alvar: { corpo: '#2f6a78', sombra: '#1f4752', topo: '#d6e8ea', luz: '#4f9aaa' },
   arauto: { corpo: '#2a2f55', sombra: '#171a33', topo: '#e8d58a', luz: '#6a7ad8' },
+  aldric: { corpo: '#d8d4cc', sombra: '#8a8680', topo: '#3a3f6a', luz: '#f4f2ee' },
+  g_raizes: { corpo: '#4a6a2a', sombra: '#2e4418', topo: '#7a5a2a', luz: '#6e9a3e' },
+  g_tumulo: { corpo: '#c8c0a8', sombra: '#8a826c', topo: '#d9b23a', luz: '#e8e2cc' },
+  g_lodo: { corpo: '#3a4a3a', sombra: '#1e2a1e', topo: '#6a8a3a', luz: '#5a6e4a' },
+  g_abade: { corpo: '#2a2228', sombra: '#141014', topo: '#c8c0d0', luz: '#4a3a48' },
+  g_jarl: { corpo: '#a8c8e8', sombra: '#6a8aa8', topo: '#f0f6ff', luz: '#d0e4f8' },
+  g_wyrm: { corpo: '#7a2a1a', sombra: '#4a160c', topo: '#e8a03a', luz: '#a84a2a' },
   capitao: { corpo: '#7a1e1e', sombra: '#4e1212', topo: '#c8c8d0', luz: '#a63a3a' },
   cultista: { corpo: '#3b4a2a', sombra: '#252f1a', topo: '#9ad05a', luz: '#5a6e3a' },
   nomade: { corpo: '#c9a46a', sombra: '#977a48', topo: '#e8dcc0', luz: '#e0c08a' },

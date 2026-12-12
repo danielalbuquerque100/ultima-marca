@@ -64,6 +64,7 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
   itens.push({ y: g.porto.y * TS, f: () => drawFarol(ctx, g.porto, cam, tempo) });
   for (const r of g.reinos || []) { const px = r.x * TS - cam.x, py = r.y * TS - cam.y; if (px < -160 || py < -160 || px > vw + 160 || py > vh + 160) continue; itens.push({ y: (r.y + 2) * TS, f: () => drawCapital(ctx, r, cam, tempo) }); }
   for (const e of g.ents) if (e.tele) itens.push({ y: -1e9, f: () => drawTele(ctx, e, cam) });
+  for (const p of g.perigos || []) itens.push({ y: -1e9, f: () => drawPerigo(ctx, p, cam) });
   for (const b of g.baus || []) {
     if (b.aberto) continue; const px = b.x * TS - cam.x, py = b.y * TS - cam.y; if (px < -40 || py < -40 || px > vw + 40 || py > vh + 40) continue;
     itens.push({ y: b.y * TS, f: () => drawBau(ctx, b, cam, tempo) });
@@ -75,6 +76,7 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
     if (v.estado !== 'hostil') for (const a of v.gente) itens.push({ y: a.y * TS, f: () => drawSoldado(ctx, a, cam, tempo) });
   }
   for (const r of g.magia.ruinas) itens.push({ y: r.y * TS + 8, f: () => drawRuina(ctx, r, cam, tempo) });
+  for (const l of (g.masm && g.masm.lista) || []) itens.push({ y: l.y * TS + 6, f: () => drawMasmorra(ctx, l, cam, tempo, g.masm.feitas.includes(l.id), g.masm.ativa && g.masm.ativa.id === l.id) });
   for (const s of g.soldados) itens.push({ y: s.y * TS, f: () => { drawSoldado(ctx, s, cam, tempo); if (s.heroi) drawEtiqueta(ctx, { x: s.x, y: s.y, nome: '★ ' + s.nomeHeroi }, cam); } });
   if (g.escudeiro && !(g.escudeiro.caido > 0)) itens.push({ y: g.escudeiro.y * TS, f: () => { drawSoldado(ctx, g.escudeiro, cam, tempo); drawEtiqueta(ctx, g.escudeiro, cam); } });
   for (const a of g.animais || []) itens.push({ y: a.y * TS, f: () => drawBoi(ctx, a, cam, tempo) });
@@ -82,7 +84,7 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
   for (const b of g.constr) {
     const c = CATALOGO[b.tipo];
     if (b.x * TS + c.w * TS < cam.x - 20 || b.x * TS > cam.x + vw + 20 || b.y * TS + c.h * TS < cam.y - 60 || b.y * TS > cam.y + vh + 20) continue;
-    itens.push({ y: (b.y + c.h) * TS - (c.solido || c.portao ? 0 : TS * 0.4), f: () => drawBuilding(ctx, b, c, cam, tempo) });
+    itens.push({ y: (b.y + c.h) * TS - (c.solido || c.portao ? 0 : TS * 0.4), f: () => { drawBuilding(ctx, b, c, cam, tempo); if (b.tipo === 'forte') drawCastelo(ctx, b, cam, tempo, g.castelo || 1); } });
   }
   itens.push({ y: kyPx, f: () => drawKing(ctx, g, cam) });
   itens.sort((a, b) => a.y - b.y);
@@ -191,6 +193,31 @@ function drawMagia(ctx, g, cam, tempo) {
   }
 }
 
+// v4: o forte de madeira vira castelo conforme a história anda (g.castelo de 1 a 5)
+function torre(ctx, x, y, w, h, pedra, telhado) {
+  ctx.fillStyle = pedra; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; for (let j = 4; j < h; j += 7) ctx.fillRect(x, y + j, w, 1);
+  ctx.fillStyle = pedra; for (let i = 0; i < w; i += 6) ctx.fillRect(x + i, y - 4, 4, 4);                 // ameias
+  ctx.fillStyle = '#1a1410'; ctx.fillRect(x + w / 2 - 2, y + h * 0.35, 4, 6);                           // seteira
+  if (telhado) { ctx.fillStyle = telhado; ctx.beginPath(); ctx.moveTo(x - 3, y - 4); ctx.lineTo(x + w / 2, y - 4 - w * 0.9); ctx.lineTo(x + w + 3, y - 4); ctx.fill(); }
+}
+function bandeira(ctx, x, y, cor, tempo) {
+  ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 20); ctx.stroke();
+  const o = Math.sin(tempo * 4 + x) * 2; ctx.fillStyle = cor; ctx.beginPath(); ctx.moveTo(x, y - 20); ctx.lineTo(x + 13, y - 17 + o); ctx.lineTo(x, y - 12); ctx.fill();
+}
+function drawCastelo(ctx, b, cam, tempo, n) {
+  if (n < 2) return;
+  const px = Math.round(b.x * TS - cam.x), py = Math.round(b.y * TS - cam.y), w = 3 * TS, h = 3 * TS, P = '#8d8a84', P2 = '#a8a49c';
+  ctx.save();
+  ctx.fillStyle = P; ctx.fillRect(px - 4, py + h - 12, w + 8, 14); ctx.fillStyle = 'rgba(0,0,0,.2)'; for (let i = 0; i < w + 8; i += 9) ctx.fillRect(px - 4 + i, py + h - 12, 1, 14);   // base de pedra
+  if (n >= 3) { torre(ctx, px - 14, py + h - 58, 18, 56, P2, null); torre(ctx, px + w - 4, py + h - 58, 18, 56, P2, null); }
+  if (n >= 4) torre(ctx, px + w / 2 - 13, py - 44, 26, 64, P2, '#7a2a20');                                // torre de menagem
+  if (n >= 5) { ctx.fillStyle = '#d9b866'; ctx.beginPath(); ctx.arc(px + w / 2, py - 66, 4, 0, 7); ctx.fill(); }
+  bandeira(ctx, px - 6, py + h - 60, '#c33', tempo);
+  if (n >= 3) bandeira(ctx, px + w + 6, py + h - 60, '#c33', tempo);
+  if (n >= 4) bandeira(ctx, px + w / 2, py - 70, n >= 5 ? '#d9b866' : '#2a4aa8', tempo);
+  ctx.restore();
+}
 function drawBuilding(ctx, b, c, cam, tempo) {
   const spr = preds[b.tipo]; const w = c.w * TS, h = c.h * TS;
   const px = Math.round(b.x * TS - cam.x), py = Math.round(b.y * TS - cam.y);
@@ -227,6 +254,24 @@ function drawTele(ctx, e, cam) {
   ctx.save(); ctx.fillStyle = `rgba(255,40,30,${0.10 + 0.18 * p})`; ctx.strokeStyle = 'rgba(255,90,60,.9)'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.ellipse(px, py + 4, r, r * 0.7, 0, 0, 7); ctx.fill(); ctx.stroke();
   ctx.fillStyle = 'rgba(255,60,40,.38)'; ctx.beginPath(); ctx.ellipse(px, py + 4, r * p, r * 0.7 * p, 0, 0, 7); ctx.fill(); ctx.restore();
+}
+function drawMasmorra(ctx, l, cam, tempo, feita, ativa) {
+  const px = l.x * TS - cam.x, py = l.y * TS - cam.y; if (px < -60 || py < -60 || px > cam.vw + 60 || py > cam.vh + 60) return;
+  ctx.save();
+  ctx.fillStyle = '#4a4540'; ctx.fillRect(px - 26, py - 30, 52, 34);                     // bloco de pedra
+  ctx.fillStyle = '#5d5750'; for (let i = 0; i < 4; i++) ctx.fillRect(px - 26 + i * 13, py - 30, 12, 8);
+  ctx.fillStyle = '#0b0807'; ctx.beginPath(); ctx.moveTo(px - 14, py + 4); ctx.lineTo(px - 14, py - 14); ctx.arc(px, py - 14, 14, Math.PI, 0); ctx.lineTo(px + 14, py + 4); ctx.fill();   // boca escura
+  if (!feita) { const p = 0.5 + 0.5 * Math.sin(tempo * 3); ctx.fillStyle = `rgba(255,70,40,${0.35 + 0.4 * p})`; ctx.beginPath(); ctx.arc(px - 5, py - 12, 2.2, 0, 7); ctx.arc(px + 5, py - 12, 2.2, 0, 7); ctx.fill(); }   // olhos no escuro
+  ctx.fillStyle = '#d8d0c0'; ctx.font = '13px serif'; ctx.textAlign = 'center'; ctx.fillText(feita ? '✓' : '☠', px, py - 34);
+  if (ativa) { ctx.strokeStyle = 'rgba(255,80,50,.7)'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.ellipse(px, py, 22 * TS / 1, 22 * TS * 0.7, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+  ctx.restore();
+}
+const COR_PERIGO = { vermelho: ['255,40,30', '255,90,60'], cinza: ['150,150,175', '205,205,225'], agua: ['40,140,255', '120,200,255'] };
+function drawPerigo(ctx, p, cam) {
+  const px = p.x * TS - cam.x, py = p.y * TS - cam.y, q = 1 - p.t / p.total, r = p.r * TS, [c1, c2] = COR_PERIGO[p.cor] || COR_PERIGO.vermelho;
+  ctx.save(); ctx.fillStyle = `rgba(${c1},${0.10 + 0.2 * q})`; ctx.strokeStyle = `rgba(${c2},.9)`; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(px, py + 4, r, r * 0.7, 0, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = `rgba(${c1},.4)`; ctx.beginPath(); ctx.ellipse(px, py + 4, r * q, r * 0.7 * q, 0, 0, 7); ctx.fill(); ctx.restore();
 }
 function drawArco(ctx, k, px, py) {
   const q = 1 - k.atkT / 0.32; if (q < 0.1 || q > 0.95) return;
@@ -310,7 +355,7 @@ function drawSoldado(ctx, s, cam, tempo) {
 function drawMob(ctx, e, cam, tempo) {
   const px = Math.round(e.x * TS - cam.x), py = Math.round(e.y * TS - cam.y);
   if (px < -40 || py < -40 || px > cam.vw + 40 || py > cam.vh + 40) return;
-  const s = mobs[e.tipo], tp = TIPOS[e.tipo];
+  const s = mobs[e.tipo] || mobs.soldado, tp = TIPOS[e.tipo];
   const esc = tp.escala || 1; const w = s.w * ESCALA * esc, h = s.h * ESCALA * esc;
   ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(px, py + 6, w * 0.4, 4, 0, 0, 7); ctx.fill();
   const espelha = Math.cos(e.face) < 0;
@@ -318,7 +363,8 @@ function drawMob(ctx, e, cam, tempo) {
   ctx.save(); ctx.translate(px, py + 4 + bob);
   if (espelha) ctx.scale(-1, 1);
   if (e.wind > 0) ctx.translate(Math.sin(tempo * 60) * 1.2, 0); // treme antes de golpear
-  ctx.drawImage(e.flash > 0 ? s.f : s.n, -w / 2, -h, w, h);
+  if (e.branco && !(e.flash > 0)) ctx.filter = 'grayscale(1) brightness(2.2)';   // o Lobo Branco
+  ctx.drawImage(e.flash > 0 ? s.f : s.n, -w / 2, -h, w, h); ctx.filter = 'none';
   ctx.restore();
   if (e.wind > 0) { ctx.fillStyle = '#ff3b2f'; ctx.fillRect(px - 2, py - h - 14, 4, 9); ctx.fillRect(px - 2, py - h - 3, 4, 3); } // "!"
   const hpm = e.hpMax || tp.hp;
@@ -368,21 +414,22 @@ export function renderMinimap(g) {
   return c;
 }
 
+function seta(ctx, g, cam, vw, vh, ao, cor, corTxt) {
+  const cx = vw / 2, cy = vh / 2, sx = ao.x * TS - cam.x, sy = ao.y * TS - cam.y, t = performance.now() / 1000;
+  if (sx > 20 && sx < vw - 20 && sy > 20 && sy < vh - 20) {
+    const by = sy - 38 + Math.sin(t * 4) * 5; ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#000'; ctx.fillStyle = cor; ctx.strokeText('▼', sx, by); ctx.fillText('▼', sx, by);
+    return;
+  }
+  const a = Math.atan2(sy - cy, sx - cx); const r = Math.min((vw / 2 - 34) / Math.abs(Math.cos(a) || 1e-6), (vh / 2 - 34) / Math.abs(Math.sin(a) || 1e-6));
+  const px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r, pulso = 1 + Math.sin(t * 5) * 0.12;
+  ctx.save(); ctx.translate(px, py); ctx.rotate(a); ctx.scale(pulso, pulso); ctx.fillStyle = cor; ctx.strokeStyle = '#2a2000'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(15, 0); ctx.lineTo(-9, -11); ctx.lineTo(-4, 0); ctx.lineTo(-9, 11); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+  const dist = Math.round(Math.hypot(ao.x - g.king.x, ao.y - g.king.y)); ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.fillStyle = corTxt;
+  const tx = px - Math.cos(a) * 26, ty = py - Math.sin(a) * 26 + 3; ctx.strokeText(dist + ' passos', tx, ty); ctx.fillText(dist + ' passos', tx, ty);
+}
 function drawAlertas(ctx, g, cam, vw, vh) { // setas vermelhas nas bordas apontando tropas do Barão fora da tela
   const cx = vw / 2, cy = vh / 2; let n = 0;
-  const ao = g.alvoCamp;                       // v4: seta dourada para o objetivo da história
-  if (ao) {
-    const sx = ao.x * TS - cam.x, sy = ao.y * TS - cam.y, t = performance.now() / 1000;
-    if (sx > 20 && sx < vw - 20 && sy > 20 && sy < vh - 20) {
-      const by = sy - 38 + Math.sin(t * 4) * 5; ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#000'; ctx.fillStyle = '#ffd24a'; ctx.strokeText('▼', sx, by); ctx.fillText('▼', sx, by);
-    } else {
-      const a = Math.atan2(sy - cy, sx - cx); const r = Math.min((vw / 2 - 34) / Math.abs(Math.cos(a) || 1e-6), (vh / 2 - 34) / Math.abs(Math.sin(a) || 1e-6));
-      const px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r, pulso = 1 + Math.sin(t * 5) * 0.12;
-      ctx.save(); ctx.translate(px, py); ctx.rotate(a); ctx.scale(pulso, pulso); ctx.fillStyle = '#ffd24a'; ctx.strokeStyle = '#3a2a00'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(15, 0); ctx.lineTo(-9, -11); ctx.lineTo(-4, 0); ctx.lineTo(-9, 11); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
-      const dist = Math.round(Math.hypot(ao.x - g.king.x, ao.y - g.king.y)); ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.fillStyle = '#ffe9a0';
-      const tx = px - Math.cos(a) * 26, ty = py - Math.sin(a) * 26 + 3; ctx.strokeText(dist + ' passos', tx, ty); ctx.fillText(dist + ' passos', tx, ty);
-    }
-  }
+  if (g.alvoCamp) seta(ctx, g, cam, vw, vh, g.alvoCamp, '#ffd24a', '#ffe9a0');       // v4: seta dourada para o objetivo da história
+  if (g.sur && g.sur.alvo) seta(ctx, g, cam, vw, vh, g.sur.alvo, '#f4f4ff', '#ffffff'); // seta branca: estrela caída
   for (const e of g.ents) {
     if (!e.partida || e.hp <= 0 || e.fuga || n > 5) continue;
     const sx = e.x * TS - cam.x, sy = e.y * TS - cam.y;

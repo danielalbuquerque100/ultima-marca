@@ -154,6 +154,7 @@ function desenharMapa() {
     x.beginPath(); x.arc(r.x * k, r.y * k, 3, 0, 7); x.fill();
   }
   for (const r of game.magia.ruinas) if (r.vista && !r.usada) { x.fillStyle = '#c9a8ff'; x.beginPath(); x.moveTo(r.x * k, r.y * k - 5); x.lineTo(r.x * k + 4, r.y * k + 3); x.lineTo(r.x * k - 4, r.y * k + 3); x.fill(); }
+  for (const l of (game.masm && game.masm.lista) || []) if (l.vista) { const f = game.masm.feitas.includes(l.id); x.fillStyle = f ? '#6a6a6a' : '#ff5a3a'; x.strokeStyle = '#000'; x.lineWidth = 1.5; x.beginPath(); x.arc(l.x * k, l.y * k, 5, Math.PI, 0); x.lineTo(l.x * k + 5, l.y * k + 4); x.lineTo(l.x * k - 5, l.y * k + 4); x.closePath(); x.fill(); x.stroke(); }
   { const p = game.porto; x.fillStyle = p.derrotado ? '#ffd24a' : '#fff'; x.strokeStyle = '#000'; x.lineWidth = 1; x.beginPath(); x.arc(p.x * k, p.y * k, 5, 0, 7); x.fill(); x.stroke(); }
   for (const r of game.reinos) { x.fillStyle = r.derrotado ? '#777' : Re.def(r.id).cor; x.strokeStyle = '#000'; x.lineWidth = 1.5; x.fillRect(r.x * k - 6, r.y * k - 6, 12, 12); x.strokeRect(r.x * k - 6, r.y * k - 6, 12, 12); x.font = 'bold 10px Georgia'; x.fillStyle = '#fff'; const w = x.measureText(r.nome).width / 2 + 3, lx = Math.min(Math.max(r.x * k, w), s - w); x.strokeText(r.nome, lx, r.y * k + 20); x.fillText(r.nome, lx, r.y * k + 20); }
   for (const b of game.baus) { if (b.aberto || !b.revelado) continue; x.fillStyle = '#ffd24a'; x.strokeStyle = '#000'; x.lineWidth = 1; x.fillRect(b.x * k - 3, b.y * k - 3, 6, 6); x.strokeRect(b.x * k - 3, b.y * k - 3, 6, 6); }
@@ -591,7 +592,7 @@ function hud() {
   const k = game.king; const r = regionAt(game.world, k.x, k.y);
   const emCasa = R.dentroDoRefugio(game, k.x, k.y);
   $('st-dia').textContent = `Dia ${dayOf(game)} · ${seasonOf(game)} · ${fmtHora(game)}`;
-  $('st-regiao').textContent = emCasa ? 'Refúgio (seguro)' : r.nome;
+  { const nv = r.nivel || 1, dif = nv - k.nivel, el = $('st-regiao'); const txt = emCasa ? 'Refúgio (seguro)' : r.nome + ' · perigo ' + nv + (dif >= 5 ? ' ☠' : dif >= 2 ? ' ⚠' : ''); if (el.textContent !== txt) { el.textContent = txt; el.style.color = emCasa ? '' : dif >= 5 ? '#ff5a4a' : dif >= 2 ? '#ffb04a' : ''; } }
   $('barra-hp').style.width = (k.hp / k.hpMax * 100) + '%';
   $('barra-fo').style.width = (k.stam / k.stamMax * 100) + '%';
   $('barra-xp').style.width = (k.xp / xpParaNivel(k.nivel) * 100) + '%';
@@ -606,7 +607,7 @@ function hud() {
     if (cv.tem) { bc.hidden = !!colocando; bc.textContent = cv.montado ? '🐎 Desmontar (H)' : '🐎 Montar (H)'; } else if (perto && !colocando) { bc.hidden = false; bc.textContent = `🐎 Comprar cavalo (${Vi.CAVALO_CUSTO} ouro)`; } else bc.hidden = true; }
   { const npc = Cv.npcPerto(game); const bf = $('btn-falar'); bf.hidden = !npc || !!colocando || !!game.carta || game.fimDeJogo; if (npc) bf._npc = npc; }
   { const vp = V.perto(game); const ba = $('btn-aliar'); ba.hidden = !vp || !!colocando; if (vp) { ba.textContent = `Aliar-se com ${vp.nome} (${V.ALIAR_CUSTO} ouro)`; ba.dataset.id = vp.id; } }
-  atualizaMagias(); atualizaObjetivo(); atualizaEvento(); atualizaMini(); dicasDoDia();
+  atualizaMagias(); atualizaObjetivo(); atualizaEvento(); atualizaMini(); dicasDoDia(); atualizaChefe();
   $('vitoria').hidden = !game.vitoria;
   while (game.msgs.length) toast(game.msgs.shift());
   const noiteAgora = hourOf(game) >= 18 || hourOf(game) < 5;
@@ -630,6 +631,7 @@ function atualizaMini() {
   miniBase = miniBase || renderMinimap(game); const x = c.getContext('2d'); const s = c.width; const k = s / game.world.w;
   x.imageSmoothingEnabled = false; x.drawImage(miniBase, 0, 0, s, s);
   for (const r of game.magia.ruinas) if (r.vista && !r.usada) { x.fillStyle = '#c9a8ff'; x.fillRect(r.x * k - 1.5, r.y * k - 1.5, 3, 3); }
+  for (const l of (game.masm && game.masm.lista) || []) if (l.vista && !game.masm.feitas.includes(l.id)) { x.fillStyle = '#ff5a3a'; x.fillRect(l.x * k - 2, l.y * k - 2, 4, 4); }
   for (const p of game.barao.postos) { x.fillStyle = p.tomado ? '#4a7af0' : '#e03030'; x.fillRect(p.x * k - 2, p.y * k - 2, 4, 4); }
   for (const r of game.reinos) { x.fillStyle = r.derrotado ? '#777' : Re.def(r.id).cor; x.fillRect(r.x * k - 3, r.y * k - 3, 6, 6); }
   for (const b of game.baus) { if (!b.aberto && b.revelado) { x.fillStyle = '#ffd24a'; x.fillRect(b.x * k - 2, b.y * k - 2, 4, 4); } }
@@ -643,6 +645,16 @@ function atualizaMini() {
 $('mini').addEventListener('click', () => abrir('mapa'));
 
 let objT = 0, objTxt = '';
+let ultChefe = '';
+function atualizaChefe() {
+  const k = game.king; let alvo = null, md = 15;
+  for (const e of game.ents) { const tp = TIPOS[e.tipo]; if (e.hp <= 0 || !(tp.chefe || tp.chefeIlha || tp.senhor || tp.capitao)) continue; const d = Math.hypot(e.x - k.x, e.y - k.y); if (d < md) { md = d; alvo = e; } }
+  const el = $('chefe-barra'); if (!alvo) { if (!el.hidden) el.hidden = true; ultChefe = ''; return; }
+  const tp = TIPOS[alvo.tipo], fr = Math.max(0, alvo.hp / alvo.hpMax);
+  const est = alvo.rendido ? 'RENDIDO' : alvo.resist ? 'COURAÇA DE PEDRA' : alvo.fase ? `FASE ${alvo.fase}/3` : alvo.raiva ? 'FÚRIA' : '';
+  const txt = `${tp.nome}|${est}|${alvo.nv || 1}`; if (txt !== ultChefe) { ultChefe = txt; $('chefe-nome').textContent = `${tp.nome} · nível ${alvo.nv || 1}`; $('chefe-est').textContent = est; }
+  $('chefe-hp').style.width = (fr * 100).toFixed(1) + '%'; el.hidden = !!colocando;
+}
 function atualizaObjetivo() {
   if (performance.now() - objT < 700) return; objT = performance.now();
   game.alvoCamp = Ca.alvo(game, CAH);

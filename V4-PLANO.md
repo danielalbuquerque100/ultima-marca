@@ -51,7 +51,7 @@ Meta realista: a primeira jogada leva **de 6 a 10 horas**. Hoje leva 15 minutos.
 - [x] 2. Campanha em 5 atos (src/sim/campanha.js): 13 missões, cenas com quem fala, seta dourada, Porto trancado até a hora, Barão se rende, chefe final Aldric, epílogo que muda
 - [~] 3. Companheiros: Roderick e Morana entram no grupo e não morrem de vez (falta: falas em campo)
 - [x] 4. Cenas com escolhas: carta do Ulfgar, marca da bruxa, Helena, Barão
-- [ ] 5. Chefes com fases
-- [ ] 6. Masmorras
-- [ ] 7. Castelo que cresce
-- [ ] 8. Surpresas
+- [x] 5. Chefes com golpes próprios avisados no chão (Ulfgar investida+matilha, Ironar pedras+couraça, Velkan teleporte+cinza, Alvar maré+afogados, Barão investida, Aldric 3 fases) + barra de vida do chefe na tela
+- [x] 6. Masmorras: 6 (níveis 7 a 28), 3 ondas + guardião com golpe próprio, prêmio de 2 itens raros, ouro, essência e xp; desistir recomeça
+- [x] 7. Castelo que cresce com os atos (madeira → pedra → torres → menagem → cidadela), com cena e forte mais resistente
+- [x] 8. Surpresas fora do refúgio: emboscada, mercador encapuzado, viajante ferido, estrela caída (seta branca), mercenários, Lobo Branco, Névoa; perigo da região no painel
