@@ -87,6 +87,7 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
     itens.push({ y: (b.y + c.h) * TS - (c.solido || c.portao ? 0 : TS * 0.4), f: () => { drawBuilding(ctx, b, c, cam, tempo); if (b.tipo === 'forte') drawCastelo(ctx, b, cam, tempo, g.castelo || 1); } });
   }
   itens.push({ y: kyPx, f: () => drawKing(ctx, g, cam) });
+  if (g.pet && !(g.pet.fora > 0)) itens.push({ y: g.pet.y * TS, f: () => drawPet(ctx, g.pet, cam, tempo) });
   itens.sort((a, b) => a.y - b.y);
   const AR = arvoresDoMundo(g, seed); let ai = primeiraArvore(AR, cam.y - 60); const aFim = cam.y + vh + 60;
   for (const it of itens) { while (ai < AR.length && AR[ai].y <= it.y) { desenhaArvore(AR[ai]); ai++; } it.f(); }
@@ -258,6 +259,14 @@ function drawTele(ctx, e, cam) {
 function drawMasmorra(ctx, l, cam, tempo, feita, ativa) {
   const px = l.x * TS - cam.x, py = l.y * TS - cam.y; if (px < -60 || py < -60 || px > cam.vw + 60 || py > cam.vh + 60) return;
   ctx.save();
+  if (l.abismo) {                                                     // v4.1: fenda da Névoa, gira devagar
+    ctx.fillStyle = '#16121c'; ctx.beginPath(); ctx.ellipse(px, py, 30, 16, 0, 0, 7); ctx.fill();
+    for (let i = 0; i < 3; i++) { const a = tempo * (0.6 + i * 0.3); ctx.strokeStyle = `rgba(190,170,230,${0.5 - i * 0.13})`; ctx.lineWidth = 3 - i * 0.8; ctx.beginPath(); ctx.ellipse(px, py, 26 - i * 7, 13 - i * 3.5, 0, a, a + 4.2); ctx.stroke(); }
+    const p = 0.5 + 0.5 * Math.sin(tempo * 2); ctx.fillStyle = `rgba(200,190,240,${0.15 + 0.2 * p})`; ctx.beginPath(); ctx.ellipse(px, py - 10, 34, 20, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#e0d8ff'; ctx.font = 'bold 12px serif'; ctx.textAlign = 'center'; ctx.fillText('ABISMO', px, py - 22);
+    if (ativa) { ctx.strokeStyle = 'rgba(190,170,255,.6)'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.ellipse(px, py, 22 * TS, 22 * TS * 0.7, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.restore(); return;
+  }
   ctx.fillStyle = '#4a4540'; ctx.fillRect(px - 26, py - 30, 52, 34);                     // bloco de pedra
   ctx.fillStyle = '#5d5750'; for (let i = 0; i < 4; i++) ctx.fillRect(px - 26 + i * 13, py - 30, 12, 8);
   ctx.fillStyle = '#0b0807'; ctx.beginPath(); ctx.moveTo(px - 14, py + 4); ctx.lineTo(px - 14, py - 14); ctx.arc(px, py - 14, 14, Math.PI, 0); ctx.lineTo(px + 14, py + 4); ctx.fill();   // boca escura
@@ -265,6 +274,24 @@ function drawMasmorra(ctx, l, cam, tempo, feita, ativa) {
   ctx.fillStyle = '#d8d0c0'; ctx.font = '13px serif'; ctx.textAlign = 'center'; ctx.fillText(feita ? '✓' : '☠', px, py - 34);
   if (ativa) { ctx.strokeStyle = 'rgba(255,80,50,.7)'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.ellipse(px, py, 22 * TS / 1, 22 * TS * 0.7, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
   ctx.restore();
+}
+// v4.1: o companheiro (cão marrom ou loba branca), desenhado de lado, virado para onde anda
+function drawPet(ctx, p, cam, tempo) {
+  const px = Math.round(p.x * TS - cam.x), py = Math.round(p.y * TS - cam.y); if (px < -40 || py < -40 || px > cam.vw + 40 || py > cam.vh + 40) return;
+  const branco = p.id === 'neve', c1 = branco ? '#e9eef2' : '#8a5a32', c2 = branco ? '#b8c4cc' : '#5e3c20', dir = Math.cos(p.face || 0) < 0 ? -1 : 1;
+  const pata = p.anda ? Math.sin(tempo * 14) * 2.5 : 0;
+  ctx.save(); ctx.translate(px, py); ctx.scale(dir, 1);
+  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(0, 7, 11, 3.5, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = c2; ctx.fillRect(-8, 0, 3, 7 + pata); ctx.fillRect(5, 0, 3, 7 - pata); ctx.fillRect(-4, 0, 3, 7 - pata); ctx.fillRect(2, 0, 3, 7 + pata);   // patas
+  ctx.fillStyle = c1; ctx.beginPath(); ctx.ellipse(0, -2, 10, 5.5, 0, 0, 7); ctx.fill();                 // corpo
+  ctx.beginPath(); ctx.ellipse(10, -7, 5, 4.5, 0, 0, 7); ctx.fill();                                    // cabeça
+  ctx.fillRect(13, -7, 5, 3.5);                                                                          // focinho
+  ctx.fillStyle = c2; ctx.beginPath(); ctx.moveTo(7, -10); ctx.lineTo(9, -15); ctx.lineTo(11, -10); ctx.fill();   // orelha
+  ctx.strokeStyle = c1; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-9, -4); ctx.lineTo(-14, -9 + Math.sin(tempo * 9) * 2); ctx.stroke();   // rabo abanando
+  ctx.fillStyle = '#111'; ctx.fillRect(11, -9, 1.6, 1.6); ctx.fillRect(17, -7, 1.8, 1.6);              // olho e nariz
+  if (!branco) { ctx.fillStyle = '#c0392b'; ctx.fillRect(5, -6, 3, 2.5); }                               // coleira vermelha do Brasa
+  ctx.restore();
+  if (p.hp < p.hpMax) { const w = 22; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(px - w / 2, py - 20, w, 3); ctx.fillStyle = '#7cd16a'; ctx.fillRect(px - w / 2, py - 20, w * Math.max(0, p.hp / p.hpMax), 3); }
 }
 const COR_PERIGO = { vermelho: ['255,40,30', '255,90,60'], cinza: ['150,150,175', '205,205,225'], agua: ['40,140,255', '120,200,255'] };
 function drawPerigo(ctx, p, cam) {

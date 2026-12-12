@@ -58,3 +58,11 @@ Motivo: o Daniel jogou a 2.0 e zerou em menos de 15 min; achou fácil, sem hist�
 - Castelo cresce com os atos. Surpresas pelo mundo (src/sim/surpresas.js).
 - Save novo `ultima-marca-save-v5` (o da 2.0 fica intacto). 31 suítes de teste passam.
 - Falta: o Daniel jogar e dizer se ficou bom; publicar só com "pode publicar" (merge do ramo v4 em main).
+
+## v4.1 (12/12/2026)
+Ideias trazidas do Kakele (sem copiar): companheiro animal, bestiário, tarefa diária de caça e masmorra infinita.
+- Brasa, o cão do pai (src/sim/pet.js): segue o rei, morde, fareja baú escondido. Loba Neve ao matar o Lobo Branco.
+- Bestiário e caçada do dia (src/sim/bestiario.js): 25/100/300 abates = +5/10/15% de dano naquele inimigo.
+- Abismo da Névoa (masmorras.js): andares sem fim a partir do nível 10, recorde salvo.
+- História unificada: o prólogo antigo e 9 capítulos antigos repetidos não aparecem mais com a campanha.
+- Aba nova "Caça e companheiro". Testes: tests/v41.mjs (20). Suíte: 32 grupos passando.

@@ -28,7 +28,8 @@ export const PASSOS = [
   {
     id: 'herdeiro', ato: 1, titulo: 'O herdeiro de nada',
     abertura: [
-      ['narrador', 'Três dias depois do enterro do seu pai, o forte ainda cheira a fumaça. Restaram doze famílias, um celeiro vazio e você.'],
+      ['narrador', 'Aldermar já foi uma ilha rica. Então veio a Névoa: navios somem nela, e há duzentos anos ninguém vê o continente. Só um farol abre caminho, no Porto Grilhão, nas mãos do Barão Gaerik de Valmont.'],
+      ['narrador', 'Três dias depois do enterro do seu pai, o forte de madeira da Última Marca ainda cheira a fumaça. Restaram doze famílias, um celeiro vazio, um cão velho chamado Brasa... e você.'],
       ['aldric', 'Majestade. Servi seu pai por vinte anos. Sei que o senhor não pediu esta coroa. Mas ela é sua, e o inverno não espera luto.'],
       ['helena', 'Sem comida, a gente vai embora na primeira nevasca. Sem muro, a gente morre antes. Eu cuido das contas. O senhor cuida do resto.'],
       ['aldric', 'Comece pequeno. Um machado, madeira, um teto novo para as famílias. Um rei que corta a própria lenha ganha o respeito que o sangue não dá.'],

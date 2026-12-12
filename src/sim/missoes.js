@@ -178,8 +178,11 @@ export const marcosDaTrilha = (t) => HISTORIA.marcos.filter((m) => m.trilha === 
 export function marcoAtual(g, trilha) { const s = mi(g); return marcosDaTrilha(trilha).find((m) => !s.marcos[m.id] || s.marcos[m.id] !== 'feito') || null; }
 export const marcosFeitos = (g, trilha) => marcosDaTrilha(trilha).filter((m) => mi(g).marcos[m.id] === 'feito').length;
 
+// v4: capítulos antigos que a campanha já conta (ou que contradizem a reviravolta) não aparecem mais
+const NA_CAMPANHA = new Set(['o_vale_sem_senhor', 'sob_as_asas_dos_corvos', 'o_urso_corvino', 'o_coracao_da_montanha', 'a_fome_da_cinza', 'o_capitao_sem_mar', 'a_verdade_do_pantano', 'a_marcha_da_ultima_marca', 'a_ultima_batalha']);
 function checaMarcos(g, h, dia) {
   const s = mi(g);
+  if (g.camp) for (const id of NA_CAMPANHA) if (s.marcos[id] !== 'feito') s.marcos[id] = 'feito';
   for (const t of TRILHAS) {
     const m = marcoAtual(g, t); if (!m) continue;
     if (!s.marcos[m.id]) {
@@ -205,6 +208,8 @@ function checaMarcos(g, h, dia) {
 // ---------- ciclo ----------
 export function passo(g, dt, h) {
   const s = mi(g), k = g.king;
+  if (!s.prologo && g.camp) s.prologo = true;          // v4: a campanha conta a abertura; o prólogo antigo contradizia ela
+  if (g.camp && !s.epilogo) s.epilogo = true;
   if (!s.prologo && HISTORIA.prologo.length) { s.prologo = true; for (const p of HISTORIA.prologo) enfileira(g, { titulo: p.titulo, texto: p.texto, tipo: 'historia', quando: 'prologo' }); }
   if (g.vitoria && !s.epilogo && HISTORIA.epilogo_parte1.length) { s.epilogo = true; for (const p of HISTORIA.epilogo_parte1) enfileira(g, { titulo: p.titulo, texto: p.texto, tipo: 'historia', quando: 'epilogo' }); }
   if (k.hp <= 0) return;

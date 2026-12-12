@@ -13,6 +13,8 @@ import * as Cv from './sim/conversa.js';
 import * as Vi from './sim/vida.js';
 import * as Hb from './sim/habilidades.js';
 import * as Cq from './sim/conquistas.js';
+import * as Pt from './sim/pet.js';
+import * as Be from './sim/bestiario.js';
 import * as An from './sim/animais.js';
 import * as Es from './sim/escudeiro.js';
 import * as Fe from './sim/ferramentas.js';
@@ -64,7 +66,7 @@ function toast(msg) { const e = $('toast'); e.textContent = msg; e.classList.add
 
 // ---------- painel (Mapa / Construir / Como jogar / Menu) ----------
 let painelAberto = null, mapaBase = null;
-const abas = ['inicio', 'mapa', 'reino', 'exercito', 'habilidades', 'conquistas', 'pedidos', 'equipamento', 'ajudantes', 'guerra', 'barao', 'caminho', 'missoes', 'mochila', 'construir', 'como', 'menu'];
+const abas = ['inicio', 'mapa', 'reino', 'exercito', 'habilidades', 'conquistas', 'caca', 'pedidos', 'equipamento', 'ajudantes', 'guerra', 'barao', 'caminho', 'missoes', 'mochila', 'construir', 'como', 'menu'];
 function abrir(aba) {
   painelAberto = aba; $('painel').classList.add('on');
   for (const a of abas) { $('aba-' + a).classList.toggle('sel', a === aba); $('tab-' + a).hidden = a !== aba; }
@@ -76,6 +78,7 @@ function abrir(aba) {
   if (aba === 'exercito') telaExercito();
   if (aba === 'habilidades') telaHabilidades();
   if (aba === 'conquistas') telaConquistas();
+  if (aba === 'caca') telaCaca();
   if (aba === 'ajudantes') telaAjudantes();
   if (aba === 'equipamento') telaEquipamento();
   if (aba === 'pedidos') telaPedidos();
@@ -87,7 +90,7 @@ function abrir(aba) {
   if (aba === 'menu') $('btn-restaurar').hidden = !localStorage.getItem(SAVE_KEY + '-backup');
   if (aba === 'menu') $('menu-info').textContent = `Dia ${dayOf(game)} · semente ${game.seed} · mortes ${game.mortes}`;
 }
-const TITULOS = { inicio: 'Menu', mapa: 'Mapa', reino: 'Povo e impostos', exercito: 'Soldados', habilidades: 'Habilidades', conquistas: 'Conquistas', ajudantes: 'Ajudantes e ferramentas', equipamento: 'Equipamento', pedidos: 'Pedidos das vilas', guerra: 'Guerra', barao: 'Inimigos', caminho: 'Objetivos e história', missoes: 'Missões', mochila: 'Mochila', construir: 'Construir', como: 'Ajuda', menu: 'Opções' };
+const TITULOS = { inicio: 'Menu', mapa: 'Mapa', reino: 'Povo e impostos', exercito: 'Soldados', habilidades: 'Habilidades', conquistas: 'Conquistas', caca: 'Caça e companheiro', ajudantes: 'Ajudantes e ferramentas', equipamento: 'Equipamento', pedidos: 'Pedidos das vilas', guerra: 'Guerra', barao: 'Inimigos', caminho: 'Objetivos e história', missoes: 'Missões', mochila: 'Mochila', construir: 'Construir', como: 'Ajuda', menu: 'Opções' };
 const TILES = [
   ['construir', '🏰', 'Construir', 'Casas, fazendas, quartel, muros e torres.'],
   ['reino', '👥', 'Povo e impostos', 'Quantas pessoas, quem trabalha onde, comida e impostos.'],
@@ -95,6 +98,7 @@ const TILES = [
   ['pedidos', '📜', 'Pedidos das vilas', 'Missões com prêmio em ouro, experiência e fama.'],
   ['equipamento', '🗡️', 'Equipamento', 'Itens de baús e chefes: arma, armadura e amuleto.'],
   ['ajudantes', '🧑‍🌾', 'Ajudantes e ferramentas', 'Escudeiro, bois, machado e picareta.'],
+  ['caca', '🐕', 'Caça e companheiro', 'Seu cão, a caçada do dia, o bestiário e o Abismo.'],
   ['conquistas', '🏆', 'Conquistas', 'Metas que dão ouro e experiência.'],
   ['habilidades', '⭐', 'Habilidades', 'Gaste pontos para ficar mais forte.'],
   ['missoes', '📜', 'Missões', 'Trabalhos que dão ouro, itens e experiência.'],
@@ -156,7 +160,7 @@ function desenharMapa() {
     x.beginPath(); x.arc(r.x * k, r.y * k, 3, 0, 7); x.fill();
   }
   for (const r of game.magia.ruinas) if (r.vista && !r.usada) { x.fillStyle = '#c9a8ff'; x.beginPath(); x.moveTo(r.x * k, r.y * k - 5); x.lineTo(r.x * k + 4, r.y * k + 3); x.lineTo(r.x * k - 4, r.y * k + 3); x.fill(); }
-  for (const l of (game.masm && game.masm.lista) || []) if (l.vista) { const f = game.masm.feitas.includes(l.id); x.fillStyle = f ? '#6a6a6a' : '#ff5a3a'; x.strokeStyle = '#000'; x.lineWidth = 1.5; x.beginPath(); x.arc(l.x * k, l.y * k, 5, Math.PI, 0); x.lineTo(l.x * k + 5, l.y * k + 4); x.lineTo(l.x * k - 5, l.y * k + 4); x.closePath(); x.fill(); x.stroke(); }
+  for (const l of (game.masm && game.masm.lista) || []) if (l.vista) { const f = !l.abismo && game.masm.feitas.includes(l.id); x.fillStyle = l.abismo ? '#b8a6ff' : f ? '#6a6a6a' : '#ff5a3a'; x.strokeStyle = '#000'; x.lineWidth = 1.5; x.beginPath(); x.arc(l.x * k, l.y * k, 5, Math.PI, 0); x.lineTo(l.x * k + 5, l.y * k + 4); x.lineTo(l.x * k - 5, l.y * k + 4); x.closePath(); x.fill(); x.stroke(); }
   { const p = game.porto; x.fillStyle = p.derrotado ? '#ffd24a' : '#fff'; x.strokeStyle = '#000'; x.lineWidth = 1; x.beginPath(); x.arc(p.x * k, p.y * k, 5, 0, 7); x.fill(); x.stroke(); }
   for (const r of game.reinos) { if (!visto(r.x, r.y)) continue; x.fillStyle = r.derrotado ? '#777' : Re.def(r.id).cor; x.strokeStyle = '#000'; x.lineWidth = 1.5; x.fillRect(r.x * k - 6, r.y * k - 6, 12, 12); x.strokeRect(r.x * k - 6, r.y * k - 6, 12, 12); x.font = 'bold 10px Georgia'; x.fillStyle = '#fff'; const w = x.measureText(r.nome).width / 2 + 3, lx = Math.min(Math.max(r.x * k, w), s - w); x.strokeText(r.nome, lx, r.y * k + 20); x.fillText(r.nome, lx, r.y * k + 20); }
   for (const b of game.baus) { if (b.aberto || !b.revelado) continue; x.fillStyle = '#ffd24a'; x.strokeStyle = '#000'; x.lineWidth = 1; x.fillRect(b.x * k - 3, b.y * k - 3, 6, 6); x.strokeRect(b.x * k - 3, b.y * k - 3, 6, 6); }
@@ -454,6 +458,33 @@ function telaConquistas() {
   box.appendChild(el('div', 'card', `<div class="info"><b>${Cq.feitas(game)} de ${Cq.total} conquistas</b><div class="desc">Cada conquista dá ouro e experiência na hora.</div></div>`));
   for (const c of Cq.LISTA) { const f = game.conq && game.conq[c.id]; box.appendChild(el('div', 'card', `<div class="info"><b>${f ? '🏆' : '🔒'} ${c.nome}</b><div class="desc">${c.desc}${c.ouro || c.xp ? ` · Prêmio: ${c.ouro ? c.ouro + ' ouro ' : ''}${c.xp ? c.xp + ' xp' : ''}` : ''}</div></div>`)); }
 }
+// v4.1: companheiro, caçada do dia, bestiário e Abismo
+function telaCaca() {
+  const box = $('caca-conteudo'); box.innerHTML = ''; const p = game.pet, B = game.best, nomeT = (t) => (TIPOS[t] && TIPOS[t].nome) || t;
+  if (p) {
+    box.appendChild(el('h3', 'sec', 'Companheiro'));
+    for (const id of Object.keys(Pt.PETS)) {
+      const P = Pt.PETS[id], tem = p.tem.includes(id);
+      const card = el('div', 'card', `<div class="info"><b>${id === 'neve' ? '🐺' : '🐕'} ${tem ? P.nome : '???'}${p.id === id ? ' · com você' : ''}</b><div class="desc">${tem ? P.desc : 'Derrote o Lobo Branco que às vezes aparece nas estradas.'}${p.id === id ? `<br>Vida ${Math.round(p.hp)}/${p.hpMax}${p.fora > 0 ? ' · voltando para o forte...' : ''} · ${p.abates} inimigos abatidos` : ''}</div></div>`);
+      if (tem && p.id !== id) { const b = el('button', '', 'Levar'); b.addEventListener('click', () => { Pt.escolher(game, id); toast(P.nome + ' agora segue você.'); telaCaca(); }); card.appendChild(b); }
+      box.appendChild(card);
+    }
+  }
+  if (B) {
+    box.appendChild(el('h3', 'sec', 'Caçada do dia'));
+    const c = B.caca;
+    box.appendChild(el('div', 'card', `<div class="info">${c ? `<b>${c.feita ? '✓ Cumprida' : `Abata ${c.alvo} ${nomeT(c.tipo)}`}</b><div class="desc">Progresso ${Math.min(c.n, c.alvo)}/${c.alvo} · Prêmio ${c.ouro} ouro e ${c.xp} xp. Uma nova caçada aparece todo amanhecer, de acordo com a região onde você está.</div>` : '<b>Nenhuma caçada ainda</b><div class="desc">A primeira aparece no amanhecer do dia 2.</div>'}<div class="desc">Caçadas cumpridas: ${B.feitas}</div></div>`));
+    box.appendChild(el('h3', 'sec', 'Bestiário'));
+    box.appendChild(el('div', 'card', `<div class="info"><div class="desc">Com ${Be.DEGRAUS.join(', ')} abates de um mesmo inimigo, você passa a causar +5%, +10% e +15% de dano nele, e ganha ouro.</div></div>`));
+    const tipos = Object.keys(B.abates).sort((a, b) => B.abates[b] - B.abates[a]);
+    if (!tipos.length) box.appendChild(el('div', 'card', '<div class="info"><div class="desc">Nenhum inimigo abatido ainda.</div></div>'));
+    for (const t of tipos) { const n = B.abates[t], gr = Be.grau(game, t), prox = Be.DEGRAUS[gr];
+      box.appendChild(el('div', 'card', `<div class="info"><b>${'★'.repeat(gr)}${'☆'.repeat(3 - gr)} ${nomeT(t)}</b><div class="desc">${n} abatidos${gr ? ` · +${5 * gr}% de dano` : ''}${prox ? ` · próximo degrau: ${prox}` : ' · domínio completo'}</div></div>`)); }
+  }
+  if (game.masm) { const ab = game.masm.lista.find((l) => l.abismo);
+    box.appendChild(el('h3', 'sec', 'Abismo da Névoa'));
+    box.appendChild(el('div', 'card', `<div class="info"><b>Recorde: andar ${game.masm.rec || 0}</b><div class="desc">${ab && ab.vista ? 'Fica nas Planícies de Trigo.' : 'Ainda não encontrado. Dizem que fica nas Planícies de Trigo.'} A partir do nível 10. Andares sem fim, cada um mais forte; a cada 5 andares, um guardião e um item raro. Saia de perto para parar e levar o prêmio.</div></div>`)); }
+}
 function telaHabilidades() {
   const box = $('habilidades-conteudo'); box.innerHTML = ''; const k = game.king; const h = Hb.hab(game);
   box.appendChild(el('div', 'card', `<div class="info"><b>Nível ${k.nivel} · ${Hb.pontosLivres(game)} ponto(s) para gastar</b><div class="desc">Cada nível que você sobe dá 1 ponto. Mate inimigos, abra baús e salve viajantes para subir.</div></div>`));
@@ -644,7 +675,7 @@ function atualizaMini() {
   for (const b of game.constr) if (b.tipo === 'forte') ponto(b.x + 1.5, b.y + 1.5, '#8fe08f', 4);
   for (const v of game.vilas) ponto(v.x, v.y, v.estado === 'hostil' ? '#ff4a3a' : v.estado === 'neutra' ? '#f0f0f0' : '#5ad05a', 3.2);
   for (const r of game.magia.ruinas) if (r.vista && !r.usada) ponto(r.x, r.y, '#c9a8ff', 3);
-  for (const l of (game.masm && game.masm.lista) || []) if (l.vista && !game.masm.feitas.includes(l.id)) ponto(l.x, l.y, '#ff5a3a', 3.5);
+  for (const l of (game.masm && game.masm.lista) || []) if (l.vista && (l.abismo || !game.masm.feitas.includes(l.id))) ponto(l.x, l.y, l.abismo ? '#c8b8ff' : '#ff5a3a', 3.5);
   for (const b of game.baus) if (!b.aberto && b.revelado) ponto(b.x, b.y, '#ffd24a', 2.5);
   for (const p of game.barao.postos) ponto(p.x, p.y, p.tomado ? '#4a7af0' : '#e03030', 3.5);
   for (const s2 of game.soldados) if (s2.hp > 0) ponto(s2.x, s2.y, s2.heroi ? '#9fd0ff' : '#5a8ae0', s2.heroi ? 2.4 : 1.6, false);

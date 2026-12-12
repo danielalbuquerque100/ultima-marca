@@ -4,7 +4,7 @@ import * as Ms from '../src/sim/masmorras.js';
 let falhas = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA') + ' ' + m); if (!c) falhas++; };
 const nada = { mx: 0, my: 0 };
 const g = newGame(1337); g.semBarao = true; g.semCrit = true; const k = g.king;
-ok(g.masm.lista.length === 6, '6 masmorras espalhadas pela ilha');
+ok(g.masm.lista.filter((l) => !l.abismo).length === 6 && g.masm.lista.some((l) => l.abismo), '6 masmorras e o Abismo espalhados pela ilha');
 ok(g.masm.lista.every((l) => l.x > 0 && l.y > 0 && l.x < g.world.w && l.y < g.world.h), 'todas dentro do mapa');
 ok(Object.keys(TIPOS).filter((t) => t.startsWith('g_')).length === 6, '6 guardiões diferentes');
 const l = g.masm.lista[0];

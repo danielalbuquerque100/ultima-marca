@@ -11,6 +11,9 @@ export const COMO_JOGAR_PADRAO = {
       'Chefes avisam o golpe: um círculo vermelho, cinza ou azul aparece no chão e enche. Quando enche, explode. Saia de dentro ou esquive na hora certa. A barra de vida do chefe aparece embaixo, com a fase dele (fúria, couraça, fase 2 e 3).',
       'Masmorras (☠ no mapa) ficam espalhadas pela ilha, do nível 7 ao 28. Chegue na entrada: vêm 3 ondas de inimigos e depois o guardião, cada um com um golpe próprio. Vencer dá 2 itens raros, ouro, essência e muita experiência. Se você se afastar no meio, desiste e tudo recomeça.',
       'Fora do refúgio, coisas acontecem: emboscadas, um mercador encapuzado, um viajante ferido, uma estrela que cai do céu (siga a seta branca), mercenários, o Lobo Branco e a Névoa que sobe do chão. Algumas pedem uma decisão.',
+      'Brasa, o cão do seu pai, anda com você: morde quem chega perto e late quando fareja um baú escondido (ele aparece no mapa). Se ele se machucar demais, volta ao forte e retorna em 40 segundos. Vença o Lobo Branco para ganhar a loba Neve. Troque na aba Caça.',
+      'Caçada do dia: todo amanhecer chega um pedido de caça (aba Caça). Bestiário: matar 25, 100 e 300 do mesmo inimigo deixa você 5%, 10% e 15% mais forte contra ele.',
+      'O Abismo da Névoa, nas Planícies de Trigo, não tem fundo. A partir do nível 10, desça andar por andar; a cada 5 andares vem um guardião e um item raro. Saia de perto quando quiser parar: você leva o prêmio dos andares vencidos e o recorde fica guardado.',
       'Seu forte cresce com a história: vira forte de pedra, castelo, ganha torre de menagem e vira cidadela. Cada estágio aguenta mais dano.'],
       dicas: ['O nome da região no painel mostra o perigo dela. ⚠ = forte para você. ☠ = vai te matar.', 'Roderick e Morana falam durante a jornada. Preste atenção no que eles dizem.'] },
     { id: 'controles_toque', titulo: 'Controles no celular', paragrafos: [
