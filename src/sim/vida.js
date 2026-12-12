@@ -81,6 +81,7 @@ function abre(g, b, hooks) {
   hooks.fx(g, b.x, b.y - 1.2, `+${ouro} ouro`, '#ffd24a'); hooks.fx(g, b.x, b.y - 0.4, `+${L.xp} xp`, '#9fd0ff');
   hooks.msg(g, `${L.nome} aberto! +${ouro} de ouro${extra.length ? ', ' + extra.join(', ') : ''} e +${L.xp} xp.`);
   hooks.contaBaus(g);
+  if (hooks.aoBau) hooks.aoBau(g, hooks);
   if (hooks.drop) hooks.drop(g, b.raridade, hooks, b.raridade === 'comum' ? 0.4 : 1);
 }
 

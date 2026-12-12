@@ -2,7 +2,7 @@
 
 Regra: a v2.0 já está no ar. A v3 nasce neste ramo e só sobe com o "pode publicar" do Daniel. O save dele (ultima-marca-save-v4) não pode quebrar.
 
-## Pacote 1: sempre algo para fazer
+## Pacote 1: sempre algo para fazer (FEITO no ramo, testado, não publicado)
 - Missões das vilas: cada vila aliada oferece 1 a 2 pedidos ("mate 5 lobos perto daqui", "traga 20 madeira", "escolte o mercador"). Prêmio em ouro, fama e item. Aparecem no painel "Próximo objetivo" e no mapa.
 - Missões diárias do reino: 3 metas curtas por dia com bônus.
 
@@ -27,3 +27,4 @@ Regra: a v2.0 já está no ar. A v3 nasce neste ramo e só sobe com o "pode publ
 ## Dúvidas que só o Daniel responde
 - Dificuldade geral: depois de jogar a v2.0, está fácil, certo ou difícil?
 - O som e a música estão bons?
+

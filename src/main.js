@@ -1,5 +1,5 @@
 import { msg as msgJogo } from './sim/game.js';
-import { newGame, step, toSave, fromSave, dayOf, seasonOf, fmtHora, hourOf, xpParaNivel, dormir, SAVE_KEY, Ev, Mi, TIPOS } from './sim/game.js';
+import { newGame, step, toSave, fromSave, dayOf, seasonOf, fmtHora, hourOf, xpParaNivel, dormir, SAVE_KEY, Ev, Mi, TIPOS, HKV } from './sim/game.js';
 import { regionAt } from './sim/world.js';
 import * as R from './sim/refugio.js';
 import * as E from './sim/economia.js';
@@ -17,6 +17,7 @@ import * as An from './sim/animais.js';
 import * as Es from './sim/escudeiro.js';
 import * as Fe from './sim/ferramentas.js';
 import * as Lt from './sim/loot.js';
+import * as Pe from './sim/pedidos.js';
 import * as A from './audio.js';
 import { proximoObjetivo } from './sim/objetivos.js';
 import { carregarEventos, carregarFalas, carregarConteudo, carregarDicas } from './content.js';
@@ -61,7 +62,7 @@ function toast(msg) { const e = $('toast'); e.textContent = msg; e.classList.add
 
 // ---------- painel (Mapa / Construir / Como jogar / Menu) ----------
 let painelAberto = null, mapaBase = null;
-const abas = ['inicio', 'mapa', 'reino', 'exercito', 'habilidades', 'conquistas', 'equipamento', 'ajudantes', 'guerra', 'barao', 'caminho', 'missoes', 'mochila', 'construir', 'como', 'menu'];
+const abas = ['inicio', 'mapa', 'reino', 'exercito', 'habilidades', 'conquistas', 'pedidos', 'equipamento', 'ajudantes', 'guerra', 'barao', 'caminho', 'missoes', 'mochila', 'construir', 'como', 'menu'];
 function abrir(aba) {
   painelAberto = aba; $('painel').classList.add('on');
   for (const a of abas) { $('aba-' + a).classList.toggle('sel', a === aba); $('tab-' + a).hidden = a !== aba; }
@@ -75,6 +76,7 @@ function abrir(aba) {
   if (aba === 'conquistas') telaConquistas();
   if (aba === 'ajudantes') telaAjudantes();
   if (aba === 'equipamento') telaEquipamento();
+  if (aba === 'pedidos') telaPedidos();
   if (aba === 'barao') telaBarao();
   if (aba === 'guerra') telaGuerra();
   if (aba === 'caminho') telaCaminho();
@@ -83,11 +85,12 @@ function abrir(aba) {
   if (aba === 'menu') $('btn-restaurar').hidden = !localStorage.getItem(SAVE_KEY + '-backup');
   if (aba === 'menu') $('menu-info').textContent = `Dia ${dayOf(game)} · semente ${game.seed} · mortes ${game.mortes}`;
 }
-const TITULOS = { inicio: 'Menu', mapa: 'Mapa', reino: 'Povo e impostos', exercito: 'Soldados', habilidades: 'Habilidades', conquistas: 'Conquistas', ajudantes: 'Ajudantes e ferramentas', equipamento: 'Equipamento', guerra: 'Guerra', barao: 'Inimigos', caminho: 'Objetivos e história', missoes: 'Missões', mochila: 'Mochila', construir: 'Construir', como: 'Ajuda', menu: 'Opções' };
+const TITULOS = { inicio: 'Menu', mapa: 'Mapa', reino: 'Povo e impostos', exercito: 'Soldados', habilidades: 'Habilidades', conquistas: 'Conquistas', ajudantes: 'Ajudantes e ferramentas', equipamento: 'Equipamento', pedidos: 'Pedidos das vilas', guerra: 'Guerra', barao: 'Inimigos', caminho: 'Objetivos e história', missoes: 'Missões', mochila: 'Mochila', construir: 'Construir', como: 'Ajuda', menu: 'Opções' };
 const TILES = [
   ['construir', '🏰', 'Construir', 'Casas, fazendas, quartel, muros e torres.'],
   ['reino', '👥', 'Povo e impostos', 'Quantas pessoas, quem trabalha onde, comida e impostos.'],
   ['exercito', '⚔️', 'Soldados', 'Contrate e melhore soldados. Eles seguem você na batalha.'],
+  ['pedidos', '📜', 'Pedidos das vilas', 'Missões com prêmio em ouro, experiência e fama.'],
   ['equipamento', '🗡️', 'Equipamento', 'Itens de baús e chefes: arma, armadura e amuleto.'],
   ['ajudantes', '🧑‍🌾', 'Ajudantes e ferramentas', 'Escudeiro, bois, machado e picareta.'],
   ['conquistas', '🏆', 'Conquistas', 'Metas que dão ouro e experiência.'],
@@ -359,6 +362,24 @@ function telaBarao() {
   box.appendChild(el('h3', 'sec', 'Notícias'));
   box.appendChild(el('div', 'card', `<div class="info">${b.noticias.length ? b.noticias.slice(0, 12).map((n) => `<div>Dia ${n.dia}: ${n.txt}</div>`).join('') : '<div class="desc">Nada ainda.</div>'}</div>`));
   box.parentElement.scrollTop = rolagem;
+}
+function telaPedidos() {
+  const box = $('pedidos-conteudo'); box.innerHTML = ''; const P = game.pedidos;
+  box.appendChild(el('div', 'card', `<div class="info"><b>Pedidos das vilas</b> · feitos: ${P.feitos}<div class="desc">Vilas aliadas ou libertadas oferecem um pedido novo por dia. Chegue perto de uma vila para ver o dela. Você pode ter ${Pe.MAX_ATIVOS} ao mesmo tempo.</div></div>`));
+  box.appendChild(el('h3', 'sec', `Seus pedidos (${P.ativos.length}/${Pe.MAX_ATIVOS})`));
+  if (!P.ativos.length) box.appendChild(el('div', 'card', '<div class="info"><div class="desc">Nenhum. Vá até uma vila aliada.</div></div>'));
+  for (const p of P.ativos) {
+    const card = el('div', 'card', `<div class="info"><b>📜 ${p.titulo}</b> <span class="mini">${p.prog}/${p.meta}</span><div class="desc">${p.texto}</div><div class="custo">Prêmio: ${p.premio.ouro} ouro · ${p.premio.xp} xp · ${p.premio.fama} fama</div></div>`);
+    if (p.tipo === 'entrega') { const b = el('button', '', 'Entregar'); b.addEventListener('click', () => { const e = Pe.entregar(game, p.id, HKV); if (e) toast(e); telaPedidos(); }); card.appendChild(b); }
+    const b2 = el('button', '', 'Abandonar'); b2.addEventListener('click', () => { Pe.abandonar(game, p.id); telaPedidos(); }); card.appendChild(b2); box.appendChild(card);
+  }
+  box.appendChild(el('h3', 'sec', 'Oferecidos aqui perto'));
+  const of = Pe.ofertasPerto(game);
+  if (!of.length) box.appendChild(el('div', 'card', '<div class="info"><div class="desc">Nenhuma vila aliada por perto com pedido novo hoje.</div></div>'));
+  for (const o of of) {
+    const card = el('div', 'card', `<div class="info"><b>${o.titulo}</b><div class="desc">${o.texto}</div><div class="custo">Prêmio: ${o.premio.ouro} ouro · ${o.premio.xp} xp · ${o.premio.fama} fama</div></div>`);
+    const b = el('button', '', 'Aceitar'); b.addEventListener('click', () => { const e = Pe.aceitar(game, o, msgJogo); if (e) toast(e); telaPedidos(); }); card.appendChild(b); box.appendChild(card);
+  }
 }
 function telaEquipamento() {
   const box = $('equipamento-conteudo'); box.innerHTML = ''; const lo = game.loot, b = Lt.bonus(game);
