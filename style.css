@@ -188,3 +188,25 @@ body.construindo #colocar { bottom: 84px; }
 #chefe-hp { height: 100%; width: 100%; background: linear-gradient(#e0483a, #8a1a12); transition: width .15s; }
 #chefe-est { color: #ff7a5a; font: bold 11px Georgia, serif; letter-spacing: .12em; min-height: 13px; margin-top: 2px; }
 @media (max-width: 640px) { #chefe-barra { bottom: 170px; } }
+
+/* v4: painel de status compacto (nível + vida numa linha, barras finas, textos pequenos) */
+#status { min-width: 0 !important; width: 168px; padding: 6px 8px 6px !important; font-size: 11px !important; line-height: 1.25; }
+.st-linha { display: flex; align-items: center; gap: 6px; }
+#st-nv { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: bold 12px Georgia, serif; color: #1a1208; background: radial-gradient(circle at 35% 30%, #ffe9a0, #c9962e); border: 1px solid #000; box-shadow: 0 0 0 1px rgba(255,220,140,.3); }
+.st-linha .barra.hp { flex: 1; height: 14px; margin: 0; position: relative; }
+#st-hp { position: absolute; inset: 0; display: grid; place-items: center; font: bold 10px sans-serif; color: #fff; text-shadow: 0 1px 2px #000; }
+.barra.fo { height: 4px !important; margin-top: 4px; } .barra.xp { height: 3px !important; margin-top: 2px; }
+#st-regiao { margin: 4px 0 0 !important; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#st-dia { font-size: 10px; font-weight: normal !important; opacity: .75; }
+#st-rec { font-size: 10.5px !important; gap: 1px 7px !important; margin-top: 3px; }
+#st-rec img, #st-rec svg { width: 13px !important; height: 13px !important; }
+
+/* v4: topo arrumado — minimapa no canto, menu embaixo dele, quadro da história usando a largura livre */
+#mini { top: 8px !important; right: 8px !important; width: 150px; height: 150px; border-radius: 12px; }
+#btn-hamb { position: fixed !important; top: 166px !important; right: 8px !important; left: auto !important; width: 46px !important; height: 46px !important; font-size: 22px !important; }
+#objetivo { top: 8px !important; left: 8px !important; right: 168px; width: auto !important; max-width: 460px !important; }
+@media (max-width: 800px) {
+  #mini { width: 108px !important; height: 108px !important; }
+  #btn-hamb { top: 122px !important; width: 44px !important; height: 44px !important; }
+  #objetivo { right: 124px; max-width: none !important; }
+}

@@ -145,7 +145,9 @@ function desenharMapa() {
   const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
   mapaBase = mapaBase || renderMinimap(game);
   x.drawImage(mapaBase, 0, 0, s, s);
+  { const fog = fogCanvas(); if (fog) { x.imageSmoothingEnabled = true; x.drawImage(fog, 0, 0, s, s); x.imageSmoothingEnabled = false; } }   // v4: névoa no que não foi explorado
   const k = s / game.world.w;
+  const visto = (wx, wy) => { const E = game.explor; return !E || !!E.d[Math.floor(wy / 5) * E.w + Math.floor(wx / 5)]; };
   x.font = `bold ${Math.max(10, s / 48)}px Georgia`; x.textAlign = 'center';
   for (const r of game.world.regioes) {
     if (r.x < 0) continue;
@@ -156,11 +158,14 @@ function desenharMapa() {
   for (const r of game.magia.ruinas) if (r.vista && !r.usada) { x.fillStyle = '#c9a8ff'; x.beginPath(); x.moveTo(r.x * k, r.y * k - 5); x.lineTo(r.x * k + 4, r.y * k + 3); x.lineTo(r.x * k - 4, r.y * k + 3); x.fill(); }
   for (const l of (game.masm && game.masm.lista) || []) if (l.vista) { const f = game.masm.feitas.includes(l.id); x.fillStyle = f ? '#6a6a6a' : '#ff5a3a'; x.strokeStyle = '#000'; x.lineWidth = 1.5; x.beginPath(); x.arc(l.x * k, l.y * k, 5, Math.PI, 0); x.lineTo(l.x * k + 5, l.y * k + 4); x.lineTo(l.x * k - 5, l.y * k + 4); x.closePath(); x.fill(); x.stroke(); }
   { const p = game.porto; x.fillStyle = p.derrotado ? '#ffd24a' : '#fff'; x.strokeStyle = '#000'; x.lineWidth = 1; x.beginPath(); x.arc(p.x * k, p.y * k, 5, 0, 7); x.fill(); x.stroke(); }
-  for (const r of game.reinos) { x.fillStyle = r.derrotado ? '#777' : Re.def(r.id).cor; x.strokeStyle = '#000'; x.lineWidth = 1.5; x.fillRect(r.x * k - 6, r.y * k - 6, 12, 12); x.strokeRect(r.x * k - 6, r.y * k - 6, 12, 12); x.font = 'bold 10px Georgia'; x.fillStyle = '#fff'; const w = x.measureText(r.nome).width / 2 + 3, lx = Math.min(Math.max(r.x * k, w), s - w); x.strokeText(r.nome, lx, r.y * k + 20); x.fillText(r.nome, lx, r.y * k + 20); }
+  for (const r of game.reinos) { if (!visto(r.x, r.y)) continue; x.fillStyle = r.derrotado ? '#777' : Re.def(r.id).cor; x.strokeStyle = '#000'; x.lineWidth = 1.5; x.fillRect(r.x * k - 6, r.y * k - 6, 12, 12); x.strokeRect(r.x * k - 6, r.y * k - 6, 12, 12); x.font = 'bold 10px Georgia'; x.fillStyle = '#fff'; const w = x.measureText(r.nome).width / 2 + 3, lx = Math.min(Math.max(r.x * k, w), s - w); x.strokeText(r.nome, lx, r.y * k + 20); x.fillText(r.nome, lx, r.y * k + 20); }
   for (const b of game.baus) { if (b.aberto || !b.revelado) continue; x.fillStyle = '#ffd24a'; x.strokeStyle = '#000'; x.lineWidth = 1; x.fillRect(b.x * k - 3, b.y * k - 3, 6, 6); x.strokeRect(b.x * k - 3, b.y * k - 3, 6, 6); }
-  for (const v of game.vilas) { x.fillStyle = v.estado === 'hostil' ? '#ff4a3a' : v.estado === 'neutra' ? '#f0f0f0' : '#5ad05a'; x.beginPath(); x.arc(v.x * k, v.y * k, 3.5, 0, 7); x.fill(); x.strokeStyle = '#000'; x.lineWidth = 1; x.stroke(); }
-  for (const p of game.barao.postos) { x.fillStyle = p.tomado ? '#3a6ae0' : '#d03030'; x.fillRect(p.x * k - 4, p.y * k - 4, 8, 8); x.strokeStyle = '#000'; x.lineWidth = 1; x.strokeRect(p.x * k - 4, p.y * k - 4, 8, 8); }
+  for (const v of game.vilas) { if (!visto(v.x, v.y)) continue; x.fillStyle = v.estado === 'hostil' ? '#ff4a3a' : v.estado === 'neutra' ? '#f0f0f0' : '#5ad05a'; x.beginPath(); x.arc(v.x * k, v.y * k, 3.5, 0, 7); x.fill(); x.strokeStyle = '#000'; x.lineWidth = 1; x.stroke(); }
+  for (const p of game.barao.postos) { if (!visto(p.x, p.y)) continue; x.fillStyle = p.tomado ? '#3a6ae0' : '#d03030'; x.fillRect(p.x * k - 4, p.y * k - 4, 8, 8); x.strokeStyle = '#000'; x.lineWidth = 1; x.strokeRect(p.x * k - 4, p.y * k - 4, 8, 8); }
   for (const e of game.ents) if (e.partida && e.hp > 0) { x.fillStyle = '#ff5a3a'; x.beginPath(); x.arc(e.x * k, e.y * k, 2.5, 0, 7); x.fill(); }
+  for (const [a, cor, nome] of [[game.alvoCamp, '#ffd24a', 'Objetivo'], [game.sur && game.sur.alvo, '#ffffff', 'Estrela caída']]) {
+    if (!a) continue; x.font = 'bold 20px sans-serif'; x.textAlign = 'center'; x.lineWidth = 3; x.strokeStyle = '#000'; x.fillStyle = cor; x.strokeText('★', a.x * k, a.y * k + 7); x.fillText('★', a.x * k, a.y * k + 7);
+    x.font = 'bold 11px Georgia'; const t = a.nome || nome; x.strokeText(t, a.x * k, a.y * k + 20); x.fillText(t, a.x * k, a.y * k + 20); }
   x.fillStyle = '#fff'; x.strokeStyle = '#e03030'; x.lineWidth = 3;
   x.beginPath(); x.arc(game.king.x * k, game.king.y * k, 5, 0, 7); x.fill(); x.stroke();
 }
@@ -597,6 +602,7 @@ function hud() {
   $('barra-fo').style.width = (k.stam / k.stamMax * 100) + '%';
   $('barra-xp').style.width = (k.xp / xpParaNivel(k.nivel) * 100) + '%';
   $('st-nivel').textContent = `Nível ${k.nivel} · Vida ${Math.ceil(k.hp)}/${k.hpMax}`;
+  { const hv = Math.ceil(Math.max(0, k.hp)) + '/' + k.hpMax; if ($('st-hp').textContent !== hv) $('st-hp').textContent = hv; if ($('st-nv').textContent !== String(k.nivel)) $('st-nv').textContent = k.nivel; }
   const cap = R.capacidade(game), ct = R.cargaTotal(game);
   const html = R.RECURSOS.map((rc) => `<span class="${game.estoque[rc] >= cap ? 'cheio' : ''}">${ICONE[rc]} ${game.estoque[rc]}</span>`).join('') + `<span class="carga">${imgIcone('carga')}${ct}/${R.cargaMax(game)}</span>`;
   const mg = game.magia;
@@ -628,19 +634,33 @@ let miniT = 0, miniBase = null;
 function atualizaMini() {
   const c = $('mini'); if (!c || getComputedStyle(c).display === 'none') return;
   if (performance.now() - miniT < 250) return; miniT = performance.now();
-  miniBase = miniBase || renderMinimap(game); const x = c.getContext('2d'); const s = c.width; const k = s / game.world.w;
-  x.imageSmoothingEnabled = false; x.drawImage(miniBase, 0, 0, s, s);
-  for (const r of game.magia.ruinas) if (r.vista && !r.usada) { x.fillStyle = '#c9a8ff'; x.fillRect(r.x * k - 1.5, r.y * k - 1.5, 3, 3); }
-  for (const l of (game.masm && game.masm.lista) || []) if (l.vista && !game.masm.feitas.includes(l.id)) { x.fillStyle = '#ff5a3a'; x.fillRect(l.x * k - 2, l.y * k - 2, 4, 4); }
-  for (const p of game.barao.postos) { x.fillStyle = p.tomado ? '#4a7af0' : '#e03030'; x.fillRect(p.x * k - 2, p.y * k - 2, 4, 4); }
-  for (const r of game.reinos) { x.fillStyle = r.derrotado ? '#777' : Re.def(r.id).cor; x.fillRect(r.x * k - 3, r.y * k - 3, 6, 6); }
-  for (const b of game.baus) { if (!b.aberto && b.revelado) { x.fillStyle = '#ffd24a'; x.fillRect(b.x * k - 2, b.y * k - 2, 4, 4); } }
-  for (const v of game.vilas) { x.fillStyle = v.estado === 'hostil' ? '#ff4a3a' : v.estado === 'neutra' ? '#f0f0f0' : '#5ad05a'; x.fillRect(v.x * k - 1, v.y * k - 1, 3, 3); }
-  x.fillStyle = '#ffd24a'; x.fillRect(game.porto.x * k - 2, game.porto.y * k - 2, 4, 4);
-  for (const e of game.ents) if (e.partida && e.hp > 0) { x.fillStyle = '#ff7a4a'; x.fillRect(e.x * k - 1, e.y * k - 1, 2, 2); }
-  for (const b of game.constr) if (b.tipo === 'forte') { x.fillStyle = '#8fe08f'; x.fillRect(b.x * k - 2, b.y * k - 2, 4, 4); }
-  x.strokeStyle = '#fff'; x.lineWidth = 1; x.strokeRect(game.king.x * k - 7, game.king.y * k - 5, 14, 10);
-  x.fillStyle = '#fff'; x.fillRect(game.king.x * k - 1.5, game.king.y * k - 1.5, 3, 3);
+  // v4: minimapa LOCAL, centrado no rei (90x90 tiles), com névoa no que não foi explorado
+  miniBase = miniBase || renderMinimap(game); const x = c.getContext('2d'), s = c.width, V = 90, k = s / V, K = game.king, ox = K.x - V / 2, oy = K.y - V / 2;
+  x.fillStyle = '#0b0906'; x.fillRect(0, 0, s, s);
+  x.imageSmoothingEnabled = false; x.drawImage(miniBase, ox, oy, V, V, 0, 0, s, s);
+  const fog = fogCanvas(); if (fog) { x.imageSmoothingEnabled = true; x.drawImage(fog, ox / 5, oy / 5, V / 5, V / 5, 0, 0, s, s); }
+  const P = (wx, wy) => [(wx - ox) * k, (wy - oy) * k], dentro = ([px, py], m = 0) => px >= -m && py >= -m && px <= s + m && py <= s + m;
+  const ponto = (wx, wy, cor, r = 2.5, borda = true) => { const p = P(wx, wy); if (!dentro(p, 4)) return; x.fillStyle = cor; x.beginPath(); x.arc(p[0], p[1], r, 0, 7); x.fill(); if (borda) { x.strokeStyle = '#000'; x.lineWidth = 1; x.stroke(); } };
+  for (const b of game.constr) if (b.tipo === 'forte') ponto(b.x + 1.5, b.y + 1.5, '#8fe08f', 4);
+  for (const v of game.vilas) ponto(v.x, v.y, v.estado === 'hostil' ? '#ff4a3a' : v.estado === 'neutra' ? '#f0f0f0' : '#5ad05a', 3.2);
+  for (const r of game.magia.ruinas) if (r.vista && !r.usada) ponto(r.x, r.y, '#c9a8ff', 3);
+  for (const l of (game.masm && game.masm.lista) || []) if (l.vista && !game.masm.feitas.includes(l.id)) ponto(l.x, l.y, '#ff5a3a', 3.5);
+  for (const b of game.baus) if (!b.aberto && b.revelado) ponto(b.x, b.y, '#ffd24a', 2.5);
+  for (const p of game.barao.postos) ponto(p.x, p.y, p.tomado ? '#4a7af0' : '#e03030', 3.5);
+  for (const s2 of game.soldados) if (s2.hp > 0) ponto(s2.x, s2.y, s2.heroi ? '#9fd0ff' : '#5a8ae0', s2.heroi ? 2.4 : 1.6, false);
+  for (const e of game.ents) { if (!(e.hp > 0) || e.civil || e.cap || e.rendido) continue; const tp = TIPOS[e.tipo] || {}; const forte = tp.chefe || tp.chefeIlha || tp.capitao || tp.senhor; ponto(e.x, e.y, forte ? '#ff2a2a' : '#ff7a5a', forte ? 3.4 : 1.8, false); }
+  const alvo = (a, cor) => { if (!a) return; const p = P(a.x, a.y);
+    if (dentro(p)) { x.fillStyle = cor; x.strokeStyle = '#000'; x.lineWidth = 2; x.font = 'bold 15px sans-serif'; x.textAlign = 'center'; x.strokeText('★', p[0], p[1] + 5); x.fillText('★', p[0], p[1] + 5); return; }
+    const an = Math.atan2(p[1] - s / 2, p[0] - s / 2), r = s / 2 - 9; x.save(); x.translate(s / 2 + Math.cos(an) * r, s / 2 + Math.sin(an) * r); x.rotate(an); x.fillStyle = cor; x.strokeStyle = '#000'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(8, 0); x.lineTo(-5, -7); x.lineTo(-5, 7); x.closePath(); x.fill(); x.stroke(); x.restore(); };
+  alvo(game.alvoCamp, '#ffd24a'); alvo(game.sur && game.sur.alvo, '#ffffff');
+  x.save(); x.translate(s / 2, s / 2); x.rotate(K.face || 0); x.fillStyle = '#fff'; x.strokeStyle = '#000'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(7, 0); x.lineTo(-5, -5); x.lineTo(-2, 0); x.lineTo(-5, 5); x.closePath(); x.fill(); x.stroke(); x.restore();
+}
+let fogC = null, fogV = -1;
+function fogCanvas() {
+  const E = game.explor; if (!E) return null;
+  if (!fogC || fogC.width !== E.w) { fogC = document.createElement('canvas'); fogC.width = E.w; fogC.height = E.h; fogV = -1; }
+  if (fogV !== E.v) { const cx = fogC.getContext('2d'), img = cx.createImageData(E.w, E.h); for (let i = 0; i < E.d.length; i++) { img.data[i * 4] = 20; img.data[i * 4 + 1] = 15; img.data[i * 4 + 2] = 10; img.data[i * 4 + 3] = E.d[i] ? 0 : 235; } cx.putImageData(img, 0, 0); fogV = E.v; }
+  return fogC;
 }
 $('mini').addEventListener('click', () => abrir('mapa'));
 

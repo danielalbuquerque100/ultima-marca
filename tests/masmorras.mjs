@@ -28,4 +28,7 @@ k.x = l2.x + 40; for (let i = 0; i < 6; i++) step(g, nada, 0.1);
 ok(!g.masm.ativa && !g.ents.some((e) => e.masm === l2.id), 'afastar-se desiste e limpa os inimigos');
 const x = fromSave(JSON.parse(JSON.stringify(toSave(g))));
 ok(Ms.feita(x, l.id) && !Ms.feita(x, l2.id) && x.masm.lista[1].vista, 'masmorras limpas e vistas sobrevivem ao save');
+{ const g2 = newGame(1337); const E = g2.explor, n0 = E.d.reduce((a, b) => a + b, 0); g2.king.x += 60; g2.semBarao = true; for (let i = 0; i < 10; i++) step(g2, nada, 0.1);
+  const n1 = E.d.reduce((a, b) => a + b, 0); ok(n0 > 0 && n1 > n0, 'andar revela o mapa (' + n0 + ' -> ' + n1 + ' células)');
+  const y = fromSave(JSON.parse(JSON.stringify(toSave(g2)))); ok(y.explor.d.reduce((a, b) => a + b, 0) >= n1, 'o que foi explorado sobrevive ao save'); }
 console.log(falhas ? `\n${falhas} FALHA(S)` : '\nTodos os testes de masmorras passaram'); process.exit(falhas ? 1 : 0);
