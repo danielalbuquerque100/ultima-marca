@@ -6,6 +6,8 @@ export const NOMES_REC = { madeira: 'Madeira', pedra: 'Pedra', comida: 'Comida',
 export const RAIO_REFUGIO = 11;
 export const raioRefugio = (g) => RAIO_REFUGIO + Math.min(13, Math.floor((g.constr ? g.constr.length : 0) / 3));   // o reino cresce com as construções            // dentro disto o que você carrega é guardado e você está "em casa"
 export const CAP_BASE = 100;               // capacidade de cada recurso sem armazém
+import * as An from './animais.js';
+export const cargaMax = (g) => CARGA_MAX + An.cargaExtra(g) + 10 * ((g.king.hab && g.king.hab.carga) || 0);
 export const CARGA_MAX = 30;               // quanto o rei carrega fora de casa
 
 // solido: bloqueia todos. portao: o rei passa, inimigos não.

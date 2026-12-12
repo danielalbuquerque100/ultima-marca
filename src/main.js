@@ -13,6 +13,9 @@ import * as Cv from './sim/conversa.js';
 import * as Vi from './sim/vida.js';
 import * as Hb from './sim/habilidades.js';
 import * as Cq from './sim/conquistas.js';
+import * as An from './sim/animais.js';
+import * as Es from './sim/escudeiro.js';
+import * as Fe from './sim/ferramentas.js';
 import * as A from './audio.js';
 import { proximoObjetivo } from './sim/objetivos.js';
 import { carregarEventos, carregarFalas, carregarConteudo, carregarDicas } from './content.js';
@@ -39,7 +42,7 @@ addEventListener('resize', resize); resize();
 let game;
 function carregar() {
   try { const s = localStorage.getItem(SAVE_KEY); if (s) return fromSave(JSON.parse(s)); } catch { /* save quebrado: começa de novo */ }
-  return newGame();
+  return newGame(1337, { magro: true });
 }
 function salvar(aviso) {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(toSave(game))); if (aviso) toast('Jogo salvo.'); } catch { toast('Não consegui salvar (sem espaço?).'); }
@@ -57,7 +60,7 @@ function toast(msg) { const e = $('toast'); e.textContent = msg; e.classList.add
 
 // ---------- painel (Mapa / Construir / Como jogar / Menu) ----------
 let painelAberto = null, mapaBase = null;
-const abas = ['inicio', 'mapa', 'reino', 'exercito', 'habilidades', 'conquistas', 'guerra', 'barao', 'caminho', 'missoes', 'mochila', 'construir', 'como', 'menu'];
+const abas = ['inicio', 'mapa', 'reino', 'exercito', 'habilidades', 'conquistas', 'ajudantes', 'guerra', 'barao', 'caminho', 'missoes', 'mochila', 'construir', 'como', 'menu'];
 function abrir(aba) {
   painelAberto = aba; $('painel').classList.add('on');
   for (const a of abas) { $('aba-' + a).classList.toggle('sel', a === aba); $('tab-' + a).hidden = a !== aba; }
@@ -69,6 +72,7 @@ function abrir(aba) {
   if (aba === 'exercito') telaExercito();
   if (aba === 'habilidades') telaHabilidades();
   if (aba === 'conquistas') telaConquistas();
+  if (aba === 'ajudantes') telaAjudantes();
   if (aba === 'barao') telaBarao();
   if (aba === 'guerra') telaGuerra();
   if (aba === 'caminho') telaCaminho();
@@ -77,11 +81,12 @@ function abrir(aba) {
   if (aba === 'menu') $('btn-restaurar').hidden = !localStorage.getItem(SAVE_KEY + '-backup');
   if (aba === 'menu') $('menu-info').textContent = `Dia ${dayOf(game)} · semente ${game.seed} · mortes ${game.mortes}`;
 }
-const TITULOS = { inicio: 'Menu', mapa: 'Mapa', reino: 'Povo e impostos', exercito: 'Soldados', habilidades: 'Habilidades', conquistas: 'Conquistas', guerra: 'Guerra', barao: 'Inimigos', caminho: 'Objetivos e história', missoes: 'Missões', mochila: 'Mochila', construir: 'Construir', como: 'Ajuda', menu: 'Opções' };
+const TITULOS = { inicio: 'Menu', mapa: 'Mapa', reino: 'Povo e impostos', exercito: 'Soldados', habilidades: 'Habilidades', conquistas: 'Conquistas', ajudantes: 'Ajudantes e ferramentas', guerra: 'Guerra', barao: 'Inimigos', caminho: 'Objetivos e história', missoes: 'Missões', mochila: 'Mochila', construir: 'Construir', como: 'Ajuda', menu: 'Opções' };
 const TILES = [
   ['construir', '🏰', 'Construir', 'Casas, fazendas, quartel, muros e torres.'],
   ['reino', '👥', 'Povo e impostos', 'Quantas pessoas, quem trabalha onde, comida e impostos.'],
   ['exercito', '⚔️', 'Soldados', 'Contrate e melhore soldados. Eles seguem você na batalha.'],
+  ['ajudantes', '🧑‍🌾', 'Ajudantes e ferramentas', 'Escudeiro, bois, machado e picareta.'],
   ['conquistas', '🏆', 'Conquistas', 'Metas que dão ouro e experiência.'],
   ['habilidades', '⭐', 'Habilidades', 'Gaste pontos para ficar mais forte.'],
   ['missoes', '📜', 'Missões', 'Trabalhos que dão ouro, itens e experiência.'],
@@ -152,7 +157,7 @@ function desenharMapa() {
 }
 
 $('btn-salvar').addEventListener('click', () => salvar(true));
-function novoJogo() { try { const atual = localStorage.getItem(SAVE_KEY); if (atual) localStorage.setItem(SAVE_KEY + '-backup', atual); } catch { /* sem espaço: segue sem backup */ } localStorage.removeItem(SAVE_KEY); game = newGame(); Ev.definirLista(game, listaEventos); mapaBase = null; miniBase = null; colocando = null; fechar(); $('fim').hidden = true; toast('Novo jogo começado.'); }
+function novoJogo() { try { const atual = localStorage.getItem(SAVE_KEY); if (atual) localStorage.setItem(SAVE_KEY + '-backup', atual); } catch { /* sem espaço: segue sem backup */ } localStorage.removeItem(SAVE_KEY); game = newGame(1337, { magro: true }); Ev.definirLista(game, listaEventos); mapaBase = null; miniBase = null; colocando = null; fechar(); $('fim').hidden = true; toast('Novo jogo começado.'); }
 $('btn-novo').addEventListener('click', () => { $('novo-confirma').hidden = !$('novo-confirma').hidden; $('novo-texto').value = ''; $('novo-ok').disabled = true; });
 $('novo-texto').addEventListener('input', () => { $('novo-ok').disabled = $('novo-texto').value.trim().toUpperCase() !== 'APAGAR'; });
 $('novo-ok').addEventListener('click', () => { if ($('novo-texto').value.trim().toUpperCase() !== 'APAGAR') return; $('novo-confirma').hidden = true; novoJogo(); toast('Campanha anterior guardada como backup no Menu.'); });
@@ -352,6 +357,31 @@ function telaBarao() {
   box.appendChild(el('div', 'card', `<div class="info">${b.noticias.length ? b.noticias.slice(0, 12).map((n) => `<div>Dia ${n.dia}: ${n.txt}</div>`).join('') : '<div class="desc">Nada ainda.</div>'}</div>`));
   box.parentElement.scrollTop = rolagem;
 }
+function telaAjudantes() {
+  const box = $('ajudantes-conteudo'); box.innerHTML = ''; const k = game.king;
+  box.appendChild(el('h3', 'sec', 'Ferramentas'));
+  box.appendChild(el('div', 'card', `<div class="info"><div class="desc">Sem ferramenta você coleta devagar, e a montanha (ferro) exige picareta. Feitas com material do estoque do refúgio.</div></div>`));
+  for (const [id, F] of Object.entries(Fe.FERRAM)) {
+    const p = Fe.proxima(game, id), atual = Fe.nivel(game, id) ? F.niveis[Fe.nivel(game, id)].nome : 'só com as mãos';
+    const card = el('div', 'card' + (p ? '' : ' off'), `<div class="info"><b>${F.icone} ${F.nome}</b> <span class="mini">tem: ${atual}</span>${p ? `<div class="desc">${p.nome}: ${p.desc}</div><div class="custo">${R.custoTexto(p.custo)}</div>` : '<div class="desc">No melhor nível.</div>'}</div>`);
+    if (p) { const b = el('button', '', 'Fazer'); b.addEventListener('click', () => { const e = Fe.fazer(game, id); toast(e || p.nome + ' pronto!'); if (!e) A.som('construir'); telaAjudantes(); }); card.appendChild(b); }
+    box.appendChild(card);
+  }
+  box.appendChild(el('h3', 'sec', 'Escudeiro'));
+  const es = game.escudeiro;
+  if (!es) box.appendChild(el('div', 'card', '<div class="info"><div class="desc">Você ainda não tem um escudeiro.</div></div>'));
+  else {
+    box.appendChild(el('div', 'card', `<div class="info"><b>${es.nome}</b> · ordem atual: <b>${Es.ORDENS[es.ordem].nome}</b><div class="desc">Seu ajudante de confiança. Dê uma ordem e ele cumpre sozinho. Ele também luta contra quem chegar perto.</div></div>`));
+    for (const [id, O] of Object.entries(Es.ORDENS)) {
+      const card = el('div', 'card' + (es.ordem === id ? ' sel' : ''), `<div class="info"><b>${O.icone} ${O.nome}</b><div class="desc">${O.desc}</div></div>`);
+      const b = el('button', es.ordem === id ? 'sel' : '', es.ordem === id ? 'Em andamento' : 'Mandar'); b.addEventListener('click', () => { Es.dar(game, id); toast(`${es.nome}: ${O.nome}.`); telaAjudantes(); }); card.appendChild(b); box.appendChild(card);
+    }
+  }
+  box.appendChild(el('h3', 'sec', 'Bois de carga'));
+  const n = (game.animais || []).length;
+  const card = el('div', 'card', `<div class="info"><b>🐂 Bois (${n}/${An.BOI_MAX})</b><div class="desc">Cada boi por perto aumenta sua mochila em +${An.BOI_CARGA}. Compre no refúgio ou numa vila aliada. Mochila agora: ${R.cargaMax(game)}.</div><div class="custo">${An.BOI_CUSTO} de ouro</div></div>`);
+  const b = el('button', '', 'Comprar boi'); b.addEventListener('click', () => { const e = An.comprarBoi(game, msgJogo, R.dentroDoRefugio(game, k.x, k.y)); if (e) toast(e); else A.som('moeda'); telaAjudantes(); }); card.appendChild(b); box.appendChild(card);
+}
 function telaConquistas() {
   const box = $('conquistas-conteudo'); box.innerHTML = '';
   box.appendChild(el('div', 'card', `<div class="info"><b>${Cq.feitas(game)} de ${Cq.total} conquistas</b><div class="desc">Cada conquista dá ouro e experiência na hora.</div></div>`));
@@ -506,7 +536,7 @@ function hud() {
   $('barra-xp').style.width = (k.xp / xpParaNivel(k.nivel) * 100) + '%';
   $('st-nivel').textContent = `Nível ${k.nivel} · Vida ${Math.ceil(k.hp)}/${k.hpMax}`;
   const cap = R.capacidade(game), ct = R.cargaTotal(game);
-  const html = R.RECURSOS.map((rc) => `<span class="${game.estoque[rc] >= cap ? 'cheio' : ''}">${ICONE[rc]} ${game.estoque[rc]}</span>`).join('') + `<span class="carga">${imgIcone('carga')}${ct}/${R.CARGA_MAX}</span>`;
+  const html = R.RECURSOS.map((rc) => `<span class="${game.estoque[rc] >= cap ? 'cheio' : ''}">${ICONE[rc]} ${game.estoque[rc]}</span>`).join('') + `<span class="carga">${imgIcone('carga')}${ct}/${R.cargaMax(game)}</span>`;
   const mg = game.magia;
   const mhtml = (mg.aprendidos.length || mg.essencia) ? `<span>${imgIcone('essencia')}${mg.essencia}</span>` + (mg.corrupcao > 0 ? `<span class="st-corr">${imgIcone('corrupcao')}${Math.round(mg.corrupcao)}</span>` : '') : '';
   const tudo = html + mhtml;

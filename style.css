@@ -107,7 +107,7 @@ button[disabled] { filter: grayscale(.6) brightness(.8); cursor: not-allowed; }
 #objetivo.alerta { background: linear-gradient(90deg, rgba(120,30,20,.95), rgba(60,14,10,.92)); border-color: #e0553a; animation: pulsa 1.4s infinite; }
 @keyframes pulsa { 50% { box-shadow: 0 0 16px rgba(255,80,40,.65); } }
 #mini { position: absolute; top: 62px; right: 8px; width: 150px; height: 150px; border: 2px solid var(--ouro-esc); border-radius: 10px; box-shadow: 0 0 0 1px #000, 0 4px 14px rgba(0,0,0,.6); background: #0c1a24; image-rendering: pixelated; cursor: pointer; opacity: .94; }
-@media (max-width: 800px) { #mini { display: none; } }
+@media (max-width: 800px) { #mini { width: 100px; height: 100px; top: 56px; right: 6px; } }
 #acoes button { box-shadow: inset 0 3px 6px rgba(255,255,255,.22), inset 0 -4px 8px rgba(0,0,0,.4), 0 3px 8px rgba(0,0,0,.6); border: 2px solid rgba(255,225,150,.5); font-weight: bold; text-shadow: 0 1px 2px #000; }
 #acoes #btn-atacar { background: radial-gradient(circle at 35% 30%, #c04a50, #6e1e24); }
 #acoes #btn-esquivar { background: radial-gradient(circle at 35% 30%, #4a7ac0, #1e3a6e); }
@@ -155,7 +155,7 @@ html, body { overscroll-behavior: none; touch-action: none; height: 100dvh; }
 #objetivo { top: 8px !important; left: 8px; max-width: min(46vw, 360px); font-size: 12px; }
 #status { margin-bottom: 4px; }
 #topo { right: 70px; }
-@media (pointer: coarse) { #status { min-width: 0; } #mini { display: none; } }#cmd { position: absolute; left: 50%; transform: translateX(-50%); bottom: 10px; display: flex; gap: 6px; z-index: 2; }
+@media (pointer: coarse) { #status { min-width: 0; } }#cmd { position: absolute; left: 50%; transform: translateX(-50%); bottom: 10px; display: flex; gap: 6px; z-index: 2; }
 #cmd button { padding: 10px 12px; font-size: 13px; min-width: 62px; } #cmd button.sel { background: linear-gradient(#8a6a2c, #5a4418); border-color: var(--ouro); color: #fff4d0; }
 #cmd #cmd-rec { background: linear-gradient(#3a6a3a, #1f3f22); }
 @media (max-width: 700px) { #cmd { bottom: 6px; gap: 4px; } #cmd button { padding: 9px 6px; min-width: 50px; font-size: 12px; } }#paleta { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; gap: 6px; overflow-x: auto; z-index: 4; padding: 6px; background: rgba(20,17,15,.88); border: 1px solid var(--ouro-esc); border-radius: 12px; touch-action: pan-x; }

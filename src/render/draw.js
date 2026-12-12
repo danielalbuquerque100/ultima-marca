@@ -75,6 +75,8 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
   }
   for (const r of g.magia.ruinas) itens.push({ y: r.y * TS + 8, f: () => drawRuina(ctx, r, cam, tempo) });
   for (const s of g.soldados) itens.push({ y: s.y * TS, f: () => drawSoldado(ctx, s, cam, tempo) });
+  if (g.escudeiro) itens.push({ y: g.escudeiro.y * TS, f: () => { drawSoldado(ctx, g.escudeiro, cam, tempo); drawEtiqueta(ctx, g.escudeiro, cam); } });
+  for (const a of g.animais || []) itens.push({ y: a.y * TS, f: () => drawBoi(ctx, a, cam, tempo) });
   for (const s of g.aldeoes || []) itens.push({ y: s.y * TS, f: () => drawSoldado(ctx, s, cam, tempo) });
   for (const b of g.constr) {
     const c = CATALOGO[b.tipo];
@@ -253,6 +255,25 @@ function drawKing(ctx, g, cam) {
   if (vista !== 'cima') espada(ctx, g, px, py);
 }
 
+const ICONE_ORDEM = { seguir: '', madeira: '🪓', pedra: '⛏️', palicada: '🧱', consertar: '🔧', guardar: '🛡️' };
+function drawEtiqueta(ctx, e, cam) {
+  const px = Math.round(e.x * TS - cam.x), py = Math.round(e.y * TS - cam.y); if (px < -40 || py < -40 || px > cam.vw + 40 || py > cam.vh + 40) return;
+  ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.fillStyle = '#ffe9a0';
+  const t = (ICONE_ORDEM[e.ordem] ? ICONE_ORDEM[e.ordem] + ' ' : '') + e.nome; ctx.strokeText(t, px, py - 30); ctx.fillText(t, px, py - 30);
+}
+function drawBoi(ctx, a, cam, tempo) {
+  const px = Math.round(a.x * TS - cam.x), py = Math.round(a.y * TS - cam.y); if (px < -40 || py < -40 || px > cam.vw + 40 || py > cam.vh + 40) return;
+  const dir = Math.cos(a.face) < 0 ? -1 : 1, an = a.anda > 0 ? Math.sin(tempo * 9 + a.id) : 0;
+  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(px, py + 9, 14, 4, 0, 0, 7); ctx.fill();
+  ctx.save(); ctx.translate(px, py - 3 + Math.abs(an) * -1); ctx.scale(dir, 1);
+  ctx.fillStyle = '#4a2a14'; ctx.fillRect(-9, 3, 3, 6 + an); ctx.fillRect(-3, 3, 3, 6 - an); ctx.fillRect(4, 3, 3, 6 + an); ctx.fillRect(9, 3, 3, 6 - an);
+  ctx.fillStyle = '#7a4a2a'; ctx.fillRect(-11, -8, 22, 12); ctx.fillStyle = '#5a3419'; ctx.fillRect(-11, 0, 22, 4);
+  ctx.fillStyle = '#8a5530'; ctx.fillRect(9, -10, 9, 9); ctx.fillStyle = '#e8dcc0'; ctx.fillRect(16, -13, 3, 3); ctx.fillRect(10, -13, 3, 3);
+  ctx.fillStyle = '#c9a07a'; ctx.fillRect(15, -4, 4, 3); ctx.fillStyle = '#000'; ctx.fillRect(14, -8, 2, 2);
+  ctx.fillStyle = '#4a2a14'; ctx.fillRect(-13, -6, 2, 7);
+  ctx.fillStyle = '#b08a4a'; ctx.fillRect(-7, -12, 13, 5); ctx.fillStyle = '#6a4a22'; ctx.fillRect(-1, -12, 2, 12);
+  ctx.restore();
+}
 function drawSoldado(ctx, s, cam, tempo) {
   const px = Math.round(s.x * TS - cam.x), py = Math.round(s.y * TS - cam.y);
   if (px < -40 || py < -40 || px > cam.vw + 40 || py > cam.vh + 40) return;
