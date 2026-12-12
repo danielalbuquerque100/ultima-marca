@@ -47,3 +47,14 @@ Prompt em `conteudo/PROMPT-CHATGPT.md` (blocos 0 a 8). O Claude manda os blocos 
 
 ## v3 gigante (ramo v3-gigante, NÃO publicada, 11/12/2026)
 Som e música já publicados. No ramo: início magro (sem madeira/pedra/soldados), ferramentas (machado, picareta), mochila (bois, camponeses seguidores, cavalo de carga, ponto Mochila), escudeiro Tomé com ordens (madeira, pedra, paliçada, consertar, guardar; cai e evolui), baús, viajantes e mapa do tesouro, cavalo (comum/carga/guerra), caravana em perigo, combo e fama, habilidades, 21 conquistas, chuva, inimigos por região, chefes com golpe avisado, fúria e reforços, combate com crítico/tremor/pausa/arco, esquiva melhor, minimapa no celular. Publicar só com o ok do Daniel: mesclar v3-gigante na main e dar push. Pendente: equilíbrio em partida longa no celular (só ele confirma), sistema de equipamentos.
+
+## v4 "A Coroa e a Névoa" (ramo v4, NÃO publicado) — 12/12/2026
+Motivo: o Daniel jogou a 2.0 e zerou em menos de 15 min; achou fácil, sem história, mapa pequeno, repetitivo.
+- Mundo 630x630 todo aberto (3x maior), perigo por região (1 a 26) mostrado no painel; inimigos e guardas de baú com a força do lugar; curva de nível mais longa.
+- Campanha em 5 atos (src/sim/campanha.js): 13 missões, cenas com personagens, escolhas que mudam o final, seta dourada, Porto trancado até o ato III, Barão se rende (executar/poupar), traidor Aldric como chefe final em 3 fases.
+- Companheiros Roderick e Morana (não morrem de vez, falam em campo).
+- Chefes com golpes avisados no chão + barra de vida do chefe.
+- 6 masmorras (src/sim/masmorras.js) com 3 ondas + guardião.
+- Castelo cresce com os atos. Surpresas pelo mundo (src/sim/surpresas.js).
+- Save novo `ultima-marca-save-v5` (o da 2.0 fica intacto). 31 suítes de teste passam.
+- Falta: o Daniel jogar e dizer se ficou bom; publicar só com "pode publicar" (merge do ramo v4 em main).

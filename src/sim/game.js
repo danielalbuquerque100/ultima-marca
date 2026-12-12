@@ -185,6 +185,23 @@ const CASTELO = [null, null,
   { nome: 'Castelo da Marca', texto: 'Duas torres de pedra sobem dos lados do portão. Os viajantes já chamam o seu forte de castelo.' },
   { nome: 'Castelo de Aldermar', texto: 'A torre de menagem está pronta, alta o bastante para ver o mar. Daqui de cima, a ilha parece sua.' },
   { nome: 'Cidadela Real', texto: 'O estandarte dourado sobe ao topo. Não é mais um forte de madeira com doze famílias: é a sede de um reino.' }];
+// v4: os companheiros falam durante a jornada (lutando, explorando, no perigo)
+const FALAS = {
+  roderick: { luta: ['Fique atrás do meu escudo, majestade!', 'Já vi homens piores que esses. Não muitos.', 'Pela Marca!', 'Isso é tudo que eles têm?'],
+    perigo: ['Esse lugar é forte demais para nós, majestade. Pense bem.', 'Sinto cheiro de emboscada.'],
+    anda: ['Seu pai andava por essa estrada sozinho. Dizia que pensava melhor assim.', 'Um dia vou contar ao senhor por que larguei os Corvos. Hoje não.', 'Quando isso acabar, quero uma cerveja e uma semana de sono.', 'O Conselheiro Aldric... nunca gostei dos olhos dele.'] },
+  morana: { luta: ['Queimem!', 'A Névoa ensina coisas, menino. Olha só.', 'Mais um para o pântano.', 'Sangue velho, magia velha.'],
+    perigo: ['Aqui a Névoa respira perto demais.', 'Volte, menino. Esse lugar ainda não é para você.'],
+    anda: ['Sua mãe tinha esse mesmo jeito de andar, sabia?', 'As árvores daqui cochicham o seu nome.', 'Toda magia cobra. Lembre disso quando a marca doer.', 'Eu vi o farol apagar em sonho. Três vezes.'] } };
+function falasHerois(g, dt) {
+  g.falaT = (g.falaT === undefined ? 40 : g.falaT) - dt; if (g.falaT > 0) return;
+  const k = g.king, hs = g.soldados.filter((s) => s.heroi && s.hp > 0 && Math.hypot(s.x - k.x, s.y - k.y) < 10 && FALAS[s.heroi]); if (!hs.length) { g.falaT = 20; return; }
+  const h = hs[Math.floor(g.rnd() * hs.length)], F = FALAS[h.heroi];
+  const luta = g.ents.some((e) => e.hp > 0 && !e.cap && Math.hypot(e.x - k.x, e.y - k.y) < 8), perigo = nivelZona(g, k.x, k.y) - k.nivel >= 4;
+  const L = luta ? F.luta : perigo ? F.perigo : F.anda; if (!L || R.dentroDoRefugio(g, k.x, k.y)) { g.falaT = 15; return; }
+  fx(g, h.x, h.y - 1.6, '«' + L[Math.floor(g.rnd() * L.length)] + '»', h.heroi === 'morana' ? '#c9a8ff' : '#9fd0ff');
+  g.falaT = luta ? 25 + g.rnd() * 20 : 70 + g.rnd() * 60;
+}
 export function castelo(g) {
   if (!g.camp) return; const n = Math.min(5, Ca.ato(g)); if (n <= (g.castelo || 1)) return;
   g.castelo = n; const f = R.forte(g); if (f) { f.hpMax = 900 + (n - 1) * 450; f.hp = f.hpMax; }
@@ -637,7 +654,7 @@ export function step(g, input, dt) {
   B.passoPartidas(g, dt, { aviso: msg, dia: dayOf });
   B.passoPostos(g, dt, { spawn: novoInimigo, tomou: tomouPosto });
   Gu.passoPorto(g, dt, { spawn: novoInimigo, msg, fala: B.falaBatalha, podeBarao: (gg) => !gg.camp || Ca.ato(gg) >= 3 && (Ca.passoFeito(gg, 'postos') || !Ca.atual(gg)) });
-  Ca.passo(g, dt, CAH); arautoFinal(g); Ch.passoPerigos(g, dt, HKV); Ms.passo(g, dt, HMS); castelo(g); if (!g.semBarao) Su.passo(g, dt, HSU);
+  Ca.passo(g, dt, CAH); arautoFinal(g); Ch.passoPerigos(g, dt, HKV); Ms.passo(g, dt, HMS); castelo(g); if (!g.semBarao) Su.passo(g, dt, HSU); falasHerois(g, dt);
   Mi.passo(g, dt, HK); chefesIlha(g, dt); faunaSelvagem(g, dt); Vi.passoVida(g, dt, HKV); Cq.checa(g, HKV); An.passoAnimais(g, dt); Es.passoEscudeiro(g, dt, HKV); if (!g.semBarao) { Vi.passoEventos(g, dt, HKV); Vi.passoSocorro(g, HKV); }
   Re.passoReinos(g, dt, { spawn: novoInimigo, msg, dia: dayOf, escala: escalaDia });
   V.passo(g, dt, { spawn: novoInimigo, msg, dia: dayOf, escala: escalaDia, xp: ganhaXp });

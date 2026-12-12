@@ -7,6 +7,12 @@ export const COMO_JOGAR_PADRAO = {
       'A história anda em 5 atos. O quadro no alto da tela (📜) mostra a missão da história; a seta dourada na borda da tela aponta para onde ir. Pessoas da história falam com você, entram no seu grupo e pedem decisões. Suas escolhas mudam o final.',
       'O mundo inteiro está aberto desde o começo, mas cada região tem um nível de perigo. A Marca é tranquila; a Floresta Corvina já é perigosa; o norte gelado e o Porto Grilhão matam quem chega cedo. Fique mais forte para ir mais longe.'],
       dicas: ['Se uma região está matando você rápido, ela é forte demais para o seu nível: volte, suba de nível, pegue equipamento melhor.', 'Nem todo mundo que sorri para o rei está do lado dele.'] },
+    { id: 'aventura', titulo: 'Chefes, masmorras e surpresas', paragrafos: [
+      'Chefes avisam o golpe: um círculo vermelho, cinza ou azul aparece no chão e enche. Quando enche, explode. Saia de dentro ou esquive na hora certa. A barra de vida do chefe aparece embaixo, com a fase dele (fúria, couraça, fase 2 e 3).',
+      'Masmorras (☠ no mapa) ficam espalhadas pela ilha, do nível 7 ao 28. Chegue na entrada: vêm 3 ondas de inimigos e depois o guardião, cada um com um golpe próprio. Vencer dá 2 itens raros, ouro, essência e muita experiência. Se você se afastar no meio, desiste e tudo recomeça.',
+      'Fora do refúgio, coisas acontecem: emboscadas, um mercador encapuzado, um viajante ferido, uma estrela que cai do céu (siga a seta branca), mercenários, o Lobo Branco e a Névoa que sobe do chão. Algumas pedem uma decisão.',
+      'Seu forte cresce com a história: vira forte de pedra, castelo, ganha torre de menagem e vira cidadela. Cada estágio aguenta mais dano.'],
+      dicas: ['O nome da região no painel mostra o perigo dela. ⚠ = forte para você. ☠ = vai te matar.', 'Roderick e Morana falam durante a jornada. Preste atenção no que eles dizem.'] },
     { id: 'controles_toque', titulo: 'Controles no celular', paragrafos: [
       'Joystick (canto esquerdo): arraste para andar.',
       'Atacar: golpe de espada na direção em que você olha. Esquivar: um avanço rápido na direção em que você anda, gasta pouco fôlego e te protege do golpe.'],
