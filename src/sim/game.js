@@ -558,6 +558,9 @@ export function step(g, input, dt) {
     invasao(g, grande ? Math.min(22, Math.ceil((1 + Math.floor(dia / 4)) * 1.8)) : Math.min(14, 1 + Math.floor(dia / 4)), tipos, grande);
   }
 
+  { const vivos = g.ents.filter((e) => e.raid && e.hp > 0).length;   // defender a base com sucesso levanta o moral
+    if (g.raidViva > 0 && vivos === 0) { g.moral = Math.min(100, g.moral + 5); msg(g, 'O povo comemora: a invasão foi repelida! (+5 de moral)'); }
+    g.raidViva = vivos; }
   for (const e of g.ents) passoInimigo(g, e, dt);
   S.passoSoldados(g, dt, TIPOS); P.passoPovo(g, dt, noite(g));
   B.passoPartidas(g, dt, { aviso: msg, dia: dayOf });

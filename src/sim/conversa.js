@@ -34,6 +34,13 @@ function falas(g, a) {
     if (!g.constr.some((b) => b.tipo === 'torre')) L.push('Uma torre perto da fazenda salvaria muita gente.');
     L.push('Fujo para o forte quando vejo inimigo. Foi o que me ensinaram, e estou vivo por isso.');
     if (rival) L.push(`Um viajante contou que ${rival.senhor} está juntando tropas, rumo ${dirDe(g, rival)}. Não gosto disso.`);
+    // humor do povo: o que eles dizem depende de como o reino anda
+    if (g.moral < 30) L.unshift('Majestade, o povo anda com medo. Perder muro e casa assusta. Precisamos de uma vitória.', 'Há quem fale em ir embora do reino. Dê um motivo para ficarmos.');
+    else if (g.moral >= 70) L.unshift('O povo está feliz, majestade! Há quem cante na fazenda ao amanhecer.', 'Sinto orgulho de viver aqui. Seu reino é o mais seguro da ilha.');
+    if (g.perdasCerco > 0) L.push(`Ainda lembro de quando caíram ${g.perdasCerco} construções no ataque. Construa mais torres, por favor.`);
+    if ((g.fama || 0) >= 15) L.push('Dizem por aí que o senhor é um herói. Os viajantes só falam do seu nome.');
+    if (g.pedidos && g.pedidos.ativos.length) L.push(`Ouvi dizer que o senhor aceitou o pedido "${g.pedidos.ativos[0].titulo}". Que os deuses o acompanhem.`);
+    if (g.escudeiro) L.push(`O ${g.escudeiro.nome} trabalha muito, majestade. Parece incansável, e luta bem para um escudeiro.`);
     L.push('Muros ajudam. Brutamontes quebram, mas um portão bem guardado segura os bandidos comuns.');
   }
   if (a.viajante) {

@@ -130,6 +130,7 @@ export function danificar(g, b, dano) {
     const i = g.constr.indexOf(b); if (i >= 0) g.constr.splice(i, 1);
     reconstruirSolidos(g);
     if (b.tipo === 'forte') g.fimDeJogo = true;
+    else if (typeof g.moral === 'number') { g.moral = Math.max(0, g.moral - 3); g.perdasCerco = (g.perdasCerco || 0) + 1; }   // ver a base cair assusta o povo
     return true;
   }
   return false;
