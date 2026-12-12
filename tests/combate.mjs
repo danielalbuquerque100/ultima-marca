@@ -1,5 +1,6 @@
 // Testes de combate (Node, sem navegador).
 import { newGame, step, TIPOS, ferirRei, dayOf, hourOf, xpParaNivel } from '../src/sim/game.js';
+import { REGIOES } from '../src/sim/world.js';
 
 let falhas = 0;
 const ok = (c, msg) => { console.log((c ? 'OK   ' : 'FALHA') + ' ' + msg); if (!c) falhas++; };
@@ -8,7 +9,7 @@ const rodar = (g, seg, inp = nada) => { for (let i = 0; i < seg * 60; i++) step(
 
 function arena() {
   const g = newGame(1337); g.semCrit = true; g.ents = []; g.soldados = [];
-  const k = g.king; k.x = 75; k.y = 259; k.face = 0; return g;
+  const k = g.king; k.x = REGIOES[0].x + 2; k.y = REGIOES[0].y; k.face = 0; return g;
 }
 function poeInimigo(g, tipo, dx, dy = 0) {
   const t = TIPOS[tipo]; const e = { id: g.nextId++, tipo, x: g.king.x + dx, y: g.king.y + dy, hp: t.hp, kb: 0, kx: 0, ky: 0, wind: 0, cd: 0, flash: 0, face: 0 };

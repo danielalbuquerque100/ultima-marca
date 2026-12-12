@@ -71,6 +71,7 @@ export function passoPorto(g, dt, hooks) {
   const p = g.porto, k = g.king; if (p.derrotado) return;
   const d = Math.hypot(k.x - p.x, k.y - p.y);
   const vivos = g.ents.filter((e) => e.porto && e.hp > 0);
+  if (!p.ativo && d < 24 && hooks.podeBarao && !hooks.podeBarao(g)) { if (!p.avisoFechado) { p.avisoFechado = true; hooks.msg(g, 'Os portões do Porto Grilhão estão trancados com correntes. Ainda não é hora: siga a história (Próximo objetivo).'); } return; }
   if (!p.ativo && d < 24) {
     p.ativo = true;
     const { sold, brut } = guarnicaoDoPorto(g);
@@ -95,9 +96,7 @@ export function passoPorto(g, dt, hooks) {
 export function aoMorrer(g, e, hooks) {
   if (!e.chefe) return;
   g.porto.derrotado = true;
-  const faltam = (g.reinos || []).filter((r) => !r.derrotado).length;
-  if (!faltam) { g.vitoria = true; hooks.msg(g, 'O Barão Gaerik de Valmont caiu! O farol do Porto Grilhão é seu. A Névoa começa a se abrir…'); }
-  else hooks.msg(g, `O Barão Gaerik de Valmont caiu! Mas ainda restam ${faltam} reino(s) rival(is): Karzan, Hrafnholm e Morvane. Derrube todos para dominar Aldermar.`);
+  hooks.msg(g, 'O Barão Gaerik de Valmont caiu! O Porto Grilhão é seu.');
 }
 
 export const serialize = (g) => ({ invasao: g.invasao, porto: { ativo: false, guardaN: g.porto.guardaN ?? (g.porto.ativo ? null : g.porto.guardaN), chefeHp: g.porto.chefeHp, derrotado: g.porto.derrotado }, vitoria: g.vitoria });

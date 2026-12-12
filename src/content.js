@@ -2,11 +2,11 @@
 // senão cai no conteúdo embutido, para o jogo nunca ficar vazio.
 export const COMO_JOGAR_PADRAO = {
   secoes: [
-    { id: 'objetivo', titulo: 'O que você precisa fazer', paragrafos: [
-      'Você é o rei de um reino minúsculo na ilha de Aldermar. A Névoa cerca a ilha e ninguém sai dela.',
-      'O Barão Gaerik de Valmont, seu vizinho, tem o único farol que abre caminho pela Névoa. Ele quer a ilha toda para ele, e você está no caminho.',
-      'Seu objetivo: sobreviver, crescer e um dia derrubar o Barão e os três outros senhores de Aldermar (Karzan, Hrafnholm e Morvane). Todos querem derrubar você. Aliar-se com vilas e libertar as dominadas por bandidos dá comida e ouro por dia. Só quando todos caírem a Névoa se abre.'],
-      dicas: ['Você não precisa ter pressa em atacar. Mas o Barão também não espera: ele cresce o tempo todo.'] },
+    { id: 'objetivo', titulo: 'A história: A Coroa e a Névoa', paragrafos: [
+      'Seu pai morreu e deixou para você um forte de madeira, doze famílias e um reino à beira do fim, na ilha de Aldermar, cercada pela Névoa.',
+      'A história anda em 5 atos. O quadro no alto da tela (📜) mostra a missão da história; a seta dourada na borda da tela aponta para onde ir. Pessoas da história falam com você, entram no seu grupo e pedem decisões. Suas escolhas mudam o final.',
+      'O mundo inteiro está aberto desde o começo, mas cada região tem um nível de perigo. A Marca é tranquila; a Floresta Corvina já é perigosa; o norte gelado e o Porto Grilhão matam quem chega cedo. Fique mais forte para ir mais longe.'],
+      dicas: ['Se uma região está matando você rápido, ela é forte demais para o seu nível: volte, suba de nível, pegue equipamento melhor.', 'Nem todo mundo que sorri para o rei está do lado dele.'] },
     { id: 'controles_toque', titulo: 'Controles no celular', paragrafos: [
       'Joystick (canto esquerdo): arraste para andar.',
       'Atacar: golpe de espada na direção em que você olha. Esquivar: um avanço rápido na direção em que você anda, gasta pouco fôlego e te protege do golpe.'],

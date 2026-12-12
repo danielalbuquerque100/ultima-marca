@@ -79,7 +79,7 @@ export function aoMorrerSenhor(g, e, hooks) {
   hooks.premio(g, r);
   const falta = g.reinos.filter((q) => !q.derrotado).length + (g.porto.derrotado ? 0 : 1);
   hooks.msg(g, `${r.senhor} caiu! O ${r.nome} está derrotado. ${falta ? `Faltam ${falta} reino(s) para dominar Aldermar.` : ''}`);
-  if (todosDerrotados(g)) { g.vitoria = true; hooks.msg(g, 'Todos os reinos rivais caíram! Aldermar é sua.'); }
+  if (todosDerrotados(g)) hooks.msg(g, 'Todos os reinos rivais caíram! Aldermar tem um rei só.');
 }
 
 export const serialize = (g) => g.reinos.map((r) => {

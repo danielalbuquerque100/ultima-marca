@@ -75,7 +75,7 @@ export function drawWorld(ctx, g, vw, vh, tempo) {
     if (v.estado !== 'hostil') for (const a of v.gente) itens.push({ y: a.y * TS, f: () => drawSoldado(ctx, a, cam, tempo) });
   }
   for (const r of g.magia.ruinas) itens.push({ y: r.y * TS + 8, f: () => drawRuina(ctx, r, cam, tempo) });
-  for (const s of g.soldados) itens.push({ y: s.y * TS, f: () => drawSoldado(ctx, s, cam, tempo) });
+  for (const s of g.soldados) itens.push({ y: s.y * TS, f: () => { drawSoldado(ctx, s, cam, tempo); if (s.heroi) drawEtiqueta(ctx, { x: s.x, y: s.y, nome: '★ ' + s.nomeHeroi }, cam); } });
   if (g.escudeiro && !(g.escudeiro.caido > 0)) itens.push({ y: g.escudeiro.y * TS, f: () => { drawSoldado(ctx, g.escudeiro, cam, tempo); drawEtiqueta(ctx, g.escudeiro, cam); } });
   for (const a of g.animais || []) itens.push({ y: a.y * TS, f: () => drawBoi(ctx, a, cam, tempo) });
   for (const s of g.aldeoes || []) itens.push({ y: s.y * TS, f: () => drawSoldado(ctx, s, cam, tempo) });
@@ -370,6 +370,19 @@ export function renderMinimap(g) {
 
 function drawAlertas(ctx, g, cam, vw, vh) { // setas vermelhas nas bordas apontando tropas do Barão fora da tela
   const cx = vw / 2, cy = vh / 2; let n = 0;
+  const ao = g.alvoCamp;                       // v4: seta dourada para o objetivo da história
+  if (ao) {
+    const sx = ao.x * TS - cam.x, sy = ao.y * TS - cam.y, t = performance.now() / 1000;
+    if (sx > 20 && sx < vw - 20 && sy > 20 && sy < vh - 20) {
+      const by = sy - 38 + Math.sin(t * 4) * 5; ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#000'; ctx.fillStyle = '#ffd24a'; ctx.strokeText('▼', sx, by); ctx.fillText('▼', sx, by);
+    } else {
+      const a = Math.atan2(sy - cy, sx - cx); const r = Math.min((vw / 2 - 34) / Math.abs(Math.cos(a) || 1e-6), (vh / 2 - 34) / Math.abs(Math.sin(a) || 1e-6));
+      const px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r, pulso = 1 + Math.sin(t * 5) * 0.12;
+      ctx.save(); ctx.translate(px, py); ctx.rotate(a); ctx.scale(pulso, pulso); ctx.fillStyle = '#ffd24a'; ctx.strokeStyle = '#3a2a00'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(15, 0); ctx.lineTo(-9, -11); ctx.lineTo(-4, 0); ctx.lineTo(-9, 11); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+      const dist = Math.round(Math.hypot(ao.x - g.king.x, ao.y - g.king.y)); ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.fillStyle = '#ffe9a0';
+      const tx = px - Math.cos(a) * 26, ty = py - Math.sin(a) * 26 + 3; ctx.strokeText(dist + ' passos', tx, ty); ctx.fillText(dist + ' passos', tx, ty);
+    }
+  }
   for (const e of g.ents) {
     if (!e.partida || e.hp <= 0 || e.fuga || n > 5) continue;
     const sx = e.x * TS - cam.x, sy = e.y * TS - cam.y;

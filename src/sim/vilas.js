@@ -1,5 +1,5 @@
 // Vilas do continente: neutras (dá para aliar-se), hostis (acampamentos de bandidos: liberte-as) e aliadas (rendem todo dia).
-import { walkable } from './world.js';
+import { walkable, esc } from './world.js';
 
 export const ALIAR_CUSTO = 30;
 export const VILAS_DEF = [
@@ -16,7 +16,7 @@ export const VILAS_DEF = [
   { id: 'v_brejo', nome: 'Toca do Brejo', x: 225, y: 270, tipo: 'hostil' },
   { id: 'v_cinza', nome: 'Aldeia da Cinza', x: 205, y: 298, tipo: 'neutra' },
   { id: 'v_morvane', nome: 'Fortim da Charneca', x: 118, y: 292, tipo: 'hostil' },
-];
+].map((v) => ({ ...v, x: esc(v.x), y: esc(v.y) }));
 
 function chao(world, x, y) {
   for (let r = 0; r < 18; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {

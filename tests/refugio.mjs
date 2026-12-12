@@ -57,7 +57,7 @@ const f0 = (g) => R.forte(g);
 {
   const g = novo(); const k = g.king;
   let achou = null;
-  for (let y = 100; y < 140 && !achou; y++) for (let x = 30; x < 60 && !achou; x++) if (g.world.tiles[y * 200 + x] === 4 && g.world.tiles[y * 200 + x - 1] === 3) achou = [x, y];
+  const W0 = g.world.w; for (let y = 2; y < g.world.h - 2 && !achou; y++) for (let x = 2; x < W0 - 2 && !achou; x++) if (g.world.tiles[y * W0 + x] === 4 && g.world.tiles[y * W0 + x - 1] === 3) achou = [x, y];
   k.x = achou[0] - 0.5; k.y = achou[1] + 0.5; k.face = 0;
   rodar(g, 3, { ...nada, coletar: true });
   ok(g.carga.madeira >= 3, `coletar 3 s numa árvore rende madeira (${g.carga.madeira})`);

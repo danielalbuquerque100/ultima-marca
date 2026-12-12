@@ -1,5 +1,5 @@
 // Estado e regras do jogo (sem nada de tela: dá para rodar no Node).
-import { generateWorld, REGIOES, walkable, speedAt, tileAt, regionAt, T } from './world.js';
+import { generateWorld, REGIOES, walkable, speedAt, tileAt, regionAt, T, liberado, zonaAt } from './world.js';
 import { mulberry32 } from './rng.js';
 import * as R from './refugio.js';
 import * as E from './economia.js';
@@ -21,12 +21,13 @@ import * as Fe from './ferramentas.js';
 import * as Ch from './chefes.js';
 import * as Lt from './loot.js';
 import * as Pe from './pedidos.js';
-const HK = { msg: (g, t) => msg(g, t), fx: (...a) => fx(...a), xp: (g, x) => ganhaXp(g, x) };
+import * as Ca from './campanha.js';
+const HK ={ msg: (g, t) => msg(g, t), fx: (...a) => fx(...a), xp: (g, x) => ganhaXp(g, x) };
 
 export const DIA_SEG = 240;              // 1 dia de jogo = 240 s reais (a 1x)
 export const DIAS_ESTACAO = 15;
 export const ESTACOES = ['Primavera', 'Verão', 'Outono', 'Inverno'];
-export const SAVE_KEY = 'ultima-marca-save-v4';
+export const SAVE_KEY = 'ultima-marca-save-v5';   // v4 do jogo: mundo novo, save novo (o antigo fica guardado)
 
 // Inimigos. Números "de verdade" serão balanceados na etapa 9.
 export const TIPOS = {
@@ -39,6 +40,7 @@ export const TIPOS = {
   alvar: { nome: 'Alvar, o Capitão Afogado', hp: 300, dano: 21, vel: 3.3, alcance: 1.5, aggro: 10, wind: 0.5, cd: 1.15, xp: 230, r: 0.4, escala: 1.5, chefeIlha: 'alvar' },
   // Tropas do Barão
   saqueador: { nome: 'Saqueador', hp: 22, dano: 7, vel: 3.5, alcance: 1.0, aggro: 7, wind: 0.35, cd: 1.0, xp: 8, r: 0.32, ouro: 4, rouba: true },
+  aldric: { nome: 'Aldric, Arauto da Névoa', hp: 1100, dano: 26, vel: 3.2, alcance: 1.8, aggro: 30, wind: 0.5, cd: 0.95, xp: 3000, r: 0.5, ouro: 500, escala: 2.0, capitao: true },
   barao: { nome: 'Barão Gaerik de Valmont', hp: 420, dano: 20, vel: 2.9, alcance: 1.4, aggro: 14, wind: 0.55, cd: 1.1, xp: 250, r: 0.4, ouro: 0, escala: 1.4, chefe: true },
   soldado: { nome: 'Soldado de Valmont', hp: 48, dano: 10, vel: 2.7, alcance: 1.15, aggro: 8, wind: 0.5, cd: 1.2, xp: 14, r: 0.34, ouro: 6 },
   brutamontes: { nome: 'Brutamontes', hp: 120, dano: 19, vel: 2.0, alcance: 1.3, aggro: 7, wind: 0.75, cd: 1.7, xp: 32, r: 0.42, ouro: 15, cerco: 2.2, escala: 1.35 },
@@ -58,7 +60,7 @@ export const TIPOS = {
   espiao: { nome: 'Espião', hp: 14, dano: 3, vel: 4.2, alcance: 1.0, aggro: 0, wind: 0.4, cd: 1.0, xp: 12, r: 0.28, ouro: 10, espiao: true },
 };
 
-export const xpParaNivel = (n) => 20 + n * 20;     // xp necessária do nível n para o n+1
+export const xpParaNivel = (n) => 25 + n * 15 + 3 * n * n;   // v4: curva mais longa (nível 9 ~1 h de jogo, nível 24 no fim do ato IV)
 
 function achaChao(world, x, y) {
   for (let r = 0; r < 12; r++) for (let a = 0; a < 16; a++) {
@@ -68,10 +70,14 @@ function achaChao(world, x, y) {
   return [x, y];
 }
 
+export const nivelZona = (g, x, y) => (zonaAt(g.world, x, y).nivel || 1);
+export const escalaZona = (n) => 1 + (n - 1) * 0.15;                 // vida do inimigo por nível da região
 export const escalaDia = (g) => 1 + Math.min(1.6, (dayOf(g) - 1) * 0.018);   // inimigos ficam mais fortes com o tempo
 function novoInimigo(g, tipo, x, y, extra = {}) {
-  const mult = extra.escala || 1; delete extra.escala; const bossK = Ch.ehChefe(TIPOS[tipo]) ? 1.6 : 1;
-  const e = { id: g.nextId++, tipo, x, y, hp: Math.round(TIPOS[tipo].hp * mult * bossK), hpMax: Math.round(TIPOS[tipo].hp * mult * bossK), dm: mult * (bossK > 1 ? 1.15 : 1), kb: 0, kx: 0, ky: 0, wind: 0, cd: 0, flash: 0, face: 0, ...extra };
+  const temEsc = extra.escala !== undefined; let mult = extra.escala || 1; delete extra.escala; const bossK = Ch.ehChefe(TIPOS[tipo]) ? 1.6 : 1;
+  const nv = extra.nivel || (temEsc || g.semBarao ? 0 : nivelZona(g, x, y)); delete extra.nivel; let dmN = mult, xpK = 1;   // v4: quem nasce numa região tem a força dela
+  if (nv > 1) { mult = Math.max(mult, escalaZona(nv)); dmN = Math.max(dmN, 1 + (nv - 1) * 0.09); xpK = 1 + (nv - 1) * 0.12; }
+  const e = { id: g.nextId++, tipo, x, y, nv: nv || 1, xpK, hp: Math.round(TIPOS[tipo].hp * mult * bossK), hpMax: Math.round(TIPOS[tipo].hp * mult * bossK), dm: dmN * (bossK > 1 ? 1.15 : 1), kb: 0, kx: 0, ky: 0, wind: 0, cd: 0, flash: 0, face: 0, ...extra };
   g.ents.push(e); return e;
 }
 
@@ -120,7 +126,7 @@ export function newGame(seed = 1337, opts = {}) {
   Lt.iniciar(g); Pe.iniciar(g);
   g.ferram = opts.magro ? { machado: 0, picareta: 0 } : { machado: 1, picareta: 1 };
   if (opts.magro) g.estoque = { madeira: 0, pedra: 0, comida: 25, ferro: 0, ouro: 0 };
-  E.iniciarEconomia(g); g.diaEco = 1; S.iniciarSoldados(g); B.iniciarBarao(g); M.iniciarMagia(g); Gu.iniciarGuerra(g); Ev.iniciarEventos(g); g.mi = Mi.novo(); P.iniciarPovo(g); Re.iniciarReinos(g); V.iniciarVilas(g); Vi.iniciarVida(g); An.iniciarAnimais(g); if (opts.magro) Es.iniciarEscudeiro(g, m.x + 2, m.y + 5); else { S.darSoldado(g, 'milicia', m.x + 1.8, m.y + 4.4); S.darSoldado(g, 'milicia', m.x + 3.4, m.y + 4.4); } g.proxRaid = 11; g.faunaT = 0;
+  E.iniciarEconomia(g); g.diaEco = 1; S.iniciarSoldados(g); B.iniciarBarao(g); M.iniciarMagia(g); Gu.iniciarGuerra(g); Ca.iniciar(g); Ev.iniciarEventos(g); g.mi = Mi.novo(); P.iniciarPovo(g); Re.iniciarReinos(g); V.iniciarVilas(g); Vi.iniciarVida(g); An.iniciarAnimais(g); if (opts.magro) Es.iniciarEscudeiro(g, m.x + 2, m.y + 5); else { S.darSoldado(g, 'milicia', m.x + 1.8, m.y + 4.4); S.darSoldado(g, 'milicia', m.x + 3.4, m.y + 4.4); } g.proxRaid = 11; g.faunaT = 0;
   for (const p of g.barao.postos) { const [px, py] = achaChao(world, p.x, p.y); p.x = px; p.y = py; }
   spawnInicial(g);
   return g;
@@ -142,7 +148,7 @@ export function noite(g) {
 }
 
 function mover(world, o, dx, dy, raio, inimigo = false) {
-  const ok = (x, y) => walkable(world, x - raio, y - raio, inimigo) && walkable(world, x + raio, y - raio, inimigo) && walkable(world, x - raio, y + raio, inimigo) && walkable(world, x + raio, y + raio, inimigo);
+  const ok = (x, y) => walkable(world, x - raio, y - raio, inimigo) && walkable(world, x + raio, y - raio, inimigo) && walkable(world, x - raio, y + raio, inimigo) && walkable(world, x + raio, y + raio, inimigo) && (inimigo || liberado(world, x, y));
   const x0 = o.x, y0 = o.y;
   if (ok(o.x + dx, o.y)) o.x += dx;
   if (ok(o.x, o.y + dy)) o.y += dy;
@@ -151,6 +157,32 @@ function mover(world, o, dx, dy, raio, inimigo = false) {
 
 const ganhaOuro = (g, n) => { g.estoque.ouro = Math.min(R.capacidade(g), g.estoque.ouro + n); };
 const dirNome4 = (a, b) => { const dx = b[0] - a.x, dy = b[1] - a.y; return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'leste' : 'oeste') : (dy > 0 ? 'sul' : 'norte'); };
+// ---- v4: campanha "A Coroa e a Névoa"
+const HEROIS = { roderick: { tipo: 'cavaleiro', nome: 'Roderick', hpK: 2.2, danoK: 1.8 }, morana: { tipo: 'arqueiro', nome: 'Morana', hpK: 2.4, danoK: 2.4 } };
+function companheiro(g, id) {
+  const h = HEROIS[id]; if (!h || g.soldados.some((s) => s.heroi === id)) return;
+  const s = S.darSoldado(g, h.tipo, g.king.x + 1.2, g.king.y + 0.8);
+  s.heroi = id; s.nomeHeroi = h.nome; s.hpK = h.hpK; s.danoK = h.danoK; s.hpMax = Math.round(s.hpMax * h.hpK); s.hp = s.hpMax;
+  msg(g, `${h.nome} entrou para o seu grupo! Ele luta ao seu lado e não morre: se cair, volta ao forte para se curar.`);
+}
+function gaerik(g, valor) {
+  const b = g.ents.find((e) => e.tipo === 'barao' && e.hp > 0);
+  if (valor === 'executado') { if (b) { b.rendido = false; danoNoInimigo(g, b, b.hp + 1, true, true); } else g.porto.derrotado = true; }
+  else { if (b) { b.hp = 0; b.sumiu = true; } for (const e of g.ents) if (e.porto && e.hp > 0) { e.hp = 0; e.sumiu = true; } g.porto.derrotado = true; ganhaXp(g, 800); msg(g, 'O Barão Gaerik se rendeu e jurou lealdade. A guarda dele baixa as armas. O farol continua aceso.'); }
+}
+const CAH = { enfileira: (g, c) => Mi.enfileira(g, c), msg: (g, t) => msg(g, t), capacidade: (g) => R.capacidade(g), ganhaXp: (g, x) => ganhaXp(g, x), companheiro, gaerik, lugarChefe: (g, id) => lugarChefe(g, id) };
+export { CAH, lugarChefe };
+// o chefe final aparece no farol quando chega a hora
+function arautoFinal(g) {
+  if (!g.camp || !g.porto || g.camp.aldricMorto) return; const p = Ca.atual(g); if (!p || p.id !== 'final') return;
+  const k = g.king, d = Math.hypot(k.x - g.porto.x, k.y - g.porto.y);
+  const vivo = g.ents.some((e) => e.tipo === 'aldric' && e.hp > 0);
+  if (!vivo && d < 26) {
+    novoInimigo(g, 'aldric', g.porto.x, g.porto.y - 2, { ancora: { x: g.porto.x, y: g.porto.y }, nivel: 30 });
+    for (let i = 0; i < 6; i++) novoInimigo(g, i % 3 ? 'soldado' : 'brutamontes', g.porto.x + Math.cos(i) * 5, g.porto.y + Math.sin(i) * 5, { ancora: { x: g.porto.x, y: g.porto.y }, nivel: 26 });
+    msg(g, 'ALDRIC: «Venha, majestade. Venha ver o que a Névoa fez com duzentos anos de paciência.»'); g.tremor = 0.8; som(g, 'alerta');
+  }
+}
 const HKV = { aoBau: (...a) => Pe.aoBau(...a), drop: (...a) => Lt.dropa(...a), ferir: (...a) => ferirRei(...a), dano: (...a) => danoNoInimigo(...a), som: (g, n) => som(g, n), refugio: (g, x, y) => R.dentroDoRefugio(g, x, y), dir: dirNome4, spawn: (...a) => novoInimigo(...a), msg: (...a) => msg(...a), escala: (g) => escalaDia(g), ganhaOuro, ganhaXp: (...a) => ganhaXp(...a), fx: (...a) => fx(...a), cap: (g) => R.capacidade(g), contaBaus: () => {} };
 export const som = (g, n) => { if (g.som.length < 14) g.som.push(n); };
 const fx = (g, x, y, txt, cor) => {
@@ -201,15 +233,19 @@ export function morrer(g) {
 
 function danoNoInimigo(g, e, dano, porRei, crit) {
   const tp = TIPOS[e.tipo];
-  if (e.hp <= 0) return;
+  if (e.hp <= 0 || e.rendido) return;
   e.hp -= dano; e.flash = 0.12; if (porRei) e.furia = 14;       // quem apanha persegue sem limite
+  if (e.tipo === 'barao' && g.camp && !g.camp.escolhas.gaerik && e.hp < e.hpMax * 0.3) {   // v4: o Barão se rende e o rei decide
+    e.hp = Math.max(1, e.hp); e.rendido = true; e.wind = 0; fx(g, e.x, e.y - 1.4, 'RENDIDO', '#ffe27a'); Ca.rendeGaerik(g, CAH); return;
+  }
   fx(g, e.x, e.y - 0.8, crit ? dano + '!' : String(dano), crit ? '#ffcc33' : '#ffffff');
   if (porRei) { const rb = Lt.bonus(g).roubo; if (rb) g.king.hp = Math.min(g.king.hpMax, g.king.hp + dano * rb / 100); }
   if (porRei) { g.parada = Math.max(g.parada || 0, crit ? 0.08 : 0.04); g.tremor = Math.max(g.tremor || 0, crit ? 0.35 : 0.12); }
   if (e.hp <= 0) {
     som(g, 'morte'); if (porRei) { g.tremor = Math.max(g.tremor || 0, Ch.ehChefe(tp) ? 0.9 : 0.3); g.parada = Math.max(g.parada || 0, Ch.ehChefe(tp) ? 0.2 : 0.07); } Gu.aoMorrer(g, e, { msg }); if (tp.chefe) B.carta(g, 'derrota_barao', dayOf(g), true);
+    if (e.tipo === 'aldric' && g.camp) { g.camp.aldricMorto = true; msg(g, 'Aldric, o Arauto da Névoa, caiu! A luz do farol explode em branco sobre o mar.'); }
     Mi.aoAbate(g, e, porRei, HK); if (tp.chefeIlha) Mi.aoChefe(g, tp.chefeIlha, HK); if (tp.senhor) Re.aoMorrerSenhor(g, e, { msg, premio: premioReino });
-    if (porRei) { fx(g, e.x, e.y - 1.1, `+${tp.xp} xp`, '#ffe27a'); ganhaXp(g, tp.xp); Vi.abate(g, HKV); Pe.aoAbate(g, HKV); Lt.dropa(g, Ch.ehChefe(tp) ? 'chefe' : 'mob', HKV, Ch.ehChefe(tp) ? 1 : 0.04); }
+    if (porRei) { const xg = Math.round(tp.xp * (e.xpK || 1)); fx(g, e.x, e.y - 1.1, `+${xg} xp`, '#ffe27a'); ganhaXp(g, xg); Vi.abate(g, HKV); Pe.aoAbate(g, HKV); Lt.dropa(g, Ch.ehChefe(tp) ? 'chefe' : 'mob', HKV, Ch.ehChefe(tp) ? 1 : 0.04); }
     // butim (vai direto para o estoque quando o inimigo é do Barão; o rei só carrega o que cabe)
     if (tp.ouro) { if (e.partida || e.posto) g.estoque.ouro = Math.min(R.capacidade(g), g.estoque.ouro + tp.ouro); else if (R.cargaTotal(g) < R.cargaMax(g)) g.carga.ouro += tp.ouro; }
     if (tp.comida && R.cargaTotal(g) < R.cargaMax(g)) g.carga.comida += tp.comida;
@@ -274,6 +310,7 @@ function sabotar(g, e, b) {
 function passoInimigo(g, e, dt) {
   const k = g.king, tp = TIPOS[e.tipo], w = g.world;
   e.flash = Math.max(0, e.flash - dt);
+  if (e.rendido) { e.wind = 0; return; }                         // ajoelhado esperando a decisão do rei
   if (e.kb > 0) { e.kb -= dt; mover(w, e, e.kx * dt, e.ky * dt, tp.r, true); return; }
   if (e.fuga) { // recuando do ataque (ou fugindo com o butim)
     const f = R.forte(g); let ax = e.x - (f.x + 1.5), ay = e.y - (f.y + 1.5);
@@ -424,7 +461,7 @@ function faunaSelvagem(g, dt) {
   const k = g.king, f = R.forte(g); const selv = g.ents.filter((e) => e.selv);
   for (const e of selv) if (Math.hypot(e.x - k.x, e.y - k.y) > 75) { e.hp = 0; e.sumiu = true; }
   const emCasa = R.dentroDoRefugio(g, k.x, k.y); const dia = dayOf(g);
-  const cap = emCasa ? 0 : Math.min(9, 3 + Math.floor(dia / 6) + Math.floor((f ? Math.hypot(k.x - f.x, k.y - f.y) : 0) / 60));
+  const cap = emCasa ? 0 : Math.min(9, 3 + Math.floor(nivelZona(g, k.x, k.y) / 4));
   if (selv.filter((e) => e.hp > 0).length >= cap) return;
   for (let tentativa = 0; tentativa < 6; tentativa++) {
     const a = g.rnd() * 6.283, d = 24 + g.rnd() * 14; const x = k.x + Math.cos(a) * d, y = k.y + Math.sin(a) * d;
@@ -432,7 +469,7 @@ function faunaSelvagem(g, dt) {
     const reg = regionAt(g.world, x, y).id; const gelo = reg === 'tundra_gelada' || reg === 'montanhas_nevadas';
     const r = g.rnd(); const REG = { pantano_cinza: 'cultista', charneca_sombria: 'cultista', salinas: 'nomade', tundra_gelada: 'cacador', montanhas_nevadas: 'cacador', colinas_ferro: 'minerador' }; const tipo = r < 0.3 ? 'lobo' : (REG[reg] && r < 0.8 ? REG[reg] : (dia >= 14 && r > 0.85 ? 'soldado' : 'bandido'));
     const n = tipo === 'lobo' ? 2 + Math.floor(g.rnd() * 2) : 1 + Math.floor(g.rnd() * 2);
-    for (let i = 0; i < n; i++) novoInimigo(g, tipo, x + i * 0.8, y, { selv: true, escala: escalaDia(g) });
+    const nvz = nivelZona(g, x, y); for (let i = 0; i < n; i++) novoInimigo(g, tipo, x + i * 0.8, y, { selv: true, nivel: nvz });
     break;
   }
 }
@@ -574,7 +611,8 @@ export function step(g, input, dt) {
   S.passoSoldados(g, dt, TIPOS); P.passoPovo(g, dt, noite(g));
   B.passoPartidas(g, dt, { aviso: msg, dia: dayOf });
   B.passoPostos(g, dt, { spawn: novoInimigo, tomou: tomouPosto });
-  Gu.passoPorto(g, dt, { spawn: novoInimigo, msg, fala: B.falaBatalha });
+  Gu.passoPorto(g, dt, { spawn: novoInimigo, msg, fala: B.falaBatalha, podeBarao: (gg) => !gg.camp || Ca.ato(gg) >= 3 && (Ca.passoFeito(gg, 'postos') || !Ca.atual(gg)) });
+  Ca.passo(g, dt, CAH); arautoFinal(g);
   Mi.passo(g, dt, HK); chefesIlha(g, dt); faunaSelvagem(g, dt); Vi.passoVida(g, dt, HKV); Cq.checa(g, HKV); An.passoAnimais(g, dt); Es.passoEscudeiro(g, dt, HKV); if (!g.semBarao) { Vi.passoEventos(g, dt, HKV); Vi.passoSocorro(g, HKV); }
   Re.passoReinos(g, dt, { spawn: novoInimigo, msg, dia: dayOf, escala: escalaDia });
   V.passo(g, dt, { spawn: novoInimigo, msg, dia: dayOf, escala: escalaDia, xp: ganhaXp });
@@ -587,11 +625,11 @@ export function step(g, input, dt) {
 }
 
 export function toSave(g) {
-  return { fim: !!g.fimDeJogo, v: 4, seed: g.seed, t: g.t, king: g.king, ents: g.ents.filter((e) => !e.cap && !e.vila), reinos: Re.serialize(g), vida: Vi.serialize(g), cercoN: g.cercoN || 0, proxArauto: g.proxArauto, araN: g.araN || 0, festaDia: g.festaDia, cavalo: g.cavalo || null, loot: Lt.serialize(g), pedidos: Pe.serialize(g), ferram: g.ferram, animais: An.serialize(g), escudeiro: Es.serialize(g), conq: Cq.serialize(g), abates: g.abates || 0, salvos: g.salvos || 0, vilas: V.serialize(g), nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g), exercito: S.serialize(g), barao: B.serialize(g), magia: M.serialize(g), guerra: Gu.serialize(g), eventos: Ev.serialize(g), mi: Mi.serialize(g) };
+  return { fim: !!g.fimDeJogo, v: 5, seed: g.seed, camp: Ca.serialize(g), t: g.t, king: g.king, ents: g.ents.filter((e) => !e.cap && !e.vila), reinos: Re.serialize(g), vida: Vi.serialize(g), cercoN: g.cercoN || 0, proxArauto: g.proxArauto, araN: g.araN || 0, festaDia: g.festaDia, cavalo: g.cavalo || null, loot: Lt.serialize(g), pedidos: Pe.serialize(g), ferram: g.ferram, animais: An.serialize(g), escudeiro: Es.serialize(g), conq: Cq.serialize(g), abates: g.abates || 0, salvos: g.salvos || 0, vilas: V.serialize(g), nextId: g.nextId, mortes: g.mortes, proxRaid: g.proxRaid, raids: g.raids, refugio: R.serialize(g), economia: E.serialize(g), exercito: S.serialize(g), barao: B.serialize(g), magia: M.serialize(g), guerra: Gu.serialize(g), eventos: Ev.serialize(g), mi: Mi.serialize(g) };
 }
 export function fromSave(s) {
-  if (!s || s.v < 4) throw new Error('save de versão antiga');   // mundo mudou de tamanho: save velho não serve
-  const g = newGame(s.seed);
+  if (!s || s.v < 5) throw new Error('save de versão antiga');   // v4 (save v5): mundo novo e maior, save velho não serve
+  const g = newGame(s.seed); Ca.restaurar(g, s.camp);
   g.t = s.t; Object.assign(g.king, s.king); g.fimDeJogo = !!s.fim;
   if (!walkable(g.world, g.king.x, g.king.y)) { const f = R.forte(g); [g.king.x, g.king.y] = achaChao(g.world, f.x + 1.5, f.y + 4); }
   if (Array.isArray(s.ents)) g.ents = s.ents;

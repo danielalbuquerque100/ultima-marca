@@ -35,8 +35,8 @@ export function iniciarSoldados(g) { g.soldados = []; g.equip = { arma: 0, armad
 export const quartelCap = (g) => g.constr.filter((b) => b.tipo === 'quartel').length * ALOJA_QUARTEL;
 export const temForja = (g) => g.constr.some((b) => b.tipo === 'forja');
 
-export const danoDe = (g, s) => TIPOS_SOL[s.tipo].dano * (1 + 0.15 * g.equip.arma + 0.1 * (s.nivel - 1));
-export const hpMaxDe = (g, s) => Math.round(TIPOS_SOL[s.tipo].hp * (1 + 0.12 * g.equip.armadura + 0.08 * (s.nivel - 1)));
+export const danoDe = (g, s) => TIPOS_SOL[s.tipo].dano * (1 + 0.15 * g.equip.arma + 0.1 * (s.nivel - 1)) * (s.danoK || 1) * (s.heroi ? 1 + g.king.nivel * 0.08 : 1);   // heróis crescem com o rei
+export const hpMaxDe = (g, s) => Math.round(TIPOS_SOL[s.tipo].hp * (1 + 0.12 * g.equip.armadura + 0.08 * (s.nivel - 1)) * (s.hpK || 1) * (s.heroi ? 1 + g.king.nivel * 0.06 : 1));
 function recalcula(g, s) { const novo = hpMaxDe(g, s); s.hp += Math.max(0, novo - s.hpMax); s.hpMax = novo; }
 
 export function motivoNaoRecruta(g, tipo) {
@@ -86,6 +86,7 @@ export function ferirSoldado(g, s, dano, de) {
   s.hp -= dano; s.flash = 0.12;
   H.fx(g, s.x, s.y - 0.8, '-' + Math.round(dano), '#ff8a6a');
   if (de) { const a = Math.atan2(s.y - de.y, s.x - de.x); s.kb = 0.1; s.kx = Math.cos(a) * 4; s.ky = Math.sin(a) * 4; }
+  if (s.hp <= 0 && s.heroi) { s.hp = Math.round(s.hpMax * 0.5); const f = g.constr.find((b) => b.tipo === 'forte'); if (f) { s.x = f.x + 1.5; s.y = f.y + 4; } s.ordem = 'manter'; H.msg(g, s.nomeHeroi + ' caiu e foi levado ao forte para se curar. Chame de volta no Exército.'); return; }
   if (s.hp <= 0) { H.msg(g, `${TIPOS_SOL[s.tipo].nome} nível ${s.nivel} caiu em combate. Não volta.`); }
 }
 

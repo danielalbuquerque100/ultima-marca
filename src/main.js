@@ -18,6 +18,8 @@ import * as Es from './sim/escudeiro.js';
 import * as Fe from './sim/ferramentas.js';
 import * as Lt from './sim/loot.js';
 import * as Pe from './sim/pedidos.js';
+import * as Ca from './sim/campanha.js';
+import { CAH } from './sim/game.js';
 import * as A from './audio.js';
 import { proximoObjetivo } from './sim/objetivos.js';
 import { carregarEventos, carregarFalas, carregarConteudo, carregarDicas } from './content.js';
@@ -643,6 +645,14 @@ $('mini').addEventListener('click', () => abrir('mapa'));
 let objT = 0, objTxt = '';
 function atualizaObjetivo() {
   if (performance.now() - objT < 700) return; objT = performance.now();
+  game.alvoCamp = Ca.alvo(game, CAH);
+  const pc = Ca.atual(game);
+  if (pc && !(game.carta)) {          // v4: a história manda no objetivo principal
+    const pr = Ca.progresso(game, pc); const ATOS = ['', 'I', 'II', 'III', 'IV', 'V'];
+    const txt2 = 'camp|' + pc.id + '|' + pr.map((x) => x.feito).join(); if (txt2 === objTxt) return; objTxt = txt2;
+    $('obj-titulo').textContent = `📜 Ato ${ATOS[pc.ato]} · ${pc.titulo}`; $('objetivo').classList.remove('alerta');
+    $('obj-texto').textContent = pc.texto + (pr.length > 1 ? '  (' + pr.filter((x) => x.feito).length + '/' + pr.length + ')' : ''); return;
+  }
   const o = proximoObjetivo(game, { dia: dayOf(game), estacao: seasonOf(game) }); const p = o.principal;
   const txt = p.trilha + '|' + p.texto; if (txt === objTxt) return; objTxt = txt;
   $('obj-titulo').textContent = p.trilha === 'ALERTA' ? '⚠ Atenção' : 'Próximo objetivo · ' + p.trilha;
@@ -652,12 +662,22 @@ $('objetivo').addEventListener('click', () => abrir('caminho'));
 
 let evMostrado = null;
 function atualizaEvento() {
-  if (game.carta && !evMostrado) { evMostrado = { id: 'carta' }; $('evento').hidden = false; $('ev-titulo').textContent = game.carta.titulo || (game.carta.tipo === 'arauto' ? 'Mensagem do arauto do Barão' : 'Carta do Barão Gaerik de Valmont'); $('ev-texto').textContent = game.carta.texto; $('ev-escolhas').innerHTML = ''; $('ev-resultado').hidden = true; $('ev-ok').hidden = false; return; }
+  if (game.carta && !evMostrado) {
+    evMostrado = { id: 'carta' }; const c = game.carta; $('evento').hidden = false;
+    $('ev-titulo').textContent = c.titulo || (c.tipo === 'arauto' ? 'Mensagem do arauto do Barão' : 'Carta do Barão Gaerik de Valmont');
+    const pe = c.quem && Ca.ELENCO[c.quem]; $('ev-titulo').style.color = pe ? pe.cor : '';
+    $('ev-texto').textContent = c.texto; $('ev-escolhas').innerHTML = ''; $('ev-resultado').hidden = true; $('ev-ok').hidden = false;
+    if (c.escolhas) {                 // v4: decisão do rei que muda a história
+      $('ev-ok').hidden = true; const box = $('ev-escolhas');
+      c.escolhas.forEach((op, i) => { const b = document.createElement('button'); b.textContent = op.texto; b.addEventListener('click', () => { const r = Ca.escolher(game, c, i, CAH); box.innerHTML = ''; $('ev-resultado').hidden = false; $('ev-resultado').textContent = r || 'Decidido.'; $('ev-ok').hidden = false; A.som('carta'); }); box.appendChild(b); });
+    }
+    return;
+  }
   if (evMostrado && evMostrado.id === 'carta') return;
   const ev = game.eventos && Ev.eventoPendente(game); const caixa = $('evento');
   if (!ev) { if (evMostrado && !evMostrado.resultado) { caixa.hidden = true; evMostrado = null; } return; }
   if (evMostrado && evMostrado.id === ev.id) return;
-  evMostrado = { id: ev.id }; caixa.hidden = false; $('ev-titulo').textContent = ev.titulo; $('ev-texto').textContent = ev.texto; $('ev-resultado').hidden = true; $('ev-ok').hidden = true;
+  evMostrado = { id: ev.id }; caixa.hidden = false; $('ev-titulo').textContent = ev.titulo; $('ev-titulo').style.color = ''; $('ev-texto').textContent = ev.texto; $('ev-resultado').hidden = true; $('ev-ok').hidden = true;
   const box = $('ev-escolhas'); box.innerHTML = '';
   ev.escolhas.forEach((c, i) => { const b = document.createElement('button'); b.textContent = c.texto; b.addEventListener('click', () => { const r = Ev.escolher(game, i, { dia: dayOf(game) }); box.innerHTML = ''; $('ev-resultado').hidden = false; $('ev-resultado').innerHTML = (r.texto ? r.texto + '<br>' : '') + '<b>' + (r.resumo || 'Sem efeito imediato.') + '</b>'; $('ev-ok').hidden = false; evMostrado.resultado = true; }); box.appendChild(b); });
 }

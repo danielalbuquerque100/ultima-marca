@@ -2,7 +2,7 @@
 // Regras: ele NÃO trapaceia. Gasta o que tem, perde o que perde, só vê o que espionou.
 import * as R from './refugio.js';
 import * as Mi from './missoes.js';
-import { walkable } from './world.js';
+import { walkable, esc } from './world.js';
 
 export const CUSTO_TROPA = {
   saqueador: { ouro: 8, comida: 3 },
@@ -19,7 +19,7 @@ export const POSTOS_DEF = [
   { id: 'mina', nome: 'Mina Cativa', x: 116, y: 98, renda: { ferro: 3 }, max: 4, desc: 'Mineiros forçados cavam ferro para as armas dele.' },
   { id: 'celeiro', nome: 'Celeiro de Valmont', x: 219, y: 166, renda: { comida: 10 }, max: 3, desc: 'Alimenta o exército do Barão.' },
   { id: 'pantano', nome: 'Torre do Pântano', x: 256, y: 224, renda: { ouro: 5 }, max: 4, desc: 'Controla o comércio do sul da ilha.' },
-];
+].map((p) => ({ ...p, x: esc(p.x), y: esc(p.y) }));
 
 export const DIAS_CARENCIA = 8;             // nenhum ataque antes do dia 8
 const rr = (rnd, a, b) => a + rnd() * (b - a);

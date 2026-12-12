@@ -5,7 +5,7 @@ import { enfileira } from './missoes.js';
 import * as Hb from './habilidades.js';
 
 const NOMES = ['Tobias', 'Garrido', 'Mirela', 'Zeca', 'Dalva', 'Nestor', 'Perpétua', 'Jonas', 'Cecília', 'Abel', 'Marcos', 'Lídia'];
-export const N_BAUS = 48;
+export const N_BAUS = 130;
 
 function chao(world, x, y) {
   for (let r = 0; r < 8; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
