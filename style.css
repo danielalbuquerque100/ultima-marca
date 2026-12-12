@@ -173,3 +173,10 @@ body.construindo #colocar { bottom: 84px; }
 #tab-menu input[type=range] { flex: 1; }
 
 #btn-cavalo { position: absolute; left: 50%; transform: translateX(-50%); bottom: 166px; z-index: 3; padding: 10px 16px; font-size: 14px; background: linear-gradient(#7a5a2a, #45301a); }
+
+/* v4: o quadro da história fica no topo, com altura fixa; o status desce para baixo dele */
+#objetivo { height: 54px; overflow: hidden; box-sizing: border-box; }
+#obj-titulo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#obj-texto { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#topo { top: 68px; }
+@media (max-height: 480px) { #topo { top: 8px; } }
