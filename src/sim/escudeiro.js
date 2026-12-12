@@ -55,7 +55,10 @@ export function passoEscudeiro(g, dt, hooks) {
     return;
   }
   if (e.ordem === 'seguir') { const alvoX = k.x - Math.cos(k.face) * 1.8, alvoY = k.y - Math.sin(k.face) * 1.8 + 0.8; if (Math.hypot(alvoX - e.x, alvoY - e.y) > 0.8) anda(g, e, alvoX, alvoY, 4.4, dt); return; }
-  if (e.ordem === 'guardar') { if (e.ponto && Math.hypot(e.ponto.x - e.x, e.ponto.y - e.y) > 0.8) anda(g, e, e.ponto.x, e.ponto.y, 3.5, dt); return; }
+  if (e.ordem === 'guardar') {
+    let ferida = null, fd = 7; for (const c of g.constr) { if (c.hp >= c.hpMax) continue; const d = Math.hypot(c.x - e.x, c.y - e.y); if (d < fd) { fd = d; ferida = c; } }   // guarda também conserta o que quebrou perto dele
+    if (ferida && g.estoque.madeira >= 1) { if (fd > 2.4) anda(g, e, ferida.x + 0.5, ferida.y + 1.8, 3.8, dt); else { e.trabalhando = true; e.coleta = (e.coleta || 0) + dt; if (e.coleta >= 0.6) { e.coleta = 0; g.estoque.madeira--; ferida.hp = Math.min(ferida.hpMax, ferida.hp + 25); hooks.fx(g, ferida.x + 0.5, ferida.y, '+25', '#8fe08f'); } } return; }
+    if (e.ponto && Math.hypot(e.ponto.x - e.x, e.ponto.y - e.y) > 0.8) anda(g, e, e.ponto.x, e.ponto.y, 3.5, dt); return; }
   if (e.ordem === 'madeira' || e.ordem === 'pedra') {
     const tipos = e.ordem === 'madeira' ? [T.FOREST] : [T.HILL, T.MOUNTAIN]; const rec = e.ordem === 'madeira' ? 'madeira' : 'pedra';
     if (g.estoque[rec] >= R.capacidade(g)) { if (e.depois) { e.ordem = e.depois; e.depois = null; return; } hooks.msg(g, `${e.nome}: o estoque de ${rec} está cheio. Voltei a seguir você.`); e.ordem = 'seguir'; return; }
